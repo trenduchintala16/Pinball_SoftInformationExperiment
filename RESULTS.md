@@ -561,12 +561,145 @@ Three honesty notes:
 3. At d = 15, p = 2e-3 upstream coverage is 3.3% -- Pinball is not
    useful there with or without rescue.
 
-<!-- PART_B_LER -->
+**End-to-end LER** (`experiments/ler_rescue.py`, paired samples,
+t = 0.005, 1 M shots per point except 8 M at d = 7, p = 5e-4):
+
+| d | p | f_hard | Pinball+MWPM | Rescue+MWPM | MWPM-only | coverage |
+|---|---|---|---|---|---|---|
+| 3 | 5e-4 | 0 | 9.32e-4 (932) | 9.32e-4 (932) | 7.58e-4 | 100% -> 100% |
+| 3 | 1e-3 | 0 | 3.46e-3 (3462) | 3.46e-3 (3462) | 2.88e-3 | 100% -> 100% |
+| 5 | 5e-4 | 0 | 1.08e-4 (108) | 1.08e-4 (108) | 8.2e-5 | 99.37 -> 99.45% |
+| 5 | 1e-3 | 0 | 7.78e-4 (778) | 7.78e-4 (778) | 6.33e-4 | 97.62 -> 97.92% |
+| 7 | 5e-4 | 0 | 8.63e-6 (69) | 8.50e-6 (68) | 8.38e-6 | 97.96 -> 98.35% |
+| 7 | 1e-3 | 0 | 1.21e-4 (121) | 1.20e-4 (120) | 1.15e-4 | 92.42 -> 93.80% |
+| 7 | 5e-4 | 0.6 | 6.13e-6 (49) | 6.13e-6 (49) | 5.75e-6 | 97.96 -> 98.10% |
+| 7 | 1e-3 | 0.6 | 1.27e-4 (127) | 1.29e-4 (129) | 1.19e-4 | 92.43 -> 92.99% |
+
+The acceptance criterion holds: **rescue never worsens LER** (identical
+or paired-within-noise error counts at every point and both f_hard
+values; the worst case is +2 errors on 127 at d = 7, p = 1e-3,
+f_hard = 0.6). At d = 3 the rescue is a no-op (coverage is already
+100%); the coverage benefit appears from d = 5 up and grows from there.
+
+**Part B conclusion.** Soft rescue is the right way around to use
+readout confidence in Pinball. At the safe threshold it recovers
+coverage exactly where Pinball loses it -- +1.4 pp at d = 7 up to
+**+10.7 pp at d = 15** (p = 1e-3, f_hard = 0), lifting the worst-case
+bandwidth reduction from 1.6x to 2.0x -- at zero measurable LER cost.
+The gain survives pessimistic soft information at reduced size:
+**+4.6 pp at d = 15 under f_hard = 0.6** (the confidence-free t = 0
+variant gains even more coverage but measurably hurts accuracy where
+that is testable, so confidence is the safety mechanism, not the
+engine). Hardware cost: one extra pipeline stage reusing the existing
+neighbor links, plus one |z|-threshold comparator per readout.
 
 ## Part C: calibrated readout model
 
-<!-- PART_C -->
+Source: Ali et al., *Reducing the error rate of a superconducting
+logical qubit using analog readout information*, arXiv:2403.00706,
+Phys. Rev. Applied 22, 044031 (2024) -- Surface-13, 17-transmon device
+(QuTech/Riverlane). What it provides, and what it cannot:
+
+- average single-shot readout assignment error **eps_RO = 1.2%**
+  (their Appendix A; multiplexed: 1.6%);
+- the readout PDFs are fitted as two/three-Gaussian mixtures (their
+  Fig. 2c, Appendix E.1) but **no numeric means/sigma/SNR are
+  published**, so the Gaussian separation must be derived from eps_RO
+  (approximation, as anticipated by the task);
+- **no quantitative SNR-limited vs T1-limited split** is reported, so
+  f_hard = 0.5 is used as the stated placeholder. A physics estimate
+  supports that order: 420 ns readout integration against average
+  T1 = 23 us gives a ~0.9% chance a |1> decays during the first half of
+  the window, i.e. ~0.4-0.5 of eps_RO is relaxation-limited.
+
+Calibrated model: f_hard_cal = 0.5, eps_snr = eps_RO x 0.5 = 0.6%,
+mu_cal = -Phi^-1(0.006) = 2.512 -- slightly *less* discriminating than
+the invented model's mu (2.576 at p = 1e-3), with half the misreads
+additionally carrying no signal. The Stim measurement channel stays at
+SI1000's 5p: the hardware experiment is a d = 3 device whose physical
+rates sit far above our simulated regime, and rescaling the circuit to
+eps_RO = 1.2% would change the decoding problem itself; Part C imports
+the *quality of the analog signal*, not the device's error rate (the
+mismatch is documented in `experiments/calibrated_rerun.py`).
+
+Rerun of the Part B flagship point, d = 7, p = 1e-3 (2 M shots,
+rescue t = 0.001; `artifacts/calibrated/`):
+
+| variant | coverage | wrong windows | bandwidth | rescues/window (true) |
+|---|---|---|---|---|
+| upstream Pinball | 92.42% | 35 | 13.2x | -- |
+| rescue, invented model (f_hard = 0) | 93.85% (+1.43 pp) | 43 | 16.3x | 0.0150 (95.5%) |
+| **rescue, calibrated** | **93.21% (+0.79 pp)** | 39 | **14.7x** | 0.0084 (90.2%) |
+| edge gate z = 1.0, invented | 90.63% | 31 | 10.7x | -- |
+| edge gate z = 1.0, calibrated | 90.65% | 35 | 10.7x | -- |
+
+And the d = 5, p = 1e-3 point (rescue t = 0.005): upstream 742 wrong,
+97.61% coverage; calibrated rescue +0.15 pp coverage, wrong 747
+(unchanged within noise); edge gate: wrong 700 (invented) vs 696
+(calibrated), both at ~1 pp coverage cost.
+
+**Part C conclusion.** The rescue's coverage gain survives calibration
+at roughly **55% of the invented-model value** (+0.79 pp vs +1.43 pp at
+d = 7, p = 1e-3), with rescues still 90% true and no significant
+accuracy change (35 -> 39 wrong out of 2 M is ~1 sigma). Extrapolating
+that ratio to the d = 15 headline suggests ~+6 pp of real coverage --
+between the f_hard = 0.3 and 0.6 rows of the Part B table, as expected
+since the calibrated model is essentially (mu ~ invented, f_hard = 0.5).
+The Part A edge gate, by contrast, loses its (already small) accuracy
+benefit at d = 7 under calibration and is not worth its coverage cost;
+the d = 5 edge-gate benefit (-6%) does survive. The main unknown
+remains f_hard: it is a placeholder, and the published record simply
+does not pin it down -- any hardware deployment should measure the
+SNR/T1 split first.
 
 ## Phase-2 conclusions
 
-<!-- PHASE2_CONCLUSIONS -->
+**A.** Misreads ARE deeply involved in Pinball's wrong windows -- 31%
+at d = 5, p = 2e-4 rising to ~62% at d = 7, p = 1e-3 -- but through the
+space-like/edge primitives, not the time-like primitive phase 1
+studied. Confidence can remove a meaningful slice of them: the bulk
+space-like gate cuts wrong windows ~30% at d >= 5 for ~0.1 pp of
+coverage at f_hard = 0, degrading to ~13% at f_hard = 0.6, and
+*backfiring* at d = 3 where blocked pairs fall through to the edge
+primitive. Still, wrong windows are at the 1e-5 level by d = 7, so this
+is polish, not need: accuracy remains the thing Pinball already does
+well.
+
+**B.** The productive use of confidence is the reverse one: rescuing
+forwarded windows. One extra conflict-free stage matching the five
+derived P-plus-misread residual shapes, vetoed by readout confidence,
+recovers coverage that grows exactly where Pinball collapses: +1.4 pp
+(d = 7) to **+10.7 pp (d = 15)** at p = 1e-3 under the optimistic model,
+**+4.6 pp at f_hard = 0.6**, bandwidth 1.6x -> 2.0x, with end-to-end
+LER unchanged at every measurable point. The confidence veto is the
+safety mechanism (t = 0 rescues more but measurably mis-corrects);
+the coverage engine is the pattern shape itself.
+
+**C.** Under a model calibrated to the only published numbers available
+(Ali et al.: eps_RO = 1.2%; f_hard = 0.5 as a stated placeholder backed
+by a T1 estimate), the rescue keeps ~55% of its optimistic coverage
+gain (+0.79 pp of the +1.43 pp at d = 7, p = 1e-3; extrapolated ~+6 pp
+at d = 15) with rescues still 90% true and no accuracy change. The
+Part B conclusion survives calibration; the edge gate largely does not.
+The decisive unmeasured quantity is the SNR-limited vs decay-limited
+split of real readout error.
+
+## Phase-2 compute and commands
+
+Total phase-2 simulation time ~172 min of the 4 h budget (96 CPUs, 95
+workers): Part A census 35 min, edge/bulk gate sweeps 55 min each,
+rescue sweep 5 min, rescue LER 17 min, calibrated reruns 4 min. Nothing
+was dropped or shrunk; per-point shots and runtimes are recorded in
+every JSON under `artifacts/`.
+
+```bash
+conda run -n pinball python -m pytest tests/              # 16 passed
+cd experiments
+conda run -n pinball python3 wrong_window_census.py        # Part A
+conda run -n pinball python3 edge_gate_sweep.py --primitive edge
+conda run -n pinball python3 edge_gate_sweep.py --primitive bulk
+conda run -n pinball python3 rescue_coverage.py            # Part B sweep
+conda run -n pinball python3 ler_rescue.py -d 3 5 -e 0.0005 0.001 -n 1000000 -t 0.005 --f_hard 0.0   # + d 7 runs, + f_hard 0.6 (see log)
+conda run -n pinball python3 calibrated_rerun.py -d 7 -e 0.001 --rescue-t 0.001 --edge-z 1.0 -n 2000000   # Part C (+ d 5)
+conda run -n pinball python3 make_plots_phase2.py
+```
