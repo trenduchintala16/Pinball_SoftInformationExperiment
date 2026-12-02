@@ -38,6 +38,12 @@ al. arXiv:2107.13589):
 
     P(misclassified | z) = 1 / (1 + exp(2 * mu * |z|))  in (0, 0.5].
 
+Phase 2 adds `f_hard`: the fraction of misreads whose z is drawn from the
+mirrored correct-side distribution instead of the near-threshold tail,
+modeling decay-/leakage-induced misreads that carry no confidence signal.
+Every confidence-dependent result should be read as a function of f_hard;
+f_hard = 0 (the phase-1 model) is the optimistic extreme.
+
 Limitations (documented, not modeled):
 - No amplitude damping or T1 decay during readout, which in real devices
   makes |1> readouts asymmetrically noisy.
@@ -69,7 +75,8 @@ def mu_for_error_rate(p):
     return -ndtri(pm)
 
 
-def sample_confidences(rng, num_meas_rounds, num_syndromes, misread_sites, mu):
+def sample_confidences(rng, num_meas_rounds, num_syndromes, misread_sites, mu,
+                       f_hard=0.0):
     '''
     Draw per-ancilla-readout confidences-of-misread for one shot.
 
@@ -82,6 +89,14 @@ def sample_confidences(rng, num_meas_rounds, num_syndromes, misread_sites, mu):
         misread_sites (set[tuple[int, int]]): set of (syndrome_index, round)
                                readouts that were actually misread this shot
         mu (float): Gaussian separation from mu_for_error_rate
+        f_hard (float): fraction of misreads that carry NO confidence
+            signal. With probability f_hard a misread's z is drawn from the
+            mirrored correct-side distribution (a clean point deep in the
+            wrong cluster, as produced by qubit decay during readout or
+            leakage), so its |z| is indistinguishable from a confident
+            correct read. f_hard = 0 reproduces the phase-1 model exactly
+            (bit-identical rng stream; the extra per-misread coin is only
+            drawn when f_hard > 0).
 
     Returns:
         (np.ndarray, np.ndarray): (conf, absz), both of shape
@@ -97,10 +112,14 @@ def sample_confidences(rng, num_meas_rounds, num_syndromes, misread_sites, mu):
     z = mu + t
 
     # Overwrite misread readouts with wrong-side draws:
-    # z = mu + t with t ~ N(0,1) | t < -mu  (so z < 0)
+    # z = mu + t with t ~ N(0,1) | t < -mu  (so z < 0, near threshold),
+    # or, for the f_hard fraction, a mirrored confident draw (|z| large).
     for (a, r) in misread_sites:
         if 0 <= r < num_meas_rounds:
-            z[r, a] = mu + ndtri(rng.random() * pm)
+            if f_hard > 0.0 and rng.random() < f_hard:
+                z[r, a] = -(mu + ndtri(pm + rng.random() * (1.0 - pm)))
+            else:
+                z[r, a] = mu + ndtri(rng.random() * pm)
 
     absz = np.abs(z)
     conf = 1.0 / (1.0 + np.exp(2.0 * mu * absz))
