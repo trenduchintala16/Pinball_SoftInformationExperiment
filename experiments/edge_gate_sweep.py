@@ -43,10 +43,11 @@ DEFAULT_SHOTS = {3: 400_000, 5: 1_000_000, 7: 2_000_000}
 
 
 class Args:
-    def __init__(self, distance, error_rate, num_shots, seed):
+    def __init__(self, distance, error_rate, num_shots, primitive, seed):
         self.distance = distance
         self.error_rate = error_rate
         self.num_shots = num_shots
+        self.primitive = primitive  # "edge" or "bulk"
         self.seed = seed
 
 
@@ -69,7 +70,9 @@ def sim(args: Args):
         d2s = pickle.load(f)
     gt = build_ground_truth(d, d)
 
-    decoders = [[DetailedPinball(d, R, edge_z_threshold=z)
+    kw = ("edge_z_threshold" if args.primitive == "edge"
+          else "bulk_z_threshold")
+    decoders = [[DetailedPinball(d, R, **{kw: z})
                  for z in Z_THRESHOLDS] for _ in F_HARDS]
 
     n_windows = 0
@@ -107,16 +110,16 @@ def sim(args: Args):
     return n_windows, n_complex, n_wrong
 
 
-def run_point(d, p, num_shots, num_threads, outdir):
+def run_point(d, p, num_shots, primitive, num_threads, outdir):
     t0 = time.time()
     build_ground_truth(d, d)
 
     per = floor(num_shots / num_threads)
-    ss = np.random.SeedSequence(abs(hash(("edge", d, p))) % (2 ** 32))
+    ss = np.random.SeedSequence(abs(hash((primitive, d, p))) % (2 ** 32))
     seeds = ss.generate_state(num_threads)
     thread_args = [Args(d, p, per + (num_shots % num_threads
                                      if t == num_threads - 1 else 0),
-                        int(seeds[t]))
+                        primitive, int(seeds[t]))
                    for t in range(num_threads)]
 
     with Pool(num_threads) as pool:
@@ -128,6 +131,7 @@ def run_point(d, p, num_shots, num_threads, outdir):
     runtime = time.time() - t0
 
     out = {"distance": d, "error_rate": p, "num_shots": int(n),
+           "primitive": primitive,
            "runtime_seconds": round(runtime, 1),
            "f_hards": F_HARDS, "z_thresholds": Z_THRESHOLDS, "rescue": {}}
     for fi, fh in enumerate(F_HARDS):
@@ -145,7 +149,7 @@ def run_point(d, p, num_shots, num_threads, outdir):
         json.dump(out, f, indent=2)
 
     r0 = out["rescue"]["0.0"]
-    print(f"d={d} p={p}: shots={n}, {runtime:.0f}s | z=0: cov "
+    print(f"d={d} p={p} [{primitive}]: shots={n}, {runtime:.0f}s | z=0: cov "
           f"{r0['coverage_pct'][0]:.2f}% wrong {r0['n_wrong'][0]}")
     for fi, fh in enumerate(F_HARDS):
         rr = out["rescue"][str(fh)]
@@ -166,10 +170,13 @@ def main():
     parser.add_argument("-e", "--error_rates", nargs="*", type=float,
                         default=[5e-4, 1e-3])
     parser.add_argument("-n", "--num_shots", type=int, default=None)
-    parser.add_argument("-o", "--output_dir",
-                        default=path.join(REPO_ROOT, "artifacts",
-                                          "edge_gate"))
+    parser.add_argument("--primitive", choices=["edge", "bulk"],
+                        default="edge")
+    parser.add_argument("-o", "--output_dir", default=None)
     args = parser.parse_args()
+    if args.output_dir is None:
+        args.output_dir = path.join(REPO_ROOT, "artifacts",
+                                    f"{args.primitive}_gate")
 
     num_threads = cpu_count() - 1
     print(f"cpu_count() = {cpu_count()}, using {num_threads} workers")
@@ -177,7 +184,8 @@ def main():
     for d in args.distances:
         for p in args.error_rates:
             shots = args.num_shots or DEFAULT_SHOTS[d]
-            run_point(d, p, shots, num_threads, args.output_dir)
+            run_point(d, p, shots, args.primitive, num_threads,
+                      args.output_dir)
     print(f"\nTotal edge-gate sweep runtime: {time.time()-t0:.0f}s")
 
 

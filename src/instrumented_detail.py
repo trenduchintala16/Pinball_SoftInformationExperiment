@@ -32,9 +32,11 @@ from src.predecoders import Pinball
 
 class DetailedPinball(Pinball):
 
-    def __init__(self, distance, batch_size, edge_z_threshold=0.0):
+    def __init__(self, distance, batch_size, edge_z_threshold=0.0,
+                 bulk_z_threshold=0.0):
         super().__init__(distance, batch_size)
         self.edge_z_threshold = edge_z_threshold
+        self.bulk_z_threshold = bulk_z_threshold
         self._absz = None  # (num_meas_rounds, num_syndromes) |z| array
         self.reset_log()
 
@@ -56,6 +58,16 @@ class DetailedPinball(Pinball):
         if det_round >= self._absz.shape[0]:
             return True
         return self._absz[det_round, syndrome_index] > self.edge_z_threshold
+
+    def _bulk_allows(self, det_round, a, b):
+        '''Bulk space-like gate: both consumed flags' readouts must look
+        confident. Threshold 0 (default) reproduces upstream.'''
+        if self.bulk_z_threshold <= 0.0 or self._absz is None:
+            return True
+        if det_round >= self._absz.shape[0]:
+            return True
+        return (self._absz[det_round, a] > self.bulk_z_threshold and
+                self._absz[det_round, b] > self.bulk_z_threshold)
 
     # -- decode loop with round tracking ---------------------------------
 
@@ -146,6 +158,9 @@ class DetailedPinball(Pinball):
                             0 <= data_col_index < self.distance and
                             value2 != 0):
                         andval = value1 & value2
+                        if andval and not self._bulk_allows(
+                                r, center_inx, neighbor_inx):
+                            continue
                         corrections[data_inx] ^= andval
                         syndrome[center_inx] ^= andval
                         syndrome[neighbor_inx] ^= andval

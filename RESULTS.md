@@ -374,3 +374,199 @@ Plots:
 ```bash
 conda run -n pinball python3 make_plots.py
 ```
+
+---
+
+# Phase 2 (branch `soft-rescue`)
+
+Phase 2 asks three questions on top of the phase-1 infrastructure:
+**(A)** of the space-like/edge firings that produce wrong windows, how
+many involved a misread -- can confidence fix accuracy at all;
+**(B)** can confidence be used the other way, to resolve *more* windows
+locally (coverage, Pinball's real weakness at large d and p); and
+**(C)** do the Part B conclusions survive a readout model calibrated
+from published, measured parameters.
+
+**The `f_hard` robustness knob.** Phase 1's headline confidence numbers
+(~90% of false time-like matches blocked for ~1% of true ones) are a
+property of the synthetic Gaussian model, in which every misread is
+near-threshold *by construction* -- they are optimistic upper bounds,
+not hardware findings. `src/soft_readout.py` now takes `f_hard`: the
+fraction of misreads whose analog value is drawn from the mirrored
+*confident* wrong-cluster distribution (decay during readout, leakage),
+carrying no confidence signal at all. `f_hard = 0` is bit-identical to
+phase 1 (pytest-enforced); every phase-2 experiment reports
+f_hard in {0, 0.3, 0.6}. All phase-1 confidence numbers should be read
+as f_hard = 0.
+
+## Part A: are misreads involved in Pinball's wrong windows?
+
+`experiments/wrong_window_census.py` decodes with a fully instrumented
+upstream-equivalent Pinball (`src/instrumented_detail.py`,
+pytest-verified bit-for-bit, firing log provably accounts for every
+correction) and audits each firing in every wrong window against the
+sampled DEM errors touching its consumed detectors. A firing is
+*mismatched* when those errors are not of the class the primitive is
+designed for; it *involves a misread* when a PURE_MEAS error touches its
+consumed detectors. Shots were sized for >= 300 wrong windows per point
+where phase-1 rates allowed (see table; the d = 5, p = 2e-4 and
+d = 7, p <= 5e-4 points are capped; d = 7, p = 2e-4 produced a single
+wrong window in 30 M shots and is reported only for completeness).
+
+| d | p | shots | wrong | % with misread involved | mismatched-primitive windows (share with misread) |
+|---|---|---|---|---|---|
+| 3 | 2e-4 | 2 M | 282 | **41%** | edge 205 (56%), bulk 111 (46%), spacetime 53 (43%), timelike 27 (4%) |
+| 3 | 5e-4 | 0.4 M | 336 | **35%** | edge 255 (46%), bulk 128 (49%), spacetime 50 (42%), timelike 38 (5%) |
+| 3 | 1e-3 | 0.1 M | 355 | **38%** | edge 259 (50%), bulk 141 (48%), spacetime 50 (34%), timelike 38 (11%) |
+| 5 | 2e-4 | 30 M | 128 | **31%** | edge 114 (30%), bulk 110 (35%), spacetime 28 (32%), timelike 12 (0%) |
+| 5 | 5e-4 | 8 M | 443 | **42%** | edge 390 (41%), bulk 374 (41%), spacetime 125 (40%), timelike 62 (13%) |
+| 5 | 1e-3 | 1 M | 368 | **48%** | edge 300 (44%), bulk 315 (48%), spacetime 124 (31%), timelike 67 (21%) |
+| 7 | 2e-4 | 30 M | 1 | 0% | (single event) |
+| 7 | 5e-4 | 40 M | 52 | **60%** | edge 47 (49%), bulk 49 (63%), spacetime 24 (29%), timelike 9 (11%) |
+| 7 | 1e-3 | 25 M | 492 | **62%** | edge 408 (51%), bulk 443 (58%), spacetime 270 (37%), timelike 106 (19%) |
+
+(Window counts per primitive overlap: a wrong window usually has several
+mismatched firings. The parenthesized share is, within windows where
+that primitive mismatched, the fraction where a misread touched it.)
+
+Two surprises relative to phase 1:
+
+1. **Misreads are involved in far more wrong windows than the time-like
+   view suggested** -- 31-48% at d = 3-5 and 60-62% at d = 7, vs the
+   8-27% of wrong windows containing a time-like false positive. The
+   misreads enter through the *space-like and edge* primitives: a
+   misread deletes or displaces one flag of a real pattern, and the
+   greedy spatial pairing then consumes the leftovers wrongly.
+2. **The involvement grows with d**: pure data-chain blunders
+   increasingly leave residuals and get forwarded, while
+   misread-assisted mispairings still resolve cleanly (and wrongly).
+
+At the firing level, misreads touch 30-50% of mismatched `space_bulk`
+firings and 22-46% of mismatched `space_edge` firings -- both far above
+the 25% bar the task set for trying confidence gates, so both gates were
+swept (`experiments/edge_gate_sweep.py --primitive edge|bulk`).
+
+Edge-flag confidence distributions (d = 5, p = 1e-3, histograms in
+`artifacts/wrong_census/*.json`): among *matched* (boundary-caused) edge
+firings, 5.5% of flags have confidence-of-misread > 0.01; among
+*mismatched* ones, 33% (f_hard = 0), 25% (0.3), 17% (0.6). The
+distributions separate, but weakly -- most mismatched edge firings fire
+on flags whose readouts were fine (the misread sat on a *neighboring*
+detector of the chain), which bounds what flag-local gating can do.
+
+**Edge gate** (`--primitive edge`; fire on an isolated flag only if
+its readout's |z| exceeds a threshold; the final, data-derived detector
+round is never gated): a real but modest accuracy lever. At the best
+2 pp-coverage-budget threshold (z ~ 1.0-1.5):
+
+| d | p | wrong (z=0 -> gated) | coverage cost | at f_hard=0.6 |
+|---|---|---|---|---|
+| 3 | 1e-3 | 1423 -> 1263 (-11%) | -0.40 pp | 1423 -> 1335 (-6%) |
+| 5 | 1e-3 | 371 -> 330 (-11%) | -0.96 pp | 371 -> 348 (-6%) |
+| 5 | 5e-4 | 54 -> 47 (-13%) | -0.32 pp | 54 -> 51 (-6%) |
+| 7 | 1e-3 | 34 -> 32 at z=1.0 (statistics thin) | -1.8 pp | 34 -> 31 |
+
+**Bulk space-like gate** (`--primitive bulk`; fire only if BOTH flags'
+readouts look confident) is the strongest accuracy lever found -- and a
+cautionary tale:
+
+| d | p | wrong (z=0 -> z=0.5) | coverage cost | at f_hard=0.6 |
+|---|---|---|---|---|
+| 3 | 1e-3 | 1444 -> 1486 (**worse**, and 2x-3x worse at higher z) | none (100% coverage) | worse still |
+| 5 | 5e-4 | 54 -> 39 (**-28%**) | -0.05 pp | 54 -> 46 (-15%) |
+| 5 | 1e-3 | 360 -> 253 (**-30%**) | -0.11 pp | 360 -> 314 (-13%) |
+| 7 | 1e-3 | 34 -> 23 (-32%) | -0.31 pp | 34 -> 31 (-9%) |
+
+At d = 3 every blocked bulk pair falls through to the edge primitive
+(every ancilla is an edge ancilla), which "resolves" it with a wrong
+correction: coverage stays 100% and accuracy *degrades*. At d >= 5
+blocked suspicious pairs mostly leave residuals and are forwarded, so a
+gentle gate (z = 0.5, i.e. only near-threshold flags blocked) removes
+~30% of wrong windows at ~0.1 pp coverage -- degrading gracefully to
+~13% at f_hard = 0.6.
+
+**Part A conclusion.** Yes, misreads are deeply involved in Pinball's
+wrong windows (31-62%, growing with d), and confidence can meaningfully
+reduce them: the bulk gate alone removes ~30% of wrong windows at d >= 5
+for ~0.1 pp of coverage at f_hard = 0 (optimistic model), and still ~13%
+at f_hard = 0.6 -- the benefit shrinks roughly linearly in (1 - f_hard)
+and would hit zero only at f_hard = 1. The edge gate is weaker (~11%,
+~6% at f_hard = 0.6) because most wrong edge firings consume flags whose
+own readout was fine. Two caveats: none of this touches the ~40-60% of
+wrong windows with no misread involved, and at d = 3 gating actively
+backfires. Phase 1's conclusion stands in refined form: accuracy was
+never Pinball's weakness (wrong windows are at the 1e-5 level by d = 7),
+so these gates are secondary to Part B.
+
+## Part B: soft rescue for coverage
+
+Stage R (derivation in [docs/rescue_patterns.md](docs/rescue_patterns.md),
+implementation `src/predecoders_rescue.py`): after the standard pass,
+residual flag pairs matching one of the five P-plus-misread shapes
+(R1-R5) are resolved with P's correction when the hypothesized misread
+readout's confidence exceeds `rescue_threshold` (both of them, for R3's
+two-misread pattern). One extra pipeline stage, one pass, conflict-free
+(flags in more than one candidate match stay active). The moved flag
+must be observed -- an unconfirmed single-flag rescue would false-fire
+on ~40% of leftover flags at threshold 0.01. `rescue_threshold = 1.0`
+reproduces upstream bit for bit (pytest).
+
+Grid: d in {5, 7, 9, 11, 15} x p in {5e-4, 1e-3, 2e-3} x f_hard in
+{0, 0.3, 0.6} x 10 thresholds; shots 500 k / 500 k / 300 k / 200 k /
+100 k by distance (runtimes 9-60 s per point -- the one-standard-pass +
+cheap-residual-replay structure makes the sweep inexpensive).
+
+**Coverage gained at the safe threshold t = 0.001** (wrong-window counts
+in parentheses; "true" = share of rescues whose hypothesized misread was
+real per ground truth):
+
+| d | p | upstream cov | f_hard=0 | f_hard=0.3 | f_hard=0.6 | bandwidth (f_hard=0) |
+|---|---|---|---|---|---|---|
+| 5 | 1e-3 | 97.57% | +0.32 pp (197->201, 95%) | +0.22 pp | +0.13 pp | 41x -> 47x |
+| 7 | 1e-3 | 92.43% | +1.42 pp (10->11, 95%) | +1.00 pp | +0.62 pp | 13.2x -> 16.2x |
+| 9 | 1e-3 | 83.50% | +3.46 pp (0->0, 95%) | +2.46 pp | +1.55 pp | 6.1x -> 7.7x |
+| 11 | 1e-3 | 70.76% | +6.10 pp (0->0, 95%) | +4.34 pp | +2.79 pp | 3.4x -> 4.3x |
+| 15 | 1e-3 | 39.25% | **+10.67 pp** (0->0, 95%) | +7.28 pp | **+4.62 pp** | 1.6x -> 2.0x |
+| 9 | 2e-3 | 51.35% | +7.74 pp (3->6, 91%) | +5.87 pp | +4.23 pp | 2.1x -> 2.4x |
+| 11 | 2e-3 | 27.92% | +9.24 pp (0->0, 91%) | +6.85 pp | +4.94 pp | 1.4x -> 1.6x |
+| 15 | 2e-3 | 3.30% | +4.25 pp (0->0, 91%) | +2.93 pp | +1.97 pp | 1.0x -> 1.1x |
+
+(Full tables incl. p = 5e-4 and all thresholds in
+`artifacts/rescue/*.json`; plots
+`artifacts/plots/rescue_coverage_vs_wrong.png`,
+`rescue_gain_vs_d.png`.)
+
+The gain *grows* with d and p -- it is largest exactly where Pinball is
+weakest, because an O(1) fraction of forwarded windows at large d are a
+clean primitive pattern broken by one misread. At d = 15, p = 1e-3 the
+rescue recovers 10.7 pp of coverage (39.3% -> 49.9%) and lifts the
+bandwidth reduction from 1.6x to 2.0x at f_hard = 0; still +4.6 pp and
+1.9x at f_hard = 0.6.
+
+Three honesty notes:
+
+1. **Threshold 0 (no confidence at all) gives even bigger coverage
+   gains** (+13.8 pp at d = 15, p = 1e-3), because the two-flag
+   residual shape is already highly specific. But its ~24% false-rescue
+   fraction visibly damages accuracy where that can be measured
+   (d = 7, p = 1e-3: wrong 10 -> 17; d = 9, p = 2e-3: 3 -> 9). The
+   confidence veto's real job is *safety*: at t = 0.001 the false
+   fraction drops to ~5% and wrong-window counts stay statistically
+   unchanged, at the cost of ~20-30% of the coverage gain. A hard
+   (confidence-free) stage R is a tempting simplification that this
+   data does not support at the accuracy-relevant distances.
+2. At p = 2e-3 and d <= 7 (dense residuals, Pinball already failing),
+   rescue at any threshold worsened the wrong count beyond our
+   significance cap; the safe choice there is no rescue.
+3. At d = 15, p = 2e-3 upstream coverage is 3.3% -- Pinball is not
+   useful there with or without rescue.
+
+<!-- PART_B_LER -->
+
+## Part C: calibrated readout model
+
+<!-- PART_C -->
+
+## Phase-2 conclusions
+
+<!-- PHASE2_CONCLUSIONS -->

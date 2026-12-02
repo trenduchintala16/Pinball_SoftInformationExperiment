@@ -1,0 +1,369 @@
+{
+  "distance": 15,
+  "error_rate": 0.001,
+  "num_shots": 100000,
+  "runtime_seconds": 34.9,
+  "f_hards": [
+    0.0,
+    0.3,
+    0.6
+  ],
+  "thresholds": [
+    0.0,
+    0.001,
+    0.002,
+    0.005,
+    0.01,
+    0.02,
+    0.05,
+    0.1,
+    0.2,
+    0.5
+  ],
+  "upstream": {
+    "coverage_pct": 39.254,
+    "l1_accuracy_pct": 100.0,
+    "wrong_rate": 0.0,
+    "bandwidth_reduction": 1.6461989266782997,
+    "n_wrong": 0,
+    "n_complex": 60746
+  },
+  "rescue": {
+    "0.0": [
+      {
+        "threshold": 0.0,
+        "coverage_pct": 53.058,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 2.130288441054919,
+        "n_wrong": 0,
+        "n_complex": 46942,
+        "rescues_per_window": 0.29342,
+        "rescue_true_frac": 0.7941858087383273
+      },
+      {
+        "threshold": 0.001,
+        "coverage_pct": 49.927,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.9970842569848022,
+        "n_wrong": 0,
+        "n_complex": 50073,
+        "rescues_per_window": 0.23441,
+        "rescue_true_frac": 0.9536709184761742
+      },
+      {
+        "threshold": 0.002,
+        "coverage_pct": 49.685,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.9874788830368677,
+        "n_wrong": 0,
+        "n_complex": 50315,
+        "rescues_per_window": 0.22997,
+        "rescue_true_frac": 0.9637778840718355
+      },
+      {
+        "threshold": 0.005,
+        "coverage_pct": 49.346,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.974177754965057,
+        "n_wrong": 0,
+        "n_complex": 50654,
+        "rescues_per_window": 0.22327,
+        "rescue_true_frac": 0.9724548752631343
+      },
+      {
+        "threshold": 0.01,
+        "coverage_pct": 48.97,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.9596315892612188,
+        "n_wrong": 0,
+        "n_complex": 51030,
+        "rescues_per_window": 0.21609,
+        "rescue_true_frac": 0.9788976815215882
+      },
+      {
+        "threshold": 0.02,
+        "coverage_pct": 48.462,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.9403158834258216,
+        "n_wrong": 0,
+        "n_complex": 51538,
+        "rescues_per_window": 0.20558,
+        "rescue_true_frac": 0.9842883548983364
+      },
+      {
+        "threshold": 0.05,
+        "coverage_pct": 47.382,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.900490326504238,
+        "n_wrong": 0,
+        "n_complex": 52618,
+        "rescues_per_window": 0.18313,
+        "rescue_true_frac": 0.9895156446240375
+      },
+      {
+        "threshold": 0.1,
+        "coverage_pct": 46.049,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.853533762117477,
+        "n_wrong": 0,
+        "n_complex": 53951,
+        "rescues_per_window": 0.15519,
+        "rescue_true_frac": 0.9927186030027708
+      },
+      {
+        "threshold": 0.2,
+        "coverage_pct": 44.075,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.788109074653554,
+        "n_wrong": 0,
+        "n_complex": 55925,
+        "rescues_per_window": 0.11225,
+        "rescue_true_frac": 0.9953674832962138
+      },
+      {
+        "threshold": 0.5,
+        "coverage_pct": 39.254,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.6461989266782997,
+        "n_wrong": 0,
+        "n_complex": 60746,
+        "rescues_per_window": 0.0,
+        "rescue_true_frac": 0.0
+      }
+    ],
+    "0.3": [
+      {
+        "threshold": 0.0,
+        "coverage_pct": 53.058,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 2.130288441054919,
+        "n_wrong": 0,
+        "n_complex": 46942,
+        "rescues_per_window": 0.29342,
+        "rescue_true_frac": 0.7941858087383273
+      },
+      {
+        "threshold": 0.001,
+        "coverage_pct": 46.538,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.870487449029217,
+        "n_wrong": 0,
+        "n_complex": 53462,
+        "rescues_per_window": 0.16749,
+        "rescue_true_frac": 0.9343244372798376
+      },
+      {
+        "threshold": 0.002,
+        "coverage_pct": 46.214,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.859219871341985,
+        "n_wrong": 0,
+        "n_complex": 53786,
+        "rescues_per_window": 0.16098,
+        "rescue_true_frac": 0.9467014535967201
+      },
+      {
+        "threshold": 0.005,
+        "coverage_pct": 45.83,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.8460402436773122,
+        "n_wrong": 0,
+        "n_complex": 54170,
+        "rescues_per_window": 0.15293,
+        "rescue_true_frac": 0.9601124697574054
+      },
+      {
+        "threshold": 0.01,
+        "coverage_pct": 45.516,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.8354012187064093,
+        "n_wrong": 0,
+        "n_complex": 54484,
+        "rescues_per_window": 0.14587,
+        "rescue_true_frac": 0.9694933845204634
+      },
+      {
+        "threshold": 0.02,
+        "coverage_pct": 45.113,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.8219250460036074,
+        "n_wrong": 0,
+        "n_complex": 54887,
+        "rescues_per_window": 0.13726,
+        "rescue_true_frac": 0.9779251056389334
+      },
+      {
+        "threshold": 0.05,
+        "coverage_pct": 44.419,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.7991759774023497,
+        "n_wrong": 0,
+        "n_complex": 55581,
+        "rescues_per_window": 0.12191,
+        "rescue_true_frac": 0.9844967599048479
+      },
+      {
+        "threshold": 0.1,
+        "coverage_pct": 43.614,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.773489873372823,
+        "n_wrong": 0,
+        "n_complex": 56386,
+        "rescues_per_window": 0.10368,
+        "rescue_true_frac": 0.9889081790123457
+      },
+      {
+        "threshold": 0.2,
+        "coverage_pct": 42.376,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.735388032764126,
+        "n_wrong": 0,
+        "n_complex": 57624,
+        "rescues_per_window": 0.07595,
+        "rescue_true_frac": 0.9915734035549704
+      },
+      {
+        "threshold": 0.5,
+        "coverage_pct": 39.254,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.6461989266782997,
+        "n_wrong": 0,
+        "n_complex": 60746,
+        "rescues_per_window": 0.0,
+        "rescue_true_frac": 0.0
+      }
+    ],
+    "0.6": [
+      {
+        "threshold": 0.0,
+        "coverage_pct": 53.058,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 2.130288441054919,
+        "n_wrong": 0,
+        "n_complex": 46942,
+        "rescues_per_window": 0.29342,
+        "rescue_true_frac": 0.7941858087383273
+      },
+      {
+        "threshold": 0.001,
+        "coverage_pct": 43.879,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.7818641863117193,
+        "n_wrong": 0,
+        "n_complex": 56121,
+        "rescues_per_window": 0.10939,
+        "rescue_true_frac": 0.9000822744309351
+      },
+      {
+        "threshold": 0.002,
+        "coverage_pct": 43.508,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.7701621468526516,
+        "n_wrong": 0,
+        "n_complex": 56492,
+        "rescues_per_window": 0.10156,
+        "rescue_true_frac": 0.91463174478141
+      },
+      {
+        "threshold": 0.005,
+        "coverage_pct": 43.126,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.7582726729261173,
+        "n_wrong": 0,
+        "n_complex": 56874,
+        "rescues_per_window": 0.0923,
+        "rescue_true_frac": 0.9345612134344529
+      },
+      {
+        "threshold": 0.01,
+        "coverage_pct": 42.857,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.7499956250109374,
+        "n_wrong": 0,
+        "n_complex": 57143,
+        "rescues_per_window": 0.08604,
+        "rescue_true_frac": 0.947117619711762
+      },
+      {
+        "threshold": 0.02,
+        "coverage_pct": 42.534,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.7401593986009118,
+        "n_wrong": 0,
+        "n_complex": 57466,
+        "rescues_per_window": 0.07874,
+        "rescue_true_frac": 0.9577089154178309
+      },
+      {
+        "threshold": 0.05,
+        "coverage_pct": 42.084,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.7266385800124318,
+        "n_wrong": 0,
+        "n_complex": 57916,
+        "rescues_per_window": 0.06835,
+        "rescue_true_frac": 0.9685442574981712
+      },
+      {
+        "threshold": 0.1,
+        "coverage_pct": 41.617,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.7128273641299694,
+        "n_wrong": 0,
+        "n_complex": 58383,
+        "rescues_per_window": 0.0577,
+        "rescue_true_frac": 0.9769497400346621
+      },
+      {
+        "threshold": 0.2,
+        "coverage_pct": 40.966,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.6939390859504693,
+        "n_wrong": 0,
+        "n_complex": 59034,
+        "rescues_per_window": 0.04244,
+        "rescue_true_frac": 0.9835061262959472
+      },
+      {
+        "threshold": 0.5,
+        "coverage_pct": 39.254,
+        "l1_accuracy_pct": 100.0,
+        "wrong_rate": 0.0,
+        "bandwidth_reduction": 1.6461989266782997,
+        "n_wrong": 0,
+        "n_complex": 60746,
+        "rescues_per_window": 0.0,
+        "rescue_true_frac": 0.0
+      }
+    ]
+  }
+}
