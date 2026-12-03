@@ -1,0 +1,90 @@
+{
+ "experiment": "D5_calibrated_unknown",
+ "distance": 11,
+ "error_rate": 0.001,
+ "num_shots": 2000000,
+ "runtime_seconds": 518.8,
+ "workers": 47,
+ "U_config": {
+  "u_threshold": 0.01,
+  "k_max": 2,
+  "use_R": true,
+  "tiebreak": "none",
+  "source": "fallback (no config met the d=7 safety constraint)"
+ },
+ "R_threshold": 0.001,
+ "eps_RO": 0.012,
+ "f_hard_cal": 0.5,
+ "mu_cal": 2.5121443279304616,
+ "mu_invented": 2.575829303548901,
+ "variants": {
+  "upstream": {
+   "coverage_pct": 70.6192,
+   "n_complex": 587616,
+   "n_wrong": 0,
+   "wrong_rate_upper95": 1.9207963105344467e-06,
+   "bandwidth_reduction": 3.403583292490334,
+   "u_applied": 0,
+   "u_true_frac": 0.0
+  },
+  "R_cal": {
+   "coverage_pct": 74.01735,
+   "n_complex": 519653,
+   "n_wrong": 0,
+   "wrong_rate_upper95": 1.9207963105344467e-06,
+   "bandwidth_reduction": 3.848722128035439,
+   "u_applied": 0,
+   "u_true_frac": 0.0
+  },
+  "U_cal": {
+   "coverage_pct": 78.29425,
+   "n_complex": 434115,
+   "n_wrong": 3,
+   "wrong_rate_upper95": 4.41066428794527e-06,
+   "bandwidth_reduction": 4.607074162376329,
+   "u_applied": 85538,
+   "u_true_frac": 0.3055250298113119
+  },
+  "R_inv_fh0": {
+   "coverage_pct": 76.78815,
+   "n_complex": 464237,
+   "n_wrong": 0,
+   "wrong_rate_upper95": 1.9207963105344467e-06,
+   "bandwidth_reduction": 4.308144331451392,
+   "u_applied": 0,
+   "u_true_frac": 0.0
+  },
+  "U_inv_fh0": {
+   "coverage_pct": 80.41665,
+   "n_complex": 391667,
+   "n_wrong": 3,
+   "wrong_rate_upper95": 4.41066428794527e-06,
+   "bandwidth_reduction": 5.106378632869249,
+   "u_applied": 72570,
+   "u_true_frac": 0.3640898442882734
+  },
+  "R_inv_fh0.6": {
+   "coverage_pct": 73.4355,
+   "n_complex": 531290,
+   "n_wrong": 0,
+   "wrong_rate_upper95": 1.9207963105344467e-06,
+   "bandwidth_reduction": 3.764422443486608,
+   "u_applied": 0,
+   "u_true_frac": 0.0
+  },
+  "U_inv_fh0.6": {
+   "coverage_pct": 77.1226,
+   "n_complex": 457548,
+   "n_wrong": 1,
+   "wrong_rate_upper95": 2.8325343771436835e-06,
+   "bandwidth_reduction": 4.371126089503178,
+   "u_applied": 73742,
+   "u_true_frac": 0.3147731279325215
+  }
+ },
+ "oracle_restricted_ceiling_pct": {
+  "k<=1": 77.36525,
+  "k<=2": 77.96475000000001,
+  "k<=3": 78.0207
+ }
+}
