@@ -27,6 +27,8 @@ ART = os.environ.get("PHASE3_ART") or path.join(ROOT, "artifacts", "phase3")
 PLOTS = path.join(ART, "plots")
 RESULTS = path.join(ROOT, "RESULTS.md")
 BEGIN, END = "<!-- PHASE3:BEGIN -->", "<!-- PHASE3:END -->"
+# Hand-written assessment, inserted verbatim at the top of the section.
+ASSESSMENT = path.join(ROOT, "docs", "phase3_assessment.md")
 
 # reference categorical palette (dataviz skill), fixed slot order
 SLOTS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17",
@@ -529,6 +531,10 @@ def build():
                  "calibrated (D5); f_hard = 0 is the optimistic extreme. "
                  "Interpretation against the pre-registered rules is added "
                  "by hand after all experiments finish.\n")
+    # Hand-written interpretation lives outside the generated block so that
+    # re-running this script never overwrites it.
+    if path.exists(ASSESSMENT):
+        lines.append(open(ASSESSMENT).read().rstrip("\n") + "\n")
     ceil = sec_d1(lines)
     sec_d2(lines, ceil)
     sec_d3(lines)
