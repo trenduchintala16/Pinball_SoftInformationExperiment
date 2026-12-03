@@ -1,0 +1,97 @@
+{
+ "experiment": "D4_continuous_ler",
+ "distance": 7,
+ "error_rate": 0.001,
+ "W": 5,
+ "f_hard": 0.6,
+ "num_runs": 2000000,
+ "num_isolated_windows": 10000000,
+ "requested_runs": 2000000,
+ "hours_cap": 1.0,
+ "stopped_by_deadline": false,
+ "runtime_seconds": 1928.2,
+ "workers": 47,
+ "U_config": {
+  "u_threshold": 0.01,
+  "k_max": 2,
+  "use_R": true,
+  "tiebreak": "none",
+  "source": "fallback (no config met the d=7 safety constraint)"
+ },
+ "frame_method": "see src/sliding_windows.py docstring",
+ "mwpm_only": {
+  "continuous_run_ler": 0.0004425,
+  "continuous_per_window_ler": 8.8515668660194e-05,
+  "isolated_per_window_ler": 0.0001191,
+  "errors_continuous": 885,
+  "errors_isolated": 1191
+ },
+ "variants": {
+  "upstream": {
+   "continuous_run_ler": 0.001592,
+   "continuous_per_window_ler": 0.0003186029510097166,
+   "continuous_rawfallback_per_window_ler": 9.191689587839669e-05,
+   "errors_continuous_rawfallback": 919,
+   "errors_continuous_all_windows_resolved": 75,
+   "errors_continuous_mixed_runs": 3109,
+   "runs_mixed_resolved_and_forwarded_pct": 61.23615,
+   "isolated_per_window_ler": 0.0001241,
+   "errors_continuous": 3184,
+   "errors_isolated": 1241,
+   "continuous_coverage_by_window_pct": [
+    80.9302,
+    69.41245,
+    69.44475,
+    69.46475,
+    79.2963
+   ],
+   "continuous_all_windows_resolved_pct": 37.94955,
+   "isolated_coverage_pct": 92.41795,
+   "isolated_l1_wrong": 180
+  },
+  "R": {
+   "continuous_run_ler": 0.0016675,
+   "continuous_per_window_ler": 0.0003337226673157945,
+   "continuous_rawfallback_per_window_ler": 9.231704329948354e-05,
+   "errors_continuous_rawfallback": 923,
+   "errors_continuous_all_windows_resolved": 81,
+   "errors_continuous_mixed_runs": 3254,
+   "runs_mixed_resolved_and_forwarded_pct": 60.12075,
+   "isolated_per_window_ler": 0.0001249,
+   "errors_continuous": 3335,
+   "errors_isolated": 1249,
+   "continuous_coverage_by_window_pct": [
+    81.3984,
+    69.82675,
+    69.86285,
+    69.8825,
+    79.8721
+   ],
+   "continuous_all_windows_resolved_pct": 39.0996,
+   "isolated_coverage_pct": 93.07094,
+   "isolated_l1_wrong": 201
+  },
+  "U": {
+   "continuous_run_ler": 0.005932,
+   "continuous_per_window_ler": 0.0011892251511813612,
+   "continuous_rawfallback_per_window_ler": 0.00017446086256611704,
+   "errors_continuous_rawfallback": 1744,
+   "errors_continuous_all_windows_resolved": 943,
+   "errors_continuous_mixed_runs": 10921,
+   "runs_mixed_resolved_and_forwarded_pct": 57.88075,
+   "isolated_per_window_ler": 0.0003258,
+   "errors_continuous": 11864,
+   "errors_isolated": 3258,
+   "continuous_coverage_by_window_pct": [
+    83.02615,
+    71.97545,
+    71.99445,
+    72.02425,
+    81.6511
+   ],
+   "continuous_all_windows_resolved_pct": 41.54645,
+   "isolated_coverage_pct": 94.15404,
+   "isolated_l1_wrong": 2325
+  }
+ }
+}
