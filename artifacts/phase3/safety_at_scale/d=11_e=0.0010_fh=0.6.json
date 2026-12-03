@@ -1,0 +1,539 @@
+{
+ "experiment": "D3_safety_at_scale",
+ "distance": 11,
+ "error_rate": 0.001,
+ "f_hard": 0.6,
+ "num_shots": 30000000,
+ "requested_shots": 30000000,
+ "hours_cap": 2.0,
+ "stopped_by_deadline": false,
+ "chunks": 600,
+ "runtime_seconds": 4918.8,
+ "workers": 47,
+ "U_config": {
+  "u_threshold": 0.01,
+  "k_max": 2,
+  "use_R": true,
+  "tiebreak": "none",
+  "source": "fallback (no config met the d=7 safety constraint)"
+ },
+ "R_threshold": 0.001,
+ "confidence_model": "synthetic Gaussian, f_hard as given",
+ "variants": {
+  "upstream": {
+   "coverage_pct": 70.68803333333334,
+   "n_complex": 8793590,
+   "n_wrong": 2,
+   "wrong_rate": 6.666666666666667e-08,
+   "wrong_rate_upper95_wilson": 2.4310461108338965e-07,
+   "wrong_rate_rule_of_three": null,
+   "bandwidth_reduction": 3.411575932014115
+  },
+  "R": {
+   "coverage_pct": 73.47749,
+   "n_complex": 7956753,
+   "n_wrong": 2,
+   "wrong_rate": 6.666666666666667e-08,
+   "wrong_rate_upper95_wilson": 2.4310461108338965e-07,
+   "wrong_rate_rule_of_three": null,
+   "bandwidth_reduction": 3.770382214956277
+  },
+  "U": {
+   "coverage_pct": 77.15966333333333,
+   "n_complex": 6852101,
+   "n_wrong": 23,
+   "wrong_rate": 7.666666666666667e-07,
+   "wrong_rate_upper95_wilson": 1.1504955640481098e-06,
+   "wrong_rate_rule_of_three": null,
+   "bandwidth_reduction": 4.378219176862688
+  }
+ },
+ "U_detail": {
+  "applied": 1104652,
+  "true_frac": 0.31603527626800115,
+  "size_hist": [
+   0,
+   922186,
+   182466,
+   0
+  ],
+  "capped": 130,
+  "max_brute_cost": 379
+ },
+ "R_detail": {
+  "rescues": 1142889,
+  "true_frac": 0.8996569220632975
+ },
+ "wrong_records": [
+  {
+   "variants": [
+    "U"
+   ],
+   "chunk": 47,
+   "shot": 40591,
+   "weight": 2,
+   "R_rescues": 0,
+   "S": [
+    [
+     35,
+     7
+    ],
+    [
+     54,
+     9
+    ]
+   ],
+   "S_all_true": false,
+   "size": 2,
+   "n_min_solutions": 1
+  },
+  {
+   "variants": [
+    "U"
+   ],
+   "chunk": 111,
+   "shot": 17340,
+   "weight": 2,
+   "R_rescues": 0,
+   "S": [
+    [
+     54,
+     0
+    ],
+    [
+     35,
+     1
+    ]
+   ],
+   "S_all_true": false,
+   "size": 2,
+   "n_min_solutions": 1
+  },
+  {
+   "variants": [
+    "U"
+   ],
+   "chunk": 177,
+   "shot": 16039,
+   "weight": 2,
+   "R_rescues": 0,
+   "S": [
+    [
+     47,
+     2
+    ]
+   ],
+   "S_all_true": false,
+   "size": 1,
+   "n_min_solutions": 1
+  },
+  {
+   "variants": [
+    "U"
+   ],
+   "chunk": 180,
+   "shot": 22240,
+   "weight": 5,
+   "R_rescues": 1,
+   "S": [
+    [
+     15,
+     10
+    ],
+    [
+     33,
+     10
+    ]
+   ],
+   "S_all_true": false,
+   "size": 2,
+   "n_min_solutions": 1
+  },
+  {
+   "variants": [
+    "U"
+   ],
+   "chunk": 200,
+   "shot": 897,
+   "weight": 3,
+   "R_rescues": 0,
+   "S": [
+    [
+     34,
+     8
+    ],
+    [
+     21,
+     10
+    ]
+   ],
+   "S_all_true": false,
+   "size": 2,
+   "n_min_solutions": 2
+  },
+  {
+   "variants": [
+    "U"
+   ],
+   "chunk": 220,
+   "shot": 44121,
+   "weight": 3,
+   "R_rescues": 0,
+   "S": [
+    [
+     4,
+     9
+    ],
+    [
+     7,
+     10
+    ]
+   ],
+   "S_all_true": false,
+   "size": 2,
+   "n_min_solutions": 1
+  },
+  {
+   "variants": [
+    "U"
+   ],
+   "chunk": 229,
+   "shot": 11128,
+   "weight": 1,
+   "R_rescues": 0,
+   "S": [
+    [
+     35,
+     3
+    ]
+   ],
+   "S_all_true": false,
+   "size": 1,
+   "n_min_solutions": 2
+  },
+  {
+   "variants": [
+    "U"
+   ],
+   "chunk": 233,
+   "shot": 48812,
+   "weight": 2,
+   "R_rescues": 0,
+   "S": [
+    [
+     4,
+     4
+    ],
+    [
+     25,
+     4
+    ]
+   ],
+   "S_all_true": false,
+   "size": 2,
+   "n_min_solutions": 2
+  },
+  {
+   "variants": [
+    "U"
+   ],
+   "chunk": 278,
+   "shot": 36552,
+   "weight": 1,
+   "R_rescues": 0,
+   "S": [
+    [
+     35,
+     9
+    ],
+    [
+     40,
+     10
+    ]
+   ],
+   "S_all_true": false,
+   "size": 2,
+   "n_min_solutions": 1
+  },
+  {
+   "variants": [
+    "U"
+   ],
+   "chunk": 287,
+   "shot": 38307,
+   "weight": 1,
+   "R_rescues": 0,
+   "S": [
+    [
+     29,
+     8
+    ],
+    [
+     34,
+     8
+    ]
+   ],
+   "S_all_true": false,
+   "size": 2,
+   "n_min_solutions": 1
+  },
+  {
+   "variants": [
+    "U"
+   ],
+   "chunk": 267,
+   "shot": 41781,
+   "weight": 2,
+   "R_rescues": 0,
+   "S": [
+    [
+     4,
+     9
+    ],
+    [
+     15,
+     10
+    ]
+   ],
+   "S_all_true": false,
+   "size": 2,
+   "n_min_solutions": 1
+  },
+  {
+   "variants": [
+    "U"
+   ],
+   "chunk": 304,
+   "shot": 23725,
+   "weight": 3,
+   "R_rescues": 0,
+   "S": [
+    [
+     52,
+     2
+    ],
+    [
+     54,
+     3
+    ]
+   ],
+   "S_all_true": false,
+   "size": 2,
+   "n_min_solutions": 1
+  },
+  {
+   "variants": [
+    "U"
+   ],
+   "chunk": 325,
+   "shot": 21293,
+   "weight": 3,
+   "R_rescues": 0,
+   "S": [
+    [
+     15,
+     10
+    ],
+    [
+     32,
+     10
+    ]
+   ],
+   "S_all_true": false,
+   "size": 2,
+   "n_min_solutions": 2
+  },
+  {
+   "variants": [
+    "U"
+   ],
+   "chunk": 350,
+   "shot": 49159,
+   "weight": 2,
+   "R_rescues": 0,
+   "S": [
+    [
+     52,
+     2
+    ],
+    [
+     58,
+     3
+    ]
+   ],
+   "S_all_true": false,
+   "size": 2,
+   "n_min_solutions": 1
+  },
+  {
+   "variants": [
+    "U"
+   ],
+   "chunk": 389,
+   "shot": 38648,
+   "weight": 3,
+   "R_rescues": 0,
+   "S": [
+    [
+     15,
+     3
+    ],
+    [
+     22,
+     4
+    ]
+   ],
+   "S_all_true": false,
+   "size": 2,
+   "n_min_solutions": 2
+  },
+  {
+   "variants": [
+    "U"
+   ],
+   "chunk": 391,
+   "shot": 47300,
+   "weight": 4,
+   "R_rescues": 0,
+   "S": [
+    [
+     36,
+     1
+    ],
+    [
+     48,
+     2
+    ]
+   ],
+   "S_all_true": false,
+   "size": 2,
+   "n_min_solutions": 1
+  },
+  {
+   "variants": [
+    "upstream",
+    "R",
+    "U"
+   ],
+   "chunk": 392,
+   "shot": 9086,
+   "stage": "upstream"
+  },
+  {
+   "variants": [
+    "U"
+   ],
+   "chunk": 438,
+   "shot": 445,
+   "weight": 2,
+   "R_rescues": 0,
+   "S": [
+    [
+     35,
+     0
+    ],
+    [
+     24,
+     1
+    ]
+   ],
+   "S_all_true": false,
+   "size": 2,
+   "n_min_solutions": 1
+  },
+  {
+   "variants": [
+    "U"
+   ],
+   "chunk": 450,
+   "shot": 9100,
+   "weight": 2,
+   "R_rescues": 0,
+   "S": [
+    [
+     1,
+     10
+    ],
+    [
+     7,
+     10
+    ]
+   ],
+   "S_all_true": false,
+   "size": 2,
+   "n_min_solutions": 1
+  },
+  {
+   "variants": [
+    "U"
+   ],
+   "chunk": 500,
+   "shot": 5445,
+   "weight": 1,
+   "R_rescues": 0,
+   "S": [
+    [
+     34,
+     4
+    ],
+    [
+     39,
+     4
+    ]
+   ],
+   "S_all_true": false,
+   "size": 2,
+   "n_min_solutions": 1
+  },
+  {
+   "variants": [
+    "U"
+   ],
+   "chunk": 506,
+   "shot": 28081,
+   "weight": 3,
+   "R_rescues": 1,
+   "S": [
+    [
+     44,
+     5
+    ]
+   ],
+   "S_all_true": false,
+   "size": 1,
+   "n_min_solutions": 1
+  },
+  {
+   "variants": [
+    "U"
+   ],
+   "chunk": 541,
+   "shot": 9192,
+   "weight": 2,
+   "R_rescues": 0,
+   "S": [
+    [
+     18,
+     7
+    ],
+    [
+     23,
+     7
+    ]
+   ],
+   "S_all_true": false,
+   "size": 2,
+   "n_min_solutions": 1
+  },
+  {
+   "variants": [
+    "upstream",
+    "R",
+    "U"
+   ],
+   "chunk": 587,
+   "shot": 40343,
+   "stage": "upstream"
+  }
+ ]
+}
