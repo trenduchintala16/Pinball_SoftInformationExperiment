@@ -1,0 +1,24 @@
+{
+ "d": 7,
+ "p": 0.001,
+ "n_shots": 1000000,
+ "scaled_down": false,
+ "dem": {
+  "coverage_pct": 92.3904,
+  "n_wrong": 20,
+  "R_coverage_pct_syn_f0": 93.8253,
+  "R_n_wrong": 24
+ },
+ "trace_T1inf_D0": {
+  "coverage_pct": 92.30850000000001,
+  "n_wrong": 20,
+  "R_coverage_pct": 93.293,
+  "R_n_wrong": 23,
+  "misread_rate": 0.005123548051948052
+ },
+ "z_coverage": -2.178742643689771,
+ "z_wrong": 0.0,
+ "pass": true,
+ "note": "independent samples (DEM and measurement samplers consume randomness differently), so the test is two-sample, not paired",
+ "runtime_s": 65.1
+}
