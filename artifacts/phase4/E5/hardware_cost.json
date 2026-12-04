@@ -1,0 +1,193 @@
+{
+ "assumptions": {
+  "N": 105,
+  "dt_ns": 4.0,
+  "T_RO_ns": 420.0,
+  "weight_bits": 8,
+  "t_cycle_ns": 1000.0,
+  "channels": "1 (projected); IQ doubles raw rates",
+  "soft_output": "hard bit + 4-bit confidence + 1-bit herald per readout"
+ },
+ "costs_b12": [
+  {
+   "disc": "D0 boxcar",
+   "adds_per_sample": 1,
+   "macs_per_sample": 0,
+   "compares_per_sample": 0,
+   "lut_per_sample": 0,
+   "end_of_window": "1 compare (sign), 1 LUT or multiply (confidence)",
+   "ops_per_sample_amortized": 1.019047619047619,
+   "state_bits": 19,
+   "rom_bits": 0,
+   "latency_samples": 106
+  },
+  {
+   "disc": "D1 matched",
+   "adds_per_sample": 0,
+   "macs_per_sample": 1,
+   "compares_per_sample": 0,
+   "lut_per_sample": 0,
+   "end_of_window": "1 compare, 1 LUT or multiply",
+   "ops_per_sample_amortized": 1.019047619047619,
+   "state_bits": 27,
+   "rom_bits": 840,
+   "latency_samples": 106
+  },
+  {
+   "disc": "D2 hmm (exact path-sum)",
+   "adds_per_sample": 0,
+   "macs_per_sample": 107,
+   "compares_per_sample": 0,
+   "lut_per_sample": 0,
+   "end_of_window": "107 LUT exp + 107 adds (log-sum-exp), 2 compares",
+   "ops_per_sample_amortized": 109.05714285714285,
+   "state_bits": 2889,
+   "rom_bits": 89880,
+   "rom_note": "templates; post-ring-up decay templates are shifts of one relaxation shape, so the ROM compresses to ~2N w",
+   "latency_samples": 113
+  },
+  {
+   "disc": "D2f hmm2 (2-state fwd-bwd)",
+   "adds_per_sample": 4,
+   "macs_per_sample": 8,
+   "compares_per_sample": 0,
+   "lut_per_sample": 4,
+   "end_of_window": "normalize, 1 compare; herald needs 2 more running sums",
+   "ops_per_sample_amortized": 16.01904761904762,
+   "state_bits": 1324,
+   "rom_bits": 840,
+   "latency_samples": 211
+  },
+  {
+   "disc": "D3 cusum K=4",
+   "adds_per_sample": 1,
+   "macs_per_sample": 0,
+   "compares_per_sample": 0,
+   "lut_per_sample": 0,
+   "end_of_window": "4 mult + 4 add at sub-window ends; 3 shift+sub+compare, 1 compare vs H, 2 sign checks, 1 LUT",
+   "ops_per_sample_amortized": 1.2,
+   "state_bits": 135,
+   "rom_bits": 2080,
+   "rom_note": "K weights + 256-entry confidence LUT (8-bit)",
+   "latency_samples": 109
+  },
+  {
+   "disc": "D3 cusum K=8",
+   "adds_per_sample": 1,
+   "macs_per_sample": 0,
+   "compares_per_sample": 0,
+   "lut_per_sample": 0,
+   "end_of_window": "8 mult + 8 add at sub-window ends; 7 shift+sub+compare, 1 compare vs H, 2 sign checks, 1 LUT",
+   "ops_per_sample_amortized": 1.3904761904761904,
+   "state_bits": 243,
+   "rom_bits": 2112,
+   "rom_note": "K weights + 256-entry confidence LUT (8-bit)",
+   "latency_samples": 110
+  }
+ ],
+ "costs_b8": [
+  {
+   "disc": "D0 boxcar",
+   "adds_per_sample": 1,
+   "macs_per_sample": 0,
+   "compares_per_sample": 0,
+   "lut_per_sample": 0,
+   "end_of_window": "1 compare (sign), 1 LUT or multiply (confidence)",
+   "ops_per_sample_amortized": 1.019047619047619,
+   "state_bits": 15,
+   "rom_bits": 0,
+   "latency_samples": 106
+  },
+  {
+   "disc": "D1 matched",
+   "adds_per_sample": 0,
+   "macs_per_sample": 1,
+   "compares_per_sample": 0,
+   "lut_per_sample": 0,
+   "end_of_window": "1 compare, 1 LUT or multiply",
+   "ops_per_sample_amortized": 1.019047619047619,
+   "state_bits": 23,
+   "rom_bits": 840,
+   "latency_samples": 106
+  },
+  {
+   "disc": "D2 hmm (exact path-sum)",
+   "adds_per_sample": 0,
+   "macs_per_sample": 107,
+   "compares_per_sample": 0,
+   "lut_per_sample": 0,
+   "end_of_window": "107 LUT exp + 107 adds (log-sum-exp), 2 compares",
+   "ops_per_sample_amortized": 109.05714285714285,
+   "state_bits": 2461,
+   "rom_bits": 89880,
+   "rom_note": "templates; post-ring-up decay templates are shifts of one relaxation shape, so the ROM compresses to ~2N w",
+   "latency_samples": 113
+  },
+  {
+   "disc": "D2f hmm2 (2-state fwd-bwd)",
+   "adds_per_sample": 4,
+   "macs_per_sample": 8,
+   "compares_per_sample": 0,
+   "lut_per_sample": 4,
+   "end_of_window": "normalize, 1 compare; herald needs 2 more running sums",
+   "ops_per_sample_amortized": 16.01904761904762,
+   "state_bits": 904,
+   "rom_bits": 840,
+   "latency_samples": 211
+  },
+  {
+   "disc": "D3 cusum K=4",
+   "adds_per_sample": 1,
+   "macs_per_sample": 0,
+   "compares_per_sample": 0,
+   "lut_per_sample": 0,
+   "end_of_window": "4 mult + 4 add at sub-window ends; 3 shift+sub+compare, 1 compare vs H, 2 sign checks, 1 LUT",
+   "ops_per_sample_amortized": 1.2,
+   "state_bits": 115,
+   "rom_bits": 2080,
+   "rom_note": "K weights + 256-entry confidence LUT (8-bit)",
+   "latency_samples": 109
+  },
+  {
+   "disc": "D3 cusum K=8",
+   "adds_per_sample": 1,
+   "macs_per_sample": 0,
+   "compares_per_sample": 0,
+   "lut_per_sample": 0,
+   "end_of_window": "8 mult + 8 add at sub-window ends; 7 shift+sub+compare, 1 compare vs H, 2 sign checks, 1 LUT",
+   "ops_per_sample_amortized": 1.3904761904761904,
+   "state_bits": 207,
+   "rom_bits": 2112,
+   "rom_note": "K weights + 256-entry confidence LUT (8-bit)",
+   "latency_samples": 110
+  }
+ ],
+ "data_rates": [
+  {
+   "qubits": 1000,
+   "ancillas_approx": 500,
+   "syndrome_rate_bps": 500000000.0,
+   "raw_trace_peak_bps_all_8bit": 2000000000000.0,
+   "raw_trace_avg_bps_ancillas_8bit": 420000000000.0,
+   "raw_over_syndrome_8bit": 840.0,
+   "raw_trace_peak_bps_all_12bit": 3000000000000.0,
+   "raw_trace_avg_bps_ancillas_12bit": 630000000000.0,
+   "raw_over_syndrome_12bit": 1260.0,
+   "soft_output_bps": 3000000000.0,
+   "soft_output_bits_per_readout": 6
+  },
+  {
+   "qubits": 10000,
+   "ancillas_approx": 5000,
+   "syndrome_rate_bps": 5000000000.0,
+   "raw_trace_peak_bps_all_8bit": 20000000000000.0,
+   "raw_trace_avg_bps_ancillas_8bit": 4200000000000.0,
+   "raw_over_syndrome_8bit": 840.0,
+   "raw_trace_peak_bps_all_12bit": 30000000000000.0,
+   "raw_trace_avg_bps_ancillas_12bit": 6300000000000.0,
+   "raw_over_syndrome_12bit": 1260.0,
+   "soft_output_bps": 30000000000.0,
+   "soft_output_bits_per_readout": 6
+  }
+ ]
+}
