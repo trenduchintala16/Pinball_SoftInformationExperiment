@@ -922,10 +922,94 @@ Calibrated: mu = 2.512, f_hard = 0.5 (Ali et al.; f_hard is a placeholder). Same
 
 <!-- PHASE3:END -->
 
+# Phase 4 assessment (hand-written 2026-12-07, after E0-E5 finished)
+
+This section sits outside the PHASE4 markers so summarize_phase4.py cannot overwrite it. Every number below was checked against the JSON in `artifacts/phase4/` (the auto-generated section below regenerates byte-identical from them). All six experiments completed (rc = 0); E3 was stopped by its 1.5 h cap at 19,280,000 of 20,000,000 planned shots (96%) and is treated as complete. Nothing else is partial or pending.
+
+## Validation gate
+
+- **(a) PASS.** With perfect readout, the m2d pipeline's detectors and observable equal Stim's detector sampler seed for seed: 1,000,000 / 1,000,000 identical shots at both d = 7 and d = 11.
+- **(b) SPLIT - FAIL at d = 11.** T1 = inf, D0 hard bits vs the phase-2 DEM pipeline (two-sample, pre-registered criterion |z| < 3):
+
+  | d | shots/side | DEM coverage | trace T1=inf D0 coverage | diff | z | wrong windows | verdict |
+  |---|---|---|---|---|---|---|---|
+  | 7 | 1,000,000 | 92.390 +- 0.027% | 92.309 +- 0.027% | -0.081 pp | -2.18 | 20 vs 20 (z = 0) | PASS |
+  | 11 | 300,000 | 70.646 +- 0.083% | 70.231 +- 0.084% | -0.415 pp | -3.52 | 0 vs 0 (z = 0) | **FAIL** |
+
+- **Diagnosis (from existing data only; nothing re-run).** The trace pipeline's measured misread rate is 0.51249% (d = 11) / 0.51235% (d = 7) against the 0.5000% calibration target - a +2.5% relative excess that is ~27 sigma on the ~2.3e8 measurements behind the d = 11 number, and also visible in E0's T1 = inf Monte Carlo (err 0.512% / 0.513% vs the analytic 0.500%). A slightly-high misread rate forwards more windows, and the deficit grows with d exactly as seen (-0.08 pp at d = 7, -0.42 pp at d = 11). Wrong-window rates agree at both d. So the failure looks like a small calibration bias of the sampled trace library against its analytic target, not a structural decode error - but that is a diagnosis, not a demonstration.
+- **Consequence - label policy.** Per the gate, numbers downstream of the pipeline are **UNVALIDATED PIPELINE** in the following specific sense: absolute coverage levels, and any comparison of a `[trace ...]` number against a `[syn ...]` (phase 1-3) or DEM number, carry an unquantified bias of order -0.4 pp at d = 11 (larger at d = 15). Comparisons *within* the trace pipeline - discriminator vs discriminator, R vs its own upstream, HR vs R, device vs SI1000 - are paired on identical true measurement records (same stim seeds across T1, discriminators, and predecoders), so the bias cancels to first order; those are the numbers the Q1-Q4 answers rest on.
+
+## Answers to Q1-Q4 (vs docs/phase4_predictions.md)
+
+Q1-Q4 are quoted from the phase-4 task brief; phase4.md itself was never committed to the repo (the wording below is recovered verbatim from the launch-session transcript).
+
+### Q1. f_hard as an output of the physics, as a function of T1/T_RO
+
+`[trace, E0, p = 1e-3, gu = 0]` Effective f_hard (misreads with conf <= 0.001) and the decay-limited share of misreads (D0 column; T_RO = 420 ns):
+
+| T1 (us) | T1/T_RO | decay share of misreads | f_hard D0 | D1 | D2 | D3K8 |
+|---|---|---|---|---|---|---|
+| 20 | 48 | 0.99 | 0.756 | 0.775 | 0.038 | 0.000 |
+| 50 | 119 | 0.40 | 0.225 | 0.257 | 0.034 | 0.012 |
+| 100 | 238 | 0.20 | 0.111 | 0.129 | 0.033 | 0.032 |
+| 200 | 476 | 0.10 | 0.060 | 0.071 | 0.032 | 0.040 |
+| inf | - | 0.00 | 0.008 | 0.009 | 0.009 | 0.009 |
+
+- For boxcar integration (D0), f_hard is a real, large output of the physics: phase 1-3's invented knob values (0.3-0.6) correspond to T1/T_RO between ~50 and ~120. **P1 confirmed** on every D0 point (0.756 vs ~0.75 predicted at T1 = 20; 0.225 vs 0.23; 0.111 vs 0.10-0.15; 0.060 vs 0.05-0.08; 0.008 vs 0.01). Decay share 0.399 at T1 = 50, p = 1e-3 (predicted 0.36-0.42); at p = 5e-4 it is 0.800, a hair above the predicted 0.71-0.79. The QEC-context X-ancilla decay share matches E0 within 0.01 (0.40 vs 0.40 at T1 = 50) `[trace T1=50, E2]`, and the fresh-frame control drops it to 0.09 (predicted 0.04-0.10).
+- For trace-aware discriminators, f_hard is nearly flat in T1 at 0.01-0.04 (D2) - decay stops producing *confident* misreads. **P2 confirmed**: D0 0.225/0.545 (p = 1e-3 / 5e-4, predicted 0.20-0.26 / 0.48-0.58), D2 0.034/0.084 (0.02-0.07 / 0.04-0.10), D3K8 0.012/0.028 (0.01-0.06 / 0.03-0.08; the 0.028 is marginally below range). The structural bound (calibrated confidence implies f_hard <= ~0.2 at p = 1e-3) holds: D0 violates it (0.225), D2/D3K8 respect it, exactly as predicted.
+- **P7 confirmed**: turning on thermal excitation (Gamma_up = 1/(5 ms), 1/(1 ms)) moves misread rate, decay share and f_hard by < 0.012 each `[trace T1=50, E0 gu points]`.
+
+### Q2. Misread-rate and f_hard reduction vs boxcar, and the price
+
+`[trace, E0, p = 1e-3]`
+- **Raw misread rate (Q2a):** D2 cuts it vs D0 by 8.9% at T1 = 50 us (0.452% vs 0.496%; predicted ~10%) and by 41% at T1 = 20 us (0.301% vs 0.513%; predicted ~45%). D1 (matched filter) cuts 4.4% at T1 = 50; D3K8 only 3.0% at T1 = 50 but 37% at T1 = 20. On the device library D2 cuts 7.4% (1.106% vs 1.194%) `[device, E0]`.
+- **Effective f_hard (Q2b):** D0 0.225 -> D2 0.034 (6.6x) -> D3K8 0.012 (19x) at T1 = 50 us; at T1 = 20 us, D0 0.756 -> D3K8 0.000.
+- **The price of calibration (predicted, confirmed):** the veto's pass rate on *correct* readouts rises from 0.067 (D0) to 0.286 (D2) and 0.487 (D3K8) at T1 = 50, p = 1e-3 (predicted ~0.07 / ~0.29 / ~0.45). An honest confidence cannot rule out an early decay, so a calibrated discriminator is necessarily more permissive - this is what later shows up as non-misread rescues and the 2 new wrong windows in E3.
+- **Heralds:** in QEC context at d = 11, T1 = 50 `[trace T1=50, E2]`, herald precision for "this readout is misread" is 0.17 (D2) and 0.26 (D3K8) - under P4's predicted 0.3 - with transition precision 0.48/0.47 and recall-on-decay-misreads 0.10/0.00 (E0): the herald fires mostly on late, correctly-read decays, as predicted.
+
+### Q3. How much of stage R's coverage gain does that recover, with wrong windows unchanged?
+
+Best trace discriminator per the pre-registered rule (highest R(0.001) coverage at d = 11, p = 1e-3, T1 = 50, safety side-condition met, no 0.1-pp tie): **D3K8** (77.47% vs D2's 76.94%; new wrong 0 for both).
+
+`[trace, E2, p = 1e-3, T1 = 50]` R's gain over D0-upstream on identical shots:
+
+| d | gain D0 | gain D3K8 (best) | gain D0 at T1=inf | recovery (D3K8) | misread-oracle ceiling (D0) |
+|---|---|---|---|---|---|
+| 7 | +0.71 pp | +1.57 pp | +1.00 pp | 2.98 | - |
+| 11 | +3.06 pp | +6.67 pp | +4.24 pp | 3.05 | - |
+| 15 | +5.05 pp | +11.64 pp | +7.10 pp | 3.21 | 48.33% |
+
+- D0-upstream coverage at d = 15 is 39.59% (predicted 39.7 +- 1.5, same as phase 3's DEM value) - but see the validation gate: the absolute level is UNVALIDATED PIPELINE; the gains are paired.
+- **P3 outcome: ranges for D0 confirmed, best-trace gain exceeds the prediction.** Predicted best gain +5 to +9 pp at d = 15, T1 = 50; measured +10.39 (D2) and +11.64 (D3K8). The pre-registered recovery fraction (gain_best - gain_D0)/(gain_D0,inf - gain_D0) is **3.2** - not merely >= 0.5 ("possibly above 1"): the trace discriminator does not just recover the decay-limited loss, it beats the T1 = inf D0 baseline, because it both removes ~9% of misreads upstream and passes 7x more correct readouts through the veto. At T1 = 20, D2's *upstream alone* beats D0 upstream by +6.1 pp at d = 11 (predicted >= 2 pp).
+- **Against the oracle ceiling** (upstream coverage if an oracle un-flipped up to 3 *true misreads* per forwarded window, correct class only): at d = 15, T1 = 50, R+D0 (44.64%) sits 3.7 pp below the D0 ceiling (48.33%), while R+D3K8 (51.24%) *exceeds* its own ceiling (48.76%). That is not a contradiction: the ceiling bounds misread-driven rescue only, and with the permissive calibrated veto ~37% of D3K8-R's rescues fire on residuals not caused by a true misread (rescue true fraction 0.629 vs 0.880 for D0-R) yet still resolve the window. The same mechanism is why safety needed E3.
+- **"Wrong windows unchanged" holds at d >= 11 but not exactly at d = 7:** at d = 11 and 15 (100k-300k shots) every configuration has 0 wrong windows; at d = 7 (1M shots) D2-R/D3K8-R add 5-6 wrong windows vs their own upstream at T1 = 20-50 (e.g. 12 -> 18), where D0-R adds 0. See E3 for the at-scale answer.
+- **Rescue true fraction:** D0-R 0.880 (predicted ~0.85); D2-R 0.696, D3K8-R 0.629 (predicted 0.65-0.80; D3K8 marginally below).
+
+**Safety at scale (E3, d = 11, p = 1e-3, T1 = 50, 19.28M shots - cap-stopped at 96% of plan):** new wrong windows vs own upstream: D0-R 0, D1-R 0, D2-R 2, D3K8-R 2 (predicted D0 0-2, trace 0-5). The 2-count excess is 2-vs-0 discordant pairs (rate 1.0e-7/shot, 95% upper bound 3.8e-7/shot) - **not a resolved excess** under the pre-registered rule (McNemar p ~ 0.5). Upstream-with-D2-hard-bits makes no more wrong windows than D0 upstream (1 vs 1). HR adds nothing beyond R. **P5 confirmed.**
+
+**Headline decision rule: SUPPORTED at T1 = 50 us (and at 20 and 100 us), p = 1e-3, d = 15.** The best trace discriminator's R gain exceeds D0's by +6.59 pp (resolved; paired McNemar z ~ 90 on the underlying coverages), which is 321% >= 50% of the D0 decay loss (2.05 pp), and E3 shows no resolved new-wrong-window excess. At p = 5e-4 the recovery formula degenerates at T1 = 20 (the infeasible-calibration point has *more* rescue headroom than T1 = inf, so the denominator flips sign); at T1 = 50-100 recovery is 1.9-2.3. All of this is within-pipeline and unaffected by the validation caveat to first order.
+
+**P4 (HeraldRescue) confirmed - HR does NOT beat R.** HR - R = +0.00 pp at every d = 15 point (and <= +0.02 pp everywhere else); in E3 HR's counts equal R's exactly. The predicted mechanism (herald fires on late decays D2 already reads correctly; confidence already flags the ambiguous early ones) matches the measured herald recall-on-decay-misreads of 0.10/0.00. The herald is not worth its wire.
+
+### Q4. Cost per sample and data rates (E5, analytic - input to the SFQ argument, not a costing)
+
+- **D3K8 (cusum), the best QEC performer, is nearly free:** 1 add/sample, 1.39 amortized ops/sample, 243 state bits/qubit, latency 110 samples vs boxcar's 106. The exact HMM path-sum (D2) costs ~107 MACs/sample and 2889 state bits - about 80x D3K8 - for *less* coverage at d = 15 (and its 2-state approximation D2f still needs 16 ops/sample). The accuracy ranking and the cost ranking are inverted, which is the practical headline.
+- **Raw traces cannot leave the fridge:** at 1000 qubits, raw 12-bit traces peak at 3.0 Tb/s, 1260x the 500 Mb/s syndrome rate (8-bit: 2.0 Tb/s). In-fridge discrimination with a 6-bit soft output is 3.0 Gb/s - 6x the syndrome rate. The discriminator must live next to the ADC; D3K8's budget fits that constraint, D2's does not.
+
+### Device-calibrated point (E4) `[device]` (SI1000 circuit noise at p = 1e-3; readout 1.2%, T1 = 23 us, s/sigma = 0.250)
+
+- Upstream D0 coverage falls to 85.48% at d = 7 and 51.95% at d = 11, i.e. -6.96 pp and -18.85 pp vs the SI1000 T1 = 50 point. **P6's direction confirmed, magnitude under-predicted ~2x** (predicted -3 / -10 pp).
+- The best trace discriminator recovers +2.46 pp of upstream coverage at d = 11 (D2, 54.41%; predicted 1-3 pp) and R's gain is much larger than at the SI1000 point (+13.24 pp D2-R at d = 11 vs +6.14 pp at T1 = 50), as predicted - more misreads, more to rescue.
+- **Safety caveat at small d:** on the device library at d = 7 (1M shots), D2-R adds 23 and D3K8-R adds 24 new wrong windows vs their own upstreams (D0-R adds 8, D1-R 3); at d = 11, 300k shots, all zero. With device-grade (1.2%) readout the permissive veto's wrong-rescue cost is no longer negligible at small distance; a per-device re-tune of the rescue threshold t would be needed before using R below d ~ 9. This conclusion rests on one 1M-shot point and is not covered by a pre-registered prediction.
+
+### Prediction scorecard
+
+P1 confirmed (decay share at p = 5e-4 marginally above range). P2 confirmed (D3K8 at 5e-4 marginally below). P3: D0 ranges confirmed; best-trace gain *exceeded* the predicted range and recovery landed at ~3x, not ~1x. P4 confirmed in both outcome and mechanism. P5 confirmed. P6 direction confirmed, coverage-drop magnitude under-predicted ~2x. P7 confirmed. The one failed gate is E1(b) at d = 11 (above); no Q1-Q4 conclusion rests on a pending or failed *experiment*, but every absolute coverage level inherits the UNVALIDATED PIPELINE caveat.
+
 <!-- PHASE4 START -->
 # Phase 4 (branch `trace-readout`): time-resolved readout
 
-**All experiments present.** Generated by summarize_phase4.py. The hand-written assessment against docs/phase4_predictions.md is below or still to be written.
+**All experiments present.** Generated by summarize_phase4.py. The hand-written assessment against docs/phase4_predictions.md is in the 'Phase 4 assessment' section above (kept outside these markers).
 
 Labels: `[trace T1=x, Dk]` trace-model results, `[device]` E4, `[syn f=x]` phase 1-3 numbers. Pre-registration: docs/phase4_predictions.md (committed before launch). Model: src/trace_readout.py, src/discriminators.py, src/measurement_pipeline.py, src/predecoders_trace.py.
 
