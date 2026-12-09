@@ -1,0 +1,60 @@
+{
+ "k": 6,
+ "g": 4,
+ "strict": "g/2",
+ "ki": 2,
+ "gi": 2,
+ "si": 2,
+ "m": 2,
+ "mi": 2,
+ "selection_failed": false,
+ "n_passing": 16,
+ "coverage_at_selection_point": 0.53722,
+ "coverage_point": [
+  15,
+  0.001
+ ],
+ "constraint_points": [
+  {
+   "d": 7,
+   "p": 0.0005,
+   "b": 0,
+   "c": 0,
+   "wrong_new": 0,
+   "res_new": 0
+  },
+  {
+   "d": 7,
+   "p": 0.001,
+   "b": 0,
+   "c": 0,
+   "wrong_new": 0,
+   "res_new": 0
+  },
+  {
+   "d": 9,
+   "p": 0.0005,
+   "b": 1,
+   "c": 0,
+   "wrong_new": 1,
+   "res_new": 1472
+  },
+  {
+   "d": 9,
+   "p": 0.001,
+   "b": 4,
+   "c": 0,
+   "wrong_new": 4,
+   "res_new": 4851
+  }
+ ],
+ "worst_containment_by_m": {
+  "0": 0.0,
+  "1": 0.5840750944862421,
+  "2": 0.691330225000883
+ },
+ "notes": [
+  "no m reached 99% containment; m = 2 by rule"
+ ],
+ "track": "up"
+}
