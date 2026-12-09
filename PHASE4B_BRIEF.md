@@ -36,7 +36,7 @@ The benefit is large when the qubit lifetime is short and modest otherwise.
 
 **Safety.** At d = 11, in 20 million windows, rescue at 1% FPR created 0 new wrong windows with each of D0, D3-K8 and D2 (95% bound: 1.5 per 10 million) `[trace T1=50, Dk, FPR=1e-2]`.
 
-**Device-calibrated readout** (1.2% error, T1 = 23 us) `[device]`. At d = 7 the phase-4 setting added 8 to 17 wrong windows per million. At FPR 0.3% or lower the added wrong windows cannot be told from zero (at most 4 in 4 million), but the rescue then gains only +0.3 points of coverage instead of about +3. Wrong windows fall in step with the number of rescues: no threshold makes a d = 7 rescue safer, only rarer. At d = 11 there were none in 1 million.
+**Device-calibrated readout** (1.2% error, T1 = 23 us) `[device]`. At d = 7 the phase-4 setting added 8 to 17 wrong windows per million. At FPR 0.3% or lower the added wrong windows cannot be told from zero (at most 4 in 4 million), but the rescue then gains only +0.3 points of coverage instead of about +3. Wrong windows fall in step with the number of rescues: no threshold makes a d = 7 rescue safer, only rarer. At d = 11 there were none in 1 million at any equal-FPR setting.
 
 **Verdict on compute (Q5): "compute matters", but only a little.** By the rule fixed in advance, D3-K8 is not enough: its d = 15 coverage is 0.92 points below D2's (limit 0.5). The benefit saturates at D2c-K8, the Bayesian model run on 8 partial sums of the trace: about 2x the operations of a boxcar, one multiplier, 0.42 points below D2. The full D2 costs 107x and is not needed. The in-fridge reader needs a small fixed-function block, not heavy compute.
 
