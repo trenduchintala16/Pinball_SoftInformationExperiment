@@ -112,7 +112,12 @@ def chow_curve(score, mis):
     '''Unflagged-misread rate per readout at total flag fractions
     FLAG_GRID (flag the highest scores).'''
     n = len(score)
-    order = np.argsort(-score.astype(np.float64), kind="stable")
+    # Ties are broken at random. (The first B1 run broke ties by array
+    # order, which puts prepared state 0 first and so leaks the label for
+    # coarse lookup-table scores: D0L, with 40 distinct values, then
+    # appeared to beat D2 at T1 = 200 us. Scoring bug, fixed here.)
+    tie = np.random.default_rng(20261209).random(n)
+    order = np.lexsort((tie, -score.astype(np.float64)))
     cm = np.cumsum(mis[order])
     tot = int(mis.sum())
     rows = []
