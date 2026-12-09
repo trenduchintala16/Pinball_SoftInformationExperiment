@@ -1,0 +1,32 @@
+{
+ "d": 11,
+ "p": 0.001,
+ "n_shots": 300000,
+ "scaled_down": false,
+ "dem": {
+  "coverage_pct": 70.64566666666667,
+  "se_pp": 0.08314157499688686,
+  "n_wrong": 0
+ },
+ "trace_T1inf_D0": {
+  "coverage_pct": 70.637,
+  "se_pp": 0.0831487468536558,
+  "n_wrong": 0,
+  "misread_rate": 0.005003890816562572
+ },
+ "diff_pp": -0.008666666666679035,
+ "diff_se_pp": 0.1175850143355704,
+ "z_coverage": -0.07370553735653455,
+ "z_wrong": 0.0,
+ "pass": true,
+ "note": "two-sample test (independent samples)",
+ "runtime_s": 67.1,
+ "phase4": {
+  "dem_coverage_pct": 70.64566666666667,
+  "trace_coverage_pct": 70.23066666666666,
+  "trace_misread_rate": 0.005124873930141106,
+  "z_coverage": -3.522317596169221,
+  "n_shots": 300000,
+  "pass": false
+ }
+}
