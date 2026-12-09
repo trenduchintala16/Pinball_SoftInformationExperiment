@@ -479,6 +479,47 @@ def sec_b4(art, key):
     return out
 
 
+def sec_b4x(art, key):
+    out = ["## B4x. Supplementary (not in the brief's grid, not pre-registered): "
+           "larger matched FPRs, T1 = 50 us"]
+    any_ = False
+    rows = []
+    for d in (7, 11, 15):
+        r = lj(path.join(art, "B4x", f"d={d}_p=0.001_T1=50.json"))
+        if not r:
+            continue
+        any_ = True
+        for name, e in r["per_config"].items():
+            u = r["per_disc"][e["disc"]]
+            rows.append([d, e["disc"], f"{e['fpr_target']:g}",
+                         f"{e['ctx_tpr']:.3f}", f"{u['up_coverage_pct']:.2f}",
+                         f"{e['coverage_pct']:.2f}",
+                         f"{e['gain_vs_self_up_pp']:+.2f}",
+                         f"{e['traffic_reduction_vs_self_up']:.3f}x",
+                         pct(e["rescue_true_frac"], 1),
+                         f"{e['new_wrong_vs_self_up']} "
+                         f"({1e6*e['new_wrong_vs_self_up']/r['n_shots']:.1f}/M)",
+                         f"{e.get('above_oracle_unrestricted_pp', float('nan')):.2f}",
+                         f"{e.get('coverage_minus_ceiling_unrestricted_pp', float('nan')):+.2f}"])
+            key.setdefault("b4x", {}).setdefault(f"d{d}", {})[name] = {
+                "cov": e["coverage_pct"], "gain": e["gain_vs_self_up_pp"],
+                "true": e["rescue_true_frac"], "fpr": e["fpr_target"],
+                "new_wrong": e["new_wrong_vs_self_up"], "n": r["n_shots"],
+                "above_u": e.get("above_oracle_unrestricted_pp"),
+                "minus_ceiling_u": e.get("coverage_minus_ceiling_unrestricted_pp"),
+                "up": u["up_coverage_pct"]}
+    if not any_:
+        return None
+    out += ["", "Same samples as B4 (same seeds). Rule R at matched FPR above the "
+            "brief's grid, to connect FPR = 1e-2 with the phase-4 operating "
+            "points (FPR 7% to 49%). `[trace T1=50, Dk, FPR=y]`", "",
+            tab(["d", "disc", "FPR", "TPR in context", "upstream cov %",
+                 "coverage %", "gain (pp)", "traffic reduction", "true rescues",
+                 "new wrong windows", "above oracle (pp, unrestr.)",
+                 "coverage - unrestricted ceiling (pp)"], rows)]
+    return out
+
+
 # ---------------------------------------------------------------- B5 / B6
 def sec_b5(art, key):
     out = ["## B5. Safety at matched false-alarm rate (d = 11, p = 1e-3, T1 = 50 us)"]
@@ -706,11 +747,18 @@ def make_plots(art, key):
                     ax[i].plot(xs, ys, "o-", color=cols[k], label=f"R + {k}")
                     ax[i].axhline(b[f"{k}|R|0.001"]["up"], color=cols[k], ls=":",
                                   lw=1)
+                bx = key.get("b4x", {}).get(f"d{d}", {})
+                xx = sorted((e2["fpr"], e2["cov"]) for n2, e2 in bx.items()
+                            if n2.startswith(k + "|R|"))
+                if xx and xs:
+                    ax[i].plot([xs[-1]] + [q[0] for q in xx],
+                               [ys[-1]] + [q[1] for q in xx], "o--",
+                               color=cols[k], mfc="white")
                 e = b.get(f"{k}|P4|t=0.001")
                 if e:
                     ax[i].plot([e["ctx_fpr"]], [e["cov"]], "x", color=cols[k], ms=8)
             ax[i].set_xscale("log"); ax[i].set_xlabel("FPR on correct readouts")
-            ax[i].set_title(f"d={d}, T1=50 us (dotted: upstream; x: phase-4 point)",
+            ax[i].set_title(f"d={d}, T1=50 us (dotted: upstream; x: phase-4 point; open: B4x)",
                             fontsize=9)
             ax[i].grid(alpha=.3)
         ax[0].set_ylabel("coverage %"); ax[0].legend(fontsize=8)
@@ -761,8 +809,9 @@ def main():
     art = a.art
     key = {}
     secs = [sec_b0(art, key), sec_b1(art, key), sec_b2(art, key),
-            sec_b3(art, key), sec_b4(art, key), sec_b5(art, key),
-            sec_b6(art, key)]
+            sec_b3(art, key), sec_b4(art, key), sec_b4x(art, key),
+            sec_b5(art, key), sec_b6(art, key)]
+    secs = [x for x in secs if x is not None]
     pending = [s[0][3:5] for s in secs if any("*pending*" in x for x in s)]
     key["verdict"] = verdict(key)
     plots = make_plots(art, key)

@@ -45,14 +45,22 @@ def main():
     ap.add_argument("--shots15", type=int, default=None)
     ap.add_argument("--deadline", type=float, default=1500.0)
     ap.add_argument("--no_oracle", action="store_true")
+    # supplementary runs (not in the brief's grid): other FPRs / subsets
+    ap.add_argument("--fprs", nargs="*", type=float, default=list(FPRS))
+    ap.add_argument("--discs", nargs="*", default=list(B.QEC_DISCS))
+    ap.add_argument("--plain", action="store_true",
+                    help="rule R only: no HR and no phase-4 point")
     ap.add_argument("-o", "--outdir", default=path.join(B.ART, "B4"))
     a = ap.parse_args()
     p = 1e-3
     for T1 in a.T1:
         key = B.t1_key(p, T1)
         lib = B.get_lib(key)
-        cfgs, notes = B.make_configs(lib, B.QEC_DISCS, FPRS,
-                                     herald_fprs=(1e-2,), p4=B.MAIN3)
+        discs = tuple(a.discs)
+        cfgs, notes = B.make_configs(
+            lib, discs, tuple(a.fprs),
+            herald_fprs=() if a.plain else (1e-2,),
+            p4=() if a.plain else tuple(k for k in B.MAIN3 if k in discs))
         for nt in notes:
             B.log(f"T1={T1}: {nt}")
         for d in a.distances:
@@ -61,7 +69,7 @@ def main():
             fn = path.join(a.outdir, f"d={d}_p={p:g}_T1={T1}.json")
             B.log(f"B4 point d={d} T1={T1} shots={shots} "
                   f"configs={len(cfgs)}")
-            ok = B.guarded(B.run_point, fn, d, p, key, B.QEC_DISCS, cfgs,
+            ok = B.guarded(B.run_point, fn, d, p, key, discs, cfgs,
                            shots, oracle=not a.no_oracle,
                            deadline_s=a.deadline, seed_tag="B4",
                            extra={"config_notes": notes,
