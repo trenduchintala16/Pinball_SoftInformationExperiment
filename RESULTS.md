@@ -921,3 +921,600 @@ Calibrated: mu = 2.512, f_hard = 0.5 (Ali et al.; f_hard is a placeholder). Same
 
 
 <!-- PHASE3:END -->
+
+<!-- PHASE5:BEGIN -->
+
+# Phase 5: cluster census, partial forwarding, local exact decoding (branch `cluster-census`)
+
+## Assessment (hand-written 2026-12-09, after all of D1-D7 finished)
+
+**Status.** All seven experiments ran to their full shot targets. Nothing failed, nothing was dropped or reduced, and D5 reached 20 M shots in 0.63 h, well inside its 1.5 h cap. Total compute was about 46 core-hours (59 minutes of wall time on 47 workers; D5 alone was 29 core-hours). **No conclusion below rests on a failed or reduced experiment.** Predictions are in `docs/phase5_predictions.md`, committed before any phase-5 code or data existed. Of 12 numeric predictions, 6 were confirmed (P2, P2b, P3, P4b, P6, P7) and 6 missed (P1, P3b, P4, P5, P5b, P6b).
+
+**Verdict (decision rule): WEAK lever.** No LocalDecode or Hybrid setting that resolves any window at d = 11 keeps new wrong windows below 3e-7; the only settings under the bound (g = 6, 1.10x at d = 15) pass vacuously, because at g = 6 every round of a d = 11 window is a time-edge round and nothing is decoded. The verdict is the same under the paired reading and the gross reading. The predicted verdict was "weak or moderate, not strong".
+
+**Labels.** `[syn f=0.6]` marks numbers that use stage R with the synthetic soft-readout model at f_hard = 0.6. Everything else is the upstream residual and uses no confidence information. Unless stated: p = 1e-3, g_link = 2, time-edge rule on.
+
+**Three definitions to keep in mind when reading the numbers.**
+- *b* = windows where the variant's final answer is wrong and upstream Pinball + MWPM, on the same shot, is right. This is harm the mechanism adds.
+- *Strict* = a cluster is decoded locally only if its matched path stays within radius r of its own flags (r = g, or r = g/2 rounded down).
+- *Joint residual* = Pinball's corrections plus one ideal MWPM decode of everything Pinball left. It is the best any residual-only mechanism can do.
+
+### Q1. How are residual flags grouped?
+
+- **Almost entirely in tiny clusters.** At d = 15, **99.9%** of residual flags are in clusters of at most 4 flags (37% lone flags, 60% pairs, 2.7% in clusters of 3-4). At g_link = 3 it is 99.2%. Prediction P1 was 85% (range 75-93%): **missed, on the low side.** The picture after R is the same: 99.9% `[syn f=0.6]`.
+- A forwarded d = 15 window holds 2.75 residual flags in 1.87 clusters on average. Mean cluster: 1.47 flags, 0.49 rounds long, under one lattice step wide.
+- **Separation is the weak point, not size.** At d = 15 only 62.5% of clusters are more than 3 hops from the next cluster and 54% more than 4. 31% of forwarded windows contain two clusters within 3 hops of each other. The median distance to the nearest other cluster is 4 hops.
+- **The time edges cost a lot.** 28% of clusters at d = 15 lie within 2 rounds of the window's first or last round (40% of forwarded windows contain one); at g = 4 it is 53%. At d = 7 it is 55% even at g = 2.
+- 22% of clusters at d = 15 are within 2 hops of the spatial boundary (61% at d = 7).
+- **Structural ceiling** (share of forwarded windows where every cluster is g-isolated with at most k flags), d = 15: 59.7% at (k = 4, g = 2), **33.9% at (k = 4, g = 3)**, 24.0% at g = 4, 9.4% at g = 6. With the time-edge rule off: 99.96%, 68.7%, 63.3%, 58.0%. P2 predicted 28% (18-40%) and P2b 68% (55-82%): **both confirmed.** k barely matters: k = 2 already gives 58.6% of the 59.7%.
+
+### Q2. Partial forwarding
+
+- **Data.** Sending each cluster with a 1-hop margin and one address per cluster costs **3.0%** of upstream's traffic at d = 15 (33x less); with no margin 1.4%, with a 2-hop margin 7.4%. A plain list of flag addresses costs 1.8%. P3 predicted 4% (2-7%): **confirmed.** The saving shrinks at small d: 14% at d = 7 (m = 1).
+- **The margin carries no information.** What is sent is the residual, and the margin bits are zeros by construction, so the decoded outcome is identical for m = 0, 1, 2. The margin only determines whether the decoder's matched paths fit inside the region sent: 0% of clusters at m = 0, 58% at m = 1, 69% at m = 2 (d = 15). No m reached the pre-registered 99%, so D4 used m = 2 by rule.
+- **The outcome is not unchanged. It is badly worse.** Partial forwarding changes the logical outcome in **5.6%** of forwarded windows at d = 15 (P3b predicted 0.1-1%: **missed by an order of magnitude**; its second half, "resolved worse at d = 7", held). End-to-end logical error rate per window, same shots:
+
+  | d | full MWPM | upstream + MWPM | joint residual | partial fwd, g_link = 3 | partial fwd, g_link = 2 |
+  |---|---|---|---|---|---|
+  | 7 (500k) | 1.0e-4 | 1.1e-4 | 2.0e-3 | 2.2e-3 | 7.3e-3 |
+  | 9 (300k) | 2.0e-5 | 2.0e-5 | 1.5e-3 | 3.0e-3 | 1.7e-2 |
+  | 11 (20M, D5) | 3.4e-6 | 3.4e-6 | 6.1e-4 | 3.8e-3 | 1.8e-2 |
+  | 15 (100k) | 0 seen | 0 seen | 1.7e-4 | 6.8e-3 | 3.4e-2 |
+
+- **Two separate causes, both measured.**
+  1. *Pinball's kept corrections.* Even the joint residual decode adds 12,125 errors in 20 M windows at d = 11, against 67 for MWPM (b / c = 12,125 / 34). Upstream never pays this, because any leftover flag makes it discard its corrections and forward the raw window. Keeping the corrections of a window that did not fully resolve is unsafe in itself. In the individual shots inspected (d = 5), the pattern was Pinball's greedy pairing of two flags that belonged to different errors, leaving a lone flag behind; this was seen in examples, not counted in bulk.
+  2. *Decoding clusters independently.* This adds another 344,000 errors on top (356,569 in total at d = 11) and grows with d. A lone flag decoded alone can only go to the boundary. The strict locality test removes nearly all of this (Q3).
+- Results after R are the same within a few percent `[syn f=0.6]`.
+
+### Q3. Local exact decoding
+
+- **Coverage gain is large on paper.** Non-strict LocalDecode equals the structural ceiling exactly (16 of 16 point/track pairs match D1 count for count). At d = 15: +36.1 pp at g = 2 (39.5% -> 75.6%, traffic 2.48x lower), +20.5 pp at g = 3 (1.51x), +14.5 pp at g = 4 (1.32x), +5.7 pp at g = 6 (1.10x). P4b predicted +17 pp at (k = 4, g = 3), range 10-24: **confirmed** (+20.5). P4 predicted +27 pp (18-36) for the best eligible setting: **missed**; the setting the rule selected gains +14.2 pp, and the settings that reach +27 pp or more are the unsafe non-strict ones.
+- **It is not exact, at any distance tested.** Non-strict LocalDecode(k = 4, g = 2) makes b = **1,317** new errors in 500k windows at d = 7 (2.6e-3 per window). P5 predicted 3e-5: **right direction, wrong by 90x.** At g = 3 it is 182, against a predicted 0-2 (P5b): **missed.** The mechanism named in the pre-registration (two lone flags that the full decoder pairs with each other, each sent to its own boundary) is real but far more common than estimated, and the pre-registration did not anticipate cause 1 above at all.
+- **Fixed-g isolation does not make the local answer equal the full decoder's.** At d = 15, g = 2, the local answer agrees with full MWPM on only 95.4% of resolved windows; 98.97% at g = 3; 99.77% at g = 4; 100% at g = 6 (5,711 windows, 0 errors).
+- **The strict test is what buys safety.** At d = 15 (100k shots): strict r = g at g = 2 keeps +26.1 pp (1.76x) with b = 0; strict r = g/2 at g = 3 keeps +16.8 pp (1.38x) with b = 0. But zero in 100k only bounds the rate below 3e-5.
+- **At d = 11 with 20 M shots (D5), every setting that decodes anything fails the 3e-7 bound:**
+
+  | LocalDecode setting (k = 8) | coverage gain | b in 20 M | rate | differs from joint residual |
+  |---|---|---|---|---|
+  | g = 2, non-strict | +16.5 pp | 174,661 | 8.7e-3 | 174,767 |
+  | g = 2, strict r = g | +13.4 pp | 1,648 | 8.2e-5 | 1,862 |
+  | g = 2, strict r = g/2 | +10.8 pp | 364 | 1.8e-5 | 129 |
+  | g = 3, strict r = g/2 | +7.4 pp | 60 | 3.0e-6 | 1 |
+  | g = 4, strict r = g/2 (selected, k = 6) | +5.4 pp | 176 | 8.8e-6 | 375 |
+  | g = 6, any | 0 | 0 | vacuous | 0 |
+
+  For scale, MWPM itself makes 67 errors in these 20 M windows (3.4e-6) and upstream Pinball makes 0 wrong windows.
+- **The best setting hits the floor set by Pinball's corrections.** At (g = 3, strict r = g/2), 59 of the 60 new errors are windows where the local answer equals the joint residual answer. Better local decoding cannot remove them; they come from cause 1.
+- **The pre-registered selection rule was too lenient.** It picked LocalDecode(k = 6, g = 4, strict r = g/2) because b / c = 4 / 0 at d = 9 does not reach p < 0.05 on a sign test, and at d = 7 that setting resolves nothing (g = 4 makes every round a time-edge round). D5 then showed the same setting is clearly unsafe at d = 11 (176 / 0). A count threshold would have been the right rule.
+- With the time-edge rule off (valid for isolated windows only) coverage is much higher (d = 15: 81% at g = 3, 75% at g = 6) and b is correspondingly larger (527 and 5 in 100k). These settings were never eligible.
+- `[syn f=0.6]`: the same pattern on top of R. Selected setting at d = 11: 207 new errors in 20 M against the Pinball + R baseline.
+
+### Q4. Cost per window
+
+- Brute-force matching of a k-flag cluster takes 2, 5, 12, 31, 84, 245, 756, 2,479 additions-plus-comparisons for k = 1..8.
+- Because clusters are tiny, k hardly matters. At d = 15: mean **2.8 operations per window** at k = 4 (2.6 at k = 2, 2.85 at k = 8), 99th percentile 15, with 0.81 clusters decoded per window on average (99th percentile 4). At d = 11: mean 0.86, 99th percentile 7. P7 predicted under 100: **confirmed, by a wide margin.**
+- Raising k from 4 to 8 changes only the worst case (maximum 50 -> 247 at d = 15). 99% of decoded clusters have 1 or 2 flags.
+- Not counted: finding the clusters, the isolation test and the strict locality test, which need the matched path.
+
+### Q5. Seam control
+
+| arm (d = 7, W = 5, 2 M runs, same samples) | per-window LER | vs continuous MWPM |
+|---|---|---|
+| continuous MWPM | 8.72e-5 | 1.0x |
+| upstream Pinball, raw-history fallback | 8.92e-5 | 1.02x |
+| upstream Pinball, spliced frame | 3.09e-4 | 3.5x |
+| **MWPM window by window, no predecoder, closed cuts** | **1.42e-2** | **163x** |
+| MWPM window by window, open cuts (extra) | 3.38e-2 | 388x |
+
+- The three phase-3 arms reproduce on new samples (phase 3: 8.85e-5, 9.19e-5, 3.19e-4).
+- **Yes: window-by-window MWPM with no predecoder is far worse than continuous MWPM**, by a factor of 163. P6 predicted at least 10x: **confirmed** (the point guess of 3e-3 was 5x too low).
+- **The phase-3 penalty is caused by cutting the history into windows that cannot see each other, not by the predecoder.** With no predecoder at all the damage is 46x larger than Pinball's. Pinball's spliced frame is milder only because phase 3 decodes all forwarded windows jointly in one MWPM call across the cuts; 3,025 of its 3,089 errors are in runs that mix resolved and forwarded windows.
+- P6b (open cuts 1.5-3x worse) **missed badly**: open cuts are the worst arm. A lone flag next to a cut is more likely a pattern crossing the cut than a boundary data error, so the decoder closes it at the cut and misses every boundary error in those rounds.
+- Limitation: neither control uses overlapping or buffered windows, which is how windowed decoders are normally built. That was not tested.
+
+### Bottom line
+
+- The hypothesis is half right. Leftover flags do sit in tiny clusters (99.9% in clusters of at most 4 flags) and decoding them costs almost nothing (about 3 operations per window).
+- The other half fails. Small and g-isolated does not mean "decoding it alone gives the full decoder's answer", for two reasons: lone flags get sent to a boundary instead of to their partner, and Pinball's own corrections in a window that did not fully resolve are not trustworthy.
+- The strict locality test removes the first problem. The second sets a floor near 3e-6 per window at d = 11, the same size as MWPM's entire error rate there and ten times the 3e-7 bound.
+- Partial forwarding of the residual saves 30x in data at d = 15 and raises the logical error rate by orders of magnitude. It is not usable as specified.
+
+---
+
+*Everything below this line is generated by `summarize_phase5.py` from `artifacts/phase5/`.* All points present.
+
+## Decision rule (computed)
+
+Data reduction at d = 15, p = 1e-3 (D3 / D4) against the D5 safety bound at d = 11 (20,000,000 shots; a count of 0 gives 1.50e-07). Upstream residual, time-edge rule on.
+
+| setting | data reduction at d=15 | windows newly resolved at d=11 | new wrong at d=11 (gross) | 95% UB | paired b | 95% UB on b | b bound < 3e-7 | gross bound < 3e-7 |
+|---|---|---|---|---|---|---|---|---|
+| LocalDecode(k=6, g=2, strict=none) | 2.48x | 3,299,706 | 174666 | 8.77e-03 | 174660 | 8.77e-03 | no | no |
+| LocalDecode(k=8, g=2, strict=none) | 2.48x | 3,299,708 | 174667 | 8.77e-03 | 174661 | 8.77e-03 | no | no |
+| LocalDecode(k=4, g=2, strict=none) | 2.48x | 3,299,246 | 174585 | 8.76e-03 | 174579 | 8.76e-03 | no | no |
+| LocalDecode(k=2, g=2, strict=none) | 2.42x | 3,264,439 | 169795 | 8.52e-03 | 169789 | 8.52e-03 | no | no |
+| LocalDecode(k=6, g=3, strict=none) | 1.51x | 1,865,968 | 20933 | 1.06e-03 | 20930 | 1.06e-03 | no | no |
+| LocalDecode(k=8, g=3, strict=none) | 1.51x | 1,865,969 | 20933 | 1.06e-03 | 20930 | 1.06e-03 | no | no |
+| LocalDecode(k=4, g=3, strict=none) | 1.51x | 1,865,820 | 20927 | 1.06e-03 | 20924 | 1.06e-03 | no | no |
+| LocalDecode(k=2, g=3, strict=none) | 1.50x | 1,851,569 | 20586 | 1.04e-03 | 20583 | 1.04e-03 | no | no |
+| LocalDecode(k=6, g=4, strict=none) | 1.32x | 1,096,818 | 2591 | 1.34e-04 | 2590 | 1.34e-04 | no | no |
+| LocalDecode(k=8, g=4, strict=none) | 1.32x | 1,096,818 | 2591 | 1.34e-04 | 2590 | 1.34e-04 | no | no |
+| LocalDecode(k=4, g=4, strict=none) | 1.32x | 1,096,779 | 2590 | 1.34e-04 | 2589 | 1.34e-04 | no | no |
+| LocalDecode(k=2, g=4, strict=none) | 1.31x | 1,091,164 | 2535 | 1.31e-04 | 2534 | 1.31e-04 | no | no |
+| LocalDecode(k=6, g=4, strict=g/2) **selected** | 1.31x | 1,071,979 | 176 | 9.97e-06 | 176 | 9.97e-06 | no | no |
+| LocalDecode(k=4, g=6, strict=none) | 1.10x | 0 | 0 | 1.50e-07 | 0 | 1.50e-07 | yes | yes |
+| LocalDecode(k=6, g=6, strict=none) | 1.10x | 0 | 0 | 1.50e-07 | 0 | 1.50e-07 | yes | yes |
+| LocalDecode(k=8, g=6, strict=none) | 1.10x | 0 | 0 | 1.50e-07 | 0 | 1.50e-07 | yes | yes |
+| LocalDecode(k=2, g=6, strict=none) | 1.10x | 0 | 0 | 1.50e-07 | 0 | 1.50e-07 | yes | yes |
+| Hybrid(k=6, g=2, strict=none, m=0) (largest reduction) | 251.1x | -- | -- | -- | 356569 | 1.79e-02 | no | -- |
+| Hybrid(k=6, g=4, strict=g/2, m=2) **selected** | 18.6x | -- | -- | -- | 356569 | 1.79e-02 | no | -- |
+
+- **Primary reading (paired b): WEAK lever.** Best safe setting: LocalDecode(k=4, g=6, strict=none), 1.10x (not the pre-selected setting). It resolves no new window at d = 11 (every round is a time-edge round at g = 6), so its safety pass is vacuous.
+- Gross reading (LocalDecode only): WEAK lever. Best safe setting: LocalDecode(k=4, g=6, strict=none), 1.10x (not the pre-selected setting). It resolves no new window at d = 11 (every round is a time-edge round at g = 6), so its safety pass is vacuous.
+
+## D1. Cluster census (`experiments/phase5_run.py D1`)
+
+Residual flags of forwarded windows, clustered at hop <= g_link. Definitions: `docs/cluster_definitions.md`.
+
+**Upstream residual: flags per size class.**
+
+| d | p | g_link | shots | forwarded | flags / fwd window | clusters / fwd window | flags in size 1 | 2 | 3-4 | 5-8 | >8 | in <= 4 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 7 | 0.0005 | 2 | 500,000 | 2.04% | 1.53 | 1.14 | 48.2% | 51.5% | 0.3% | 0.0% | 0.0% | 100.0% |
+| 7 | 0.0005 | 3 | 500,000 | 2.04% | 1.53 | 1.01 | 32.3% | 67.1% | 0.6% | 0.0% | 0.0% | 100.0% |
+| 7 | 0.001 | 2 | 500,000 | 7.61% | 1.57 | 1.17 | 49.4% | 49.3% | 1.2% | 0.0% | 0.0% | 100.0% |
+| 7 | 0.001 | 3 | 500,000 | 7.61% | 1.57 | 1.03 | 32.7% | 64.6% | 2.7% | 0.0% | 0.0% | 100.0% |
+| 9 | 0.0005 | 2 | 300,000 | 4.67% | 1.70 | 1.20 | 41.8% | 57.7% | 0.5% | 0.0% | 0.0% | 100.0% |
+| 9 | 0.0005 | 3 | 300,000 | 4.67% | 1.70 | 1.03 | 21.7% | 77.0% | 1.2% | 0.0% | 0.0% | 100.0% |
+| 9 | 0.001 | 2 | 300,000 | 16.63% | 1.79 | 1.28 | 43.4% | 55.0% | 1.7% | 0.0% | 0.0% | 100.0% |
+| 9 | 0.001 | 3 | 300,000 | 16.63% | 1.79 | 1.08 | 23.1% | 72.3% | 4.5% | 0.2% | 0.0% | 99.8% |
+| 11 | 0.0005 | 2 | 200,000 | 8.71% | 1.81 | 1.25 | 38.7% | 60.6% | 0.7% | 0.0% | 0.0% | 100.0% |
+| 11 | 0.0005 | 3 | 200,000 | 8.71% | 1.81 | 1.05 | 17.4% | 80.8% | 1.8% | 0.0% | 0.0% | 100.0% |
+| 11 | 0.001 | 2 | 200,000 | 29.11% | 2.03 | 1.41 | 40.5% | 57.3% | 2.2% | 0.0% | 0.0% | 100.0% |
+| 11 | 0.001 | 3 | 200,000 | 29.11% | 2.03 | 1.17 | 18.6% | 74.8% | 6.2% | 0.4% | 0.0% | 99.6% |
+| 15 | 0.0005 | 2 | 100,000 | 21.60% | 2.03 | 1.37 | 34.9% | 64.2% | 0.9% | 0.0% | 0.0% | 100.0% |
+| 15 | 0.0005 | 3 | 100,000 | 21.60% | 2.03 | 1.13 | 12.2% | 85.4% | 2.3% | 0.1% | 0.0% | 99.9% |
+| 15 | 0.001 | 2 | 100,000 | 60.46% | 2.75 | 1.87 | 37.3% | 59.9% | 2.7% | 0.1% | 0.0% | 99.9% |
+| 15 | 0.001 | 3 | 100,000 | 60.46% | 2.75 | 1.51 | 13.8% | 77.7% | 7.7% | 0.8% | 0.0% | 99.2% |
+
+**Residual after Pinball + R `[syn f=0.6]`: flags per size class.**
+
+| d | p | g_link | shots | forwarded | flags / fwd window | clusters / fwd window | flags in size 1 | 2 | 3-4 | 5-8 | >8 | in <= 4 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 7 | 0.0005 | 2 | 500,000 | 1.88% | 1.49 | 1.15 | 53.8% | 46.0% | 0.2% | 0.0% | 0.0% | 100.0% |
+| 7 | 0.0005 | 3 | 500,000 | 1.88% | 1.49 | 1.01 | 36.1% | 63.3% | 0.6% | 0.0% | 0.0% | 100.0% |
+| 7 | 0.001 | 2 | 500,000 | 6.95% | 1.51 | 1.18 | 56.2% | 42.9% | 0.9% | 0.0% | 0.0% | 100.0% |
+| 7 | 0.001 | 3 | 500,000 | 6.95% | 1.51 | 1.03 | 37.2% | 60.5% | 2.3% | 0.0% | 0.0% | 100.0% |
+| 9 | 0.0005 | 2 | 300,000 | 4.25% | 1.66 | 1.22 | 47.0% | 52.6% | 0.5% | 0.0% | 0.0% | 100.0% |
+| 9 | 0.0005 | 3 | 300,000 | 4.25% | 1.66 | 1.03 | 24.4% | 74.4% | 1.2% | 0.0% | 0.0% | 100.0% |
+| 9 | 0.001 | 2 | 300,000 | 15.04% | 1.73 | 1.29 | 49.7% | 49.1% | 1.2% | 0.0% | 0.0% | 100.0% |
+| 9 | 0.001 | 3 | 300,000 | 15.04% | 1.73 | 1.08 | 26.5% | 69.5% | 3.9% | 0.1% | 0.0% | 99.9% |
+| 11 | 0.0005 | 2 | 200,000 | 7.87% | 1.77 | 1.27 | 43.8% | 55.7% | 0.5% | 0.0% | 0.0% | 100.0% |
+| 11 | 0.0005 | 3 | 200,000 | 7.87% | 1.77 | 1.05 | 19.6% | 78.8% | 1.5% | 0.0% | 0.0% | 100.0% |
+| 11 | 0.001 | 2 | 200,000 | 26.36% | 1.95 | 1.42 | 46.6% | 51.7% | 1.7% | 0.0% | 0.0% | 100.0% |
+| 11 | 0.001 | 3 | 200,000 | 26.36% | 1.95 | 1.16 | 21.5% | 72.9% | 5.3% | 0.3% | 0.0% | 99.7% |
+| 15 | 0.0005 | 2 | 100,000 | 19.50% | 1.99 | 1.38 | 39.6% | 59.6% | 0.8% | 0.0% | 0.0% | 100.0% |
+| 15 | 0.0005 | 3 | 100,000 | 19.50% | 1.99 | 1.12 | 13.9% | 84.0% | 2.1% | 0.0% | 0.0% | 100.0% |
+| 15 | 0.001 | 2 | 100,000 | 55.80% | 2.59 | 1.84 | 43.2% | 54.7% | 2.1% | 0.1% | 0.0% | 99.9% |
+| 15 | 0.001 | 3 | 100,000 | 55.80% | 2.59 | 1.46 | 16.1% | 76.7% | 6.6% | 0.6% | 0.0% | 99.4% |
+
+**Per cluster (upstream residual, g_link = 2).** Extents in rounds / lattice steps / hops.
+
+| d | p | mean flags | mean time extent | mean spatial extent | mean diameter | only cluster in window | median hop to nearest other cluster | mean hop to boundary | within 2 of boundary | touches first/last round | within 1 round of it |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 7 | 0.0005 | 1.35 | 0.37 | 0.50 | 0.70 | 76.3% | 3 | 2.38 | 62.2% | 30.7% | 54.8% |
+| 7 | 0.001 | 1.34 | 0.36 | 0.49 | 0.68 | 71.8% | 3 | 2.39 | 60.9% | 31.1% | 55.4% |
+| 9 | 0.0005 | 1.41 | 0.43 | 0.61 | 0.82 | 67.1% | 3 | 2.78 | 42.4% | 25.0% | 44.8% |
+| 9 | 0.001 | 1.40 | 0.41 | 0.60 | 0.80 | 58.9% | 3 | 2.79 | 42.4% | 25.3% | 44.8% |
+| 11 | 0.0005 | 1.44 | 0.47 | 0.66 | 0.89 | 61.1% | 3 | 3.22 | 33.0% | 21.6% | 38.0% |
+| 11 | 0.001 | 1.43 | 0.45 | 0.65 | 0.86 | 46.9% | 3 | 3.23 | 32.7% | 21.2% | 36.9% |
+| 15 | 0.0005 | 1.49 | 0.51 | 0.73 | 0.97 | 50.4% | 3 | 4.15 | 22.8% | 16.3% | 28.4% |
+| 15 | 0.001 | 1.47 | 0.49 | 0.71 | 0.93 | 24.8% | 4 | 4.18 | 22.2% | 16.2% | 28.2% |
+
+**Share of clusters that are g-isolated (upstream residual, g_link = 2).** "Far from other flags" is d_other > g alone; "isolated" also requires not being a time-edge cluster.
+
+| d | p | far from other flags, g=2 | far from other flags, g=3 | far from other flags, g=4 | far from other flags, g=6 | time-edge, g=2 | time-edge, g=3 | time-edge, g=4 | time-edge, g=6 | isolated, g=2 | isolated, g=3 | isolated, g=4 | isolated, g=6 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 7 | 0.0005 | 100.0% | 78.4% | 76.9% | 76.4% | 54.8% | 80.5% | 100.0% | 100.0% | 45.2% | 14.5% | 0.0% | 0.0% |
+| 7 | 0.001 | 100.0% | 76.8% | 74.0% | 72.4% | 55.4% | 80.1% | 100.0% | 100.0% | 44.6% | 14.2% | 0.0% | 0.0% |
+| 9 | 0.0005 | 100.0% | 71.2% | 68.9% | 67.8% | 44.8% | 64.6% | 84.9% | 100.0% | 55.2% | 24.5% | 9.2% | 0.0% |
+| 9 | 0.001 | 100.0% | 70.2% | 65.0% | 61.5% | 44.8% | 64.6% | 84.6% | 100.0% | 55.2% | 23.8% | 8.5% | 0.0% |
+| 11 | 0.0005 | 100.0% | 68.5% | 65.4% | 63.1% | 38.0% | 54.4% | 70.9% | 100.0% | 62.0% | 30.8% | 18.1% | 0.0% |
+| 11 | 0.001 | 100.0% | 66.4% | 59.7% | 53.4% | 36.9% | 53.5% | 70.3% | 100.0% | 63.1% | 30.0% | 16.3% | 0.0% |
+| 15 | 0.0005 | 100.0% | 65.4% | 61.9% | 58.5% | 28.4% | 40.8% | 52.9% | 78.2% | 71.6% | 38.2% | 28.2% | 11.4% |
+| 15 | 0.001 | 100.0% | 62.5% | 54.1% | 44.7% | 28.2% | 40.3% | 52.9% | 78.1% | 71.8% | 36.5% | 24.1% | 8.2% |
+
+**Structural ceiling for LocalDecode (upstream residual):** share of forwarded windows in which every cluster is g-isolated with at most k flags. `te=off` ignores the time-edge rule (isolated windows only).
+
+| d | p | k=4,g=2 | k=8,g=2 | k=4,g=3 | k=8,g=3 | k=8,g=4 | k=8,g=6 | te=off k=8,g=2 | te=off k=4,g=3 | te=off k=8,g=3 | te=off k=8,g=4 | te=off k=8,g=6 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 7 | 0.0005 | 43.3% | 43.3% | 15.9% | 15.9% | 0.0% | 0.0% | 100.0% | 87.8% | 87.8% | 86.9% | 86.7% |
+| 7 | 0.001 | 41.5% | 41.5% | 15.4% | 15.4% | 0.0% | 0.0% | 100.0% | 86.6% | 86.6% | 85.0% | 84.2% |
+| 9 | 0.0005 | 52.8% | 52.8% | 27.7% | 27.7% | 10.7% | 0.0% | 100.0% | 82.8% | 82.8% | 81.5% | 80.9% |
+| 9 | 0.001 | 50.8% | 50.8% | 25.9% | 25.9% | 10.0% | 0.0% | 100.0% | 81.4% | 81.4% | 78.4% | 76.6% |
+| 11 | 0.0005 | 59.1% | 59.1% | 35.2% | 35.2% | 21.6% | 0.0% | 100.0% | 80.5% | 80.5% | 78.7% | 77.4% |
+| 11 | 0.001 | 56.7% | 56.7% | 31.9% | 31.9% | 18.8% | 0.0% | 100.0% | 77.3% | 77.3% | 73.3% | 69.9% |
+| 15 | 0.0005 | 67.7% | 67.7% | 42.9% | 42.9% | 32.6% | 13.6% | 100.0% | 77.0% | 77.0% | 75.0% | 73.2% |
+| 15 | 0.001 | 59.7% | 59.7% | 33.9% | 33.9% | 24.0% | 9.4% | 100.0% | 68.7% | 68.7% | 63.3% | 58.0% |
+
+**Structural ceiling for LocalDecode (`[syn f=0.6]`):** share of forwarded windows in which every cluster is g-isolated with at most k flags. `te=off` ignores the time-edge rule (isolated windows only).
+
+| d | p | k=4,g=2 | k=8,g=2 | k=4,g=3 | k=8,g=3 | k=8,g=4 | k=8,g=6 | te=off k=8,g=2 | te=off k=4,g=3 | te=off k=8,g=3 | te=off k=8,g=4 | te=off k=8,g=6 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 7 | 0.0005 | 43.9% | 43.9% | 16.5% | 16.5% | 0.0% | 0.0% | 100.0% | 86.7% | 86.7% | 85.8% | 85.6% |
+| 7 | 0.001 | 41.9% | 41.9% | 15.9% | 15.9% | 0.0% | 0.0% | 100.0% | 85.4% | 85.4% | 83.8% | 83.0% |
+| 9 | 0.0005 | 52.7% | 52.7% | 27.5% | 27.5% | 11.0% | 0.0% | 100.0% | 81.2% | 81.2% | 79.8% | 79.2% |
+| 9 | 0.001 | 51.2% | 51.2% | 25.8% | 25.8% | 10.4% | 0.0% | 100.0% | 79.7% | 79.7% | 76.6% | 74.9% |
+| 11 | 0.0005 | 59.2% | 59.2% | 34.6% | 34.6% | 21.4% | 0.0% | 100.0% | 78.6% | 78.6% | 76.6% | 75.5% |
+| 11 | 0.001 | 57.2% | 57.2% | 31.7% | 31.7% | 18.8% | 0.0% | 100.0% | 75.4% | 75.4% | 71.4% | 68.3% |
+| 15 | 0.0005 | 67.8% | 67.8% | 41.9% | 41.9% | 31.7% | 13.5% | 100.0% | 74.7% | 74.7% | 72.5% | 70.9% |
+| 15 | 0.001 | 60.9% | 60.9% | 33.8% | 33.8% | 24.0% | 9.8% | 100.0% | 66.8% | 66.8% | 61.5% | 57.0% |
+
+**Ceiling grid at d = 15, p = 1e-3 (upstream residual), time-edge rule on / off.**
+
+|  | g = 2 | g = 3 | g = 4 | g = 6 |
+|---|---|---|---|---|
+| k = 2 | 58.6% / 97.8% | 33.4% / 67.6% | 23.7% / 62.3% | 9.4% / 57.2% |
+| k = 4 | 59.7% / 100.0% | 33.9% / 68.7% | 24.0% / 63.3% | 9.4% / 58.0% |
+| k = 6 | 59.7% / 100.0% | 33.9% / 68.7% | 24.0% / 63.3% | 9.4% / 58.0% |
+| k = 8 | 59.7% / 100.0% | 33.9% / 68.7% | 24.0% / 63.3% | 9.4% / 58.0% |
+
+Why windows miss the ceiling at d = 15, p = 1e-3 (share of forwarded windows with at least one such cluster): time-edge cluster at g=2: 40.3%; time-edge cluster at g=3: 53.9%; time-edge cluster at g=4: 66.2%; time-edge cluster at g=6: 87.1%. cluster within g=2 of another: 0.0%; cluster within g=3 of another: 31.3%; cluster within g=4 of another: 36.7%; cluster within g=6 of another: 42.0%. cluster over k=2: 2.2%; cluster over k=4: 0.0%; cluster over k=6: 0.0%; cluster over k=8: 0.0%.
+
+![flags by cluster size](artifacts/phase5/plots/d1_flags_by_size.png)
+
+## D2. Partial forwarding (`experiments/phase5_run.py D2`)
+
+Every cluster is forwarded alone (flags plus margin m) and decoded independently at room temperature; Pinball's own corrections are kept. Data ratio = bits sent / bits upstream sends (whole window for every forwarded window). The margin does not change the outcome (the margin bits are zeros of the residual), only the data and the containment of the matched paths.
+
+**Upstream residual (baseline: upstream + MWPM): data sent.** g_link = 2 unless stated. "+addr" adds one address per region. "Flag list" = one address per residual flag, nothing else.
+
+| d | p | m=0 | m=0 +addr | m=1 | m=1 +addr | m=2 | m=2 +addr | g_link=3, m=1 +addr | flag list | paths contained, m=0 | m=1 | m=2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 7 | 0.0005 | 0.80% | 6.12% | 8.39% | 13.71% | 25.60% | 30.93% | 13.13% | 7.19% | 0.0% | 72.3% | 100.0% |
+| 7 | 0.001 | 0.82% | 6.29% | 8.57% | 14.05% | 26.21% | 31.68% | 13.41% | 7.35% | 0.0% | 70.8% | 100.0% |
+| 9 | 0.0005 | 0.42% | 4.02% | 4.61% | 8.22% | 14.99% | 18.59% | 7.70% | 5.09% | 0.0% | 66.4% | 86.6% |
+| 9 | 0.001 | 0.45% | 4.27% | 4.84% | 8.67% | 15.75% | 19.57% | 8.09% | 5.36% | 0.0% | 65.0% | 85.5% |
+| 11 | 0.0005 | 0.25% | 2.34% | 2.78% | 4.87% | 9.35% | 11.43% | 4.54% | 3.01% | 0.0% | 64.0% | 79.3% |
+| 11 | 0.001 | 0.28% | 2.64% | 3.12% | 5.48% | 10.51% | 12.87% | 5.07% | 3.38% | 0.0% | 61.8% | 77.6% |
+| 15 | 0.0005 | 0.11% | 1.03% | 1.29% | 2.21% | 4.51% | 5.43% | 2.05% | 1.36% | 0.0% | 61.6% | 71.9% |
+| 15 | 0.001 | 0.15% | 1.41% | 1.75% | 3.00% | 6.12% | 7.37% | 2.76% | 1.84% | 0.0% | 58.4% | 69.1% |
+
+**Upstream residual (baseline: upstream + MWPM): end-to-end logical error rate, paired.** "Joint residual" = Pinball's corrections plus ONE MWPM decode of the whole residual (reference). Discordant counts are (variant wrong, baseline right) / (variant right, baseline wrong).
+
+| d | p | full MWPM | baseline + MWPM | partial fwd (g_link=2) | partial fwd (g_link=3) | joint residual | PF vs baseline b / c | sign-test p | g_link=3 b / c | joint vs baseline b / c | fwd windows where PF changes the outcome | ... where PF differs from joint residual |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 7 | 0.0005 | 6.00e-06 | 1.00e-05 | 1.61e-03 | 3.30e-04 | 2.98e-04 | 806 / 2 | 3.8e-238 | 164 / 2 | 148 / 2 | 7.93% | 6.57% |
+| 7 | 0.001 | 1.02e-04 | 1.14e-04 | 7.25e-03 | 2.24e-03 | 1.96e-03 | 3595 / 17 | 0.0e+00 | 1090 / 18 | 950 / 18 | 9.49% | 7.32% |
+| 9 | 0.0005 | 0.00e+00 | 0.00e+00 | 4.33e-03 | 3.40e-04 | 1.73e-04 | 1300 / 0 | 0.0e+00 | 102 / 0 | 52 / 0 | 9.28% | 8.95% |
+| 9 | 0.001 | 2.00e-05 | 2.00e-05 | 1.74e-02 | 2.98e-03 | 1.53e-03 | 5201 / 2 | 0.0e+00 | 889 / 2 | 454 / 2 | 10.43% | 9.92% |
+| 11 | 0.0005 | 0.00e+00 | 0.00e+00 | 4.10e-03 | 5.95e-04 | 3.50e-05 | 820 / 0 | 2.9e-247 | 119 / 0 | 7 / 0 | 4.71% | 4.69% |
+| 11 | 0.001 | 0.00e+00 | 0.00e+00 | 1.78e-02 | 3.87e-03 | 6.15e-04 | 3555 / 0 | 0.0e+00 | 775 / 0 | 123 / 0 | 6.11% | 6.13% |
+| 15 | 0.0005 | 0.00e+00 | 0.00e+00 | 7.46e-03 | 8.90e-04 | 0.00e+00 | 746 / 0 | 5.4e-225 | 89 / 0 | 0 / 0 | 3.45% | 3.45% |
+| 15 | 0.001 | 0.00e+00 | 0.00e+00 | 3.36e-02 | 6.76e-03 | 1.70e-04 | 3362 / 0 | 0.0e+00 | 676 / 0 | 17 / 0 | 5.56% | 5.57% |
+
+**`[syn f=0.6]` residual (baseline: Pinball + R + MWPM): data sent.** g_link = 2 unless stated. "+addr" adds one address per region. "Flag list" = one address per residual flag, nothing else.
+
+| d | p | m=0 | m=0 +addr | m=1 | m=1 +addr | m=2 | m=2 +addr | g_link=3, m=1 +addr | flag list | paths contained, m=0 | m=1 | m=2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 7 | 0.0005 | 0.78% | 6.15% | 8.20% | 13.58% | 25.23% | 30.60% | 12.95% | 6.99% | 0.0% | 70.1% | 100.0% |
+| 7 | 0.001 | 0.79% | 6.32% | 8.32% | 13.85% | 25.68% | 31.21% | 13.15% | 7.10% | 0.0% | 68.2% | 100.0% |
+| 9 | 0.0005 | 0.41% | 4.07% | 4.53% | 8.18% | 14.83% | 18.48% | 7.61% | 4.97% | 0.0% | 63.6% | 85.5% |
+| 9 | 0.001 | 0.43% | 4.30% | 4.71% | 8.58% | 15.46% | 19.33% | 7.95% | 5.19% | 0.0% | 61.6% | 84.1% |
+| 11 | 0.0005 | 0.25% | 2.36% | 2.73% | 4.85% | 9.25% | 11.37% | 4.49% | 2.95% | 0.0% | 60.8% | 77.4% |
+| 11 | 0.001 | 0.27% | 2.64% | 3.02% | 5.39% | 10.26% | 12.63% | 4.95% | 3.25% | 0.0% | 58.0% | 75.3% |
+| 15 | 0.0005 | 0.11% | 1.04% | 1.27% | 2.19% | 4.45% | 5.38% | 2.02% | 1.33% | 0.0% | 57.9% | 69.2% |
+| 15 | 0.001 | 0.14% | 1.38% | 1.65% | 2.88% | 5.83% | 7.07% | 2.63% | 1.73% | 0.0% | 54.0% | 65.9% |
+
+**`[syn f=0.6]` residual (baseline: Pinball + R + MWPM): end-to-end logical error rate, paired.** "Joint residual" = Pinball's corrections plus ONE MWPM decode of the whole residual (reference). Discordant counts are (variant wrong, baseline right) / (variant right, baseline wrong).
+
+| d | p | full MWPM | baseline + MWPM | partial fwd (g_link=2) | partial fwd (g_link=3) | joint residual | PF vs baseline b / c | sign-test p | g_link=3 b / c | joint vs baseline b / c | fwd windows where PF changes the outcome | ... where PF differs from joint residual |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 7 | 0.0005 | 6.00e-06 | 1.00e-05 | 1.61e-03 | 3.28e-04 | 2.96e-04 | 805 / 2 | 7.6e-238 | 163 / 2 | 147 / 2 | 8.60% | 7.14% |
+| 7 | 0.001 | 1.02e-04 | 1.14e-04 | 7.24e-03 | 2.23e-03 | 1.95e-03 | 3593 / 17 | 0.0e+00 | 1089 / 18 | 946 / 18 | 10.38% | 8.02% |
+| 9 | 0.0005 | 0.00e+00 | 0.00e+00 | 4.34e-03 | 3.40e-04 | 1.73e-04 | 1301 / 0 | 0.0e+00 | 102 / 0 | 52 / 0 | 10.21% | 9.84% |
+| 9 | 0.001 | 2.00e-05 | 2.00e-05 | 1.74e-02 | 3.01e-03 | 1.54e-03 | 5205 / 2 | 0.0e+00 | 898 / 2 | 458 / 2 | 11.54% | 10.98% |
+| 11 | 0.0005 | 0.00e+00 | 0.00e+00 | 4.10e-03 | 5.90e-04 | 3.50e-05 | 820 / 0 | 2.9e-247 | 118 / 0 | 7 / 0 | 5.21% | 5.19% |
+| 11 | 0.001 | 0.00e+00 | 0.00e+00 | 1.78e-02 | 3.92e-03 | 6.30e-04 | 3557 / 0 | 0.0e+00 | 783 / 0 | 126 / 0 | 6.75% | 6.77% |
+| 15 | 0.0005 | 0.00e+00 | 0.00e+00 | 7.46e-03 | 8.90e-04 | 0.00e+00 | 746 / 0 | 5.4e-225 | 89 / 0 | 0 / 0 | 3.83% | 3.83% |
+| 15 | 0.001 | 0.00e+00 | 0.00e+00 | 3.38e-02 | 6.96e-03 | 1.90e-04 | 3377 / 0 | 0.0e+00 | 696 / 0 | 19 / 0 | 6.05% | 6.06% |
+
+![partial forwarding](artifacts/phase5/plots/d2_partial_forward.png)
+
+## D3. Local exact decoding (`experiments/phase5_run.py D3`)
+
+LocalDecode(k, g): a window is resolved if every residual cluster has at most k flags, is g-isolated and is not a time-edge cluster; otherwise the whole window is forwarded. *New wrong (gross)* = newly resolved windows with the wrong outcome. *b* = of those, windows the baseline (+ MWPM) gets right; *c* = newly resolved windows that are right where the baseline is wrong.
+
+**Upstream residual: non-strict, time-edge rule on.**
+
+| d | p | k | g | baseline coverage | coverage | gain | forwarded | traffic reduction | baseline wrong | new wrong (gross) | b / c | sign-test p | agrees with full MWPM | agrees with joint residual |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 7 | 0.0005 | 4 | 2 | 97.96% | 98.84% | +0.88 pp | 1.16% | 1.76x | 2 | 311 | 311 / 0 | 4.8e-94 | 92.951% | 94.651% |
+| 7 | 0.0005 | 8 | 2 | 97.96% | 98.84% | +0.88 pp | 1.16% | 1.76x | 2 | 311 | 311 / 0 | 4.8e-94 | 92.951% | 94.651% |
+| 7 | 0.0005 | 4 | 3 | 97.96% | 98.29% | +0.33 pp | 1.71% | 1.19x | 2 | 36 | 36 / 0 | 2.9e-11 | 97.785% | 99.938% |
+| 7 | 0.0005 | 8 | 3 | 97.96% | 98.29% | +0.33 pp | 1.71% | 1.19x | 2 | 36 | 36 / 0 | 2.9e-11 | 97.785% | 99.938% |
+| 7 | 0.0005 | 8 | 4 | 97.96% | 97.96% | +0.00 pp | 2.04% | 1.00x | 2 | 0 | 0 / 0 | 1.0e+00 | n/a | n/a |
+| 7 | 0.0005 | 8 | 6 | 97.96% | 97.96% | +0.00 pp | 2.04% | 1.00x | 2 | 0 | 0 / 0 | 1.0e+00 | n/a | n/a |
+| 7 | 0.001 | 4 | 2 | 92.39% | 95.55% | +3.16 pp | 4.45% | 1.71x | 11 | 1331 | 1317 / 6 | 0.0e+00 | 91.624% | 93.973% |
+| 7 | 0.001 | 8 | 2 | 92.39% | 95.55% | +3.16 pp | 4.45% | 1.71x | 11 | 1331 | 1317 / 6 | 0.0e+00 | 91.624% | 93.973% |
+| 7 | 0.001 | 4 | 3 | 92.39% | 93.56% | +1.17 pp | 6.44% | 1.18x | 11 | 187 | 182 / 2 | 1.4e-51 | 96.856% | 99.880% |
+| 7 | 0.001 | 8 | 3 | 92.39% | 93.56% | +1.17 pp | 6.44% | 1.18x | 11 | 187 | 182 / 2 | 1.4e-51 | 96.856% | 99.880% |
+| 7 | 0.001 | 8 | 4 | 92.39% | 92.39% | +0.00 pp | 7.61% | 1.00x | 11 | 0 | 0 / 0 | 1.0e+00 | n/a | n/a |
+| 7 | 0.001 | 8 | 6 | 92.39% | 92.39% | +0.00 pp | 7.61% | 1.00x | 11 | 0 | 0 / 0 | 1.0e+00 | n/a | n/a |
+| 9 | 0.0005 | 4 | 2 | 95.33% | 97.79% | +2.46 pp | 2.21% | 2.12x | 0 | 556 | 556 / 0 | 8.5e-168 | 92.475% | 92.841% |
+| 9 | 0.0005 | 8 | 2 | 95.33% | 97.79% | +2.46 pp | 2.21% | 2.12x | 0 | 556 | 556 / 0 | 8.5e-168 | 92.475% | 92.841% |
+| 9 | 0.0005 | 4 | 3 | 95.33% | 96.62% | +1.29 pp | 3.38% | 1.38x | 0 | 29 | 29 / 0 | 3.7e-09 | 99.253% | 99.665% |
+| 9 | 0.0005 | 8 | 3 | 95.33% | 96.62% | +1.29 pp | 3.38% | 1.38x | 0 | 29 | 29 / 0 | 3.7e-09 | 99.253% | 99.665% |
+| 9 | 0.0005 | 8 | 4 | 95.33% | 95.83% | +0.50 pp | 4.17% | 1.12x | 0 | 8 | 8 / 0 | 7.8e-03 | 99.466% | 100.000% |
+| 9 | 0.0005 | 8 | 6 | 95.33% | 95.33% | +0.00 pp | 4.67% | 1.00x | 0 | 0 | 0 / 0 | 1.0e+00 | n/a | n/a |
+| 9 | 0.001 | 4 | 2 | 83.37% | 91.82% | +8.45 pp | 8.18% | 2.03x | 0 | 2217 | 2217 / 1 | 0.0e+00 | 91.248% | 91.694% |
+| 9 | 0.001 | 8 | 2 | 83.37% | 91.82% | +8.45 pp | 8.18% | 2.03x | 0 | 2217 | 2217 / 1 | 0.0e+00 | 91.249% | 91.695% |
+| 9 | 0.001 | 4 | 3 | 83.37% | 87.68% | +4.30 pp | 12.32% | 1.35x | 0 | 178 | 178 / 0 | 5.2e-54 | 98.622% | 99.109% |
+| 9 | 0.001 | 8 | 3 | 83.37% | 87.68% | +4.30 pp | 12.32% | 1.35x | 0 | 178 | 178 / 0 | 5.2e-54 | 98.622% | 99.109% |
+| 9 | 0.001 | 8 | 4 | 83.37% | 85.03% | +1.66 pp | 14.96% | 1.11x | 0 | 39 | 39 / 0 | 3.6e-12 | 99.218% | 99.940% |
+| 9 | 0.001 | 8 | 6 | 83.37% | 83.37% | +0.00 pp | 16.63% | 1.00x | 0 | 0 | 0 / 0 | 1.0e+00 | n/a | n/a |
+| 11 | 0.0005 | 4 | 2 | 91.29% | 96.44% | +5.15 pp | 3.56% | 2.45x | 0 | 438 | 438 / 0 | 2.8e-132 | 95.748% | 95.767% |
+| 11 | 0.0005 | 8 | 2 | 91.29% | 96.44% | +5.15 pp | 3.56% | 2.45x | 0 | 438 | 438 / 0 | 2.8e-132 | 95.748% | 95.767% |
+| 11 | 0.0005 | 4 | 3 | 91.29% | 94.36% | +3.06 pp | 5.64% | 1.54x | 0 | 33 | 33 / 0 | 2.3e-10 | 99.461% | 99.461% |
+| 11 | 0.0005 | 8 | 3 | 91.29% | 94.36% | +3.06 pp | 5.64% | 1.54x | 0 | 33 | 33 / 0 | 2.3e-10 | 99.461% | 99.461% |
+| 11 | 0.0005 | 8 | 4 | 91.29% | 93.17% | +1.88 pp | 6.83% | 1.28x | 0 | 2 | 2 / 0 | 5.0e-01 | 99.947% | 99.947% |
+| 11 | 0.0005 | 8 | 6 | 91.29% | 91.29% | +0.00 pp | 8.71% | 1.00x | 0 | 0 | 0 / 0 | 1.0e+00 | n/a | n/a |
+| 11 | 0.001 | 4 | 2 | 70.89% | 87.41% | +16.52 pp | 12.59% | 2.31x | 0 | 1747 | 1747 / 0 | 0.0e+00 | 94.712% | 94.690% |
+| 11 | 0.001 | 8 | 2 | 70.89% | 87.41% | +16.52 pp | 12.59% | 2.31x | 0 | 1747 | 1747 / 0 | 0.0e+00 | 94.712% | 94.690% |
+| 11 | 0.001 | 4 | 3 | 70.89% | 80.17% | +9.28 pp | 19.83% | 1.47x | 0 | 215 | 215 / 0 | 3.8e-65 | 98.842% | 98.820% |
+| 11 | 0.001 | 8 | 3 | 70.89% | 80.17% | +9.28 pp | 19.83% | 1.47x | 0 | 215 | 215 / 0 | 3.8e-65 | 98.842% | 98.820% |
+| 11 | 0.001 | 8 | 4 | 70.89% | 76.36% | +5.47 pp | 23.64% | 1.23x | 0 | 27 | 27 / 0 | 1.5e-08 | 99.753% | 99.781% |
+| 11 | 0.001 | 8 | 6 | 70.89% | 70.89% | +0.00 pp | 29.11% | 1.00x | 0 | 0 | 0 / 0 | 1.0e+00 | n/a | n/a |
+| 15 | 0.0005 | 4 | 2 | 78.40% | 93.02% | +14.62 pp | 6.98% | 3.09x | 0 | 461 | 461 / 0 | 3.4e-139 | 96.846% | 96.846% |
+| 15 | 0.0005 | 8 | 2 | 78.40% | 93.02% | +14.62 pp | 6.98% | 3.09x | 0 | 461 | 461 / 0 | 3.4e-139 | 96.846% | 96.846% |
+| 15 | 0.0005 | 4 | 3 | 78.40% | 87.67% | +9.27 pp | 12.33% | 1.75x | 0 | 48 | 48 / 0 | 7.1e-15 | 99.482% | 99.482% |
+| 15 | 0.0005 | 8 | 3 | 78.40% | 87.67% | +9.27 pp | 12.33% | 1.75x | 0 | 48 | 48 / 0 | 7.1e-15 | 99.482% | 99.482% |
+| 15 | 0.0005 | 8 | 4 | 78.40% | 85.44% | +7.04 pp | 14.56% | 1.48x | 0 | 8 | 8 / 0 | 7.8e-03 | 99.886% | 99.886% |
+| 15 | 0.0005 | 8 | 6 | 78.40% | 81.34% | +2.94 pp | 18.66% | 1.16x | 0 | 0 | 0 / 0 | 1.0e+00 | 100.000% | 100.000% |
+| 15 | 0.001 | 4 | 2 | 39.54% | 75.63% | +36.09 pp | 24.37% | 2.48x | 0 | 1661 | 1661 / 0 | 0.0e+00 | 95.397% | 95.394% |
+| 15 | 0.001 | 8 | 2 | 39.54% | 75.64% | +36.10 pp | 24.36% | 2.48x | 0 | 1662 | 1662 / 0 | 0.0e+00 | 95.396% | 95.393% |
+| 15 | 0.001 | 4 | 3 | 39.54% | 60.01% | +20.47 pp | 39.99% | 1.51x | 0 | 211 | 211 / 0 | 6.1e-64 | 98.969% | 98.959% |
+| 15 | 0.001 | 8 | 3 | 39.54% | 60.01% | +20.47 pp | 39.99% | 1.51x | 0 | 211 | 211 / 0 | 6.1e-64 | 98.969% | 98.960% |
+| 15 | 0.001 | 8 | 4 | 39.54% | 54.02% | +14.48 pp | 45.98% | 1.32x | 0 | 33 | 33 / 0 | 2.3e-10 | 99.772% | 99.765% |
+| 15 | 0.001 | 8 | 6 | 39.54% | 45.25% | +5.71 pp | 54.75% | 1.10x | 0 | 0 | 0 / 0 | 1.0e+00 | 100.000% | 100.000% |
+
+**`[syn f=0.6]`: non-strict, time-edge rule on.**
+
+| d | p | k | g | baseline coverage | coverage | gain | forwarded | traffic reduction | baseline wrong | new wrong (gross) | b / c | sign-test p | agrees with full MWPM | agrees with joint residual |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 7 | 0.0005 | 4 | 2 | 98.12% | 98.95% | +0.82 pp | 1.05% | 1.78x | 2 | 310 | 310 / 0 | 9.6e-94 | 92.468% | 94.266% |
+| 7 | 0.0005 | 8 | 2 | 98.12% | 98.95% | +0.82 pp | 1.05% | 1.78x | 2 | 310 | 310 / 0 | 9.6e-94 | 92.468% | 94.266% |
+| 7 | 0.0005 | 4 | 3 | 98.12% | 98.43% | +0.31 pp | 1.57% | 1.20x | 2 | 35 | 35 / 0 | 5.8e-11 | 97.740% | 99.935% |
+| 7 | 0.0005 | 8 | 3 | 98.12% | 98.43% | +0.31 pp | 1.57% | 1.20x | 2 | 35 | 35 / 0 | 5.8e-11 | 97.740% | 99.935% |
+| 7 | 0.0005 | 8 | 4 | 98.12% | 98.12% | +0.00 pp | 1.88% | 1.00x | 2 | 0 | 0 / 0 | 1.0e+00 | n/a | n/a |
+| 7 | 0.0005 | 8 | 6 | 98.12% | 98.12% | +0.00 pp | 1.88% | 1.00x | 2 | 0 | 0 / 0 | 1.0e+00 | n/a | n/a |
+| 7 | 0.001 | 4 | 2 | 93.05% | 95.96% | +2.91 pp | 4.04% | 1.72x | 11 | 1341 | 1327 / 6 | 0.0e+00 | 90.846% | 93.442% |
+| 7 | 0.001 | 8 | 2 | 93.05% | 95.96% | +2.91 pp | 4.04% | 1.72x | 11 | 1341 | 1327 / 6 | 0.0e+00 | 90.846% | 93.442% |
+| 7 | 0.001 | 4 | 3 | 93.05% | 94.15% | +1.11 pp | 5.85% | 1.19x | 11 | 191 | 186 / 2 | 9.1e-53 | 96.608% | 99.874% |
+| 7 | 0.001 | 8 | 3 | 93.05% | 94.15% | +1.11 pp | 5.85% | 1.19x | 11 | 191 | 186 / 2 | 9.1e-53 | 96.608% | 99.874% |
+| 7 | 0.001 | 8 | 4 | 93.05% | 93.05% | +0.00 pp | 6.95% | 1.00x | 11 | 0 | 0 / 0 | 1.0e+00 | n/a | n/a |
+| 7 | 0.001 | 8 | 6 | 93.05% | 93.05% | +0.00 pp | 6.95% | 1.00x | 11 | 0 | 0 / 0 | 1.0e+00 | n/a | n/a |
+| 9 | 0.0005 | 4 | 2 | 95.75% | 97.99% | +2.24 pp | 2.01% | 2.12x | 0 | 557 | 557 / 0 | 4.2e-168 | 91.714% | 92.115% |
+| 9 | 0.0005 | 8 | 2 | 95.75% | 97.99% | +2.24 pp | 2.01% | 2.12x | 0 | 557 | 557 / 0 | 4.2e-168 | 91.714% | 92.115% |
+| 9 | 0.0005 | 4 | 3 | 95.75% | 96.92% | +1.17 pp | 3.08% | 1.38x | 0 | 29 | 29 / 0 | 3.7e-09 | 99.172% | 99.629% |
+| 9 | 0.0005 | 8 | 3 | 95.75% | 96.92% | +1.17 pp | 3.08% | 1.38x | 0 | 29 | 29 / 0 | 3.7e-09 | 99.172% | 99.629% |
+| 9 | 0.0005 | 8 | 4 | 95.75% | 96.22% | +0.47 pp | 3.78% | 1.12x | 0 | 8 | 8 / 0 | 7.8e-03 | 99.427% | 100.000% |
+| 9 | 0.0005 | 8 | 6 | 95.75% | 95.75% | +0.00 pp | 4.25% | 1.00x | 0 | 0 | 0 / 0 | 1.0e+00 | n/a | n/a |
+| 9 | 0.001 | 4 | 2 | 84.96% | 92.66% | +7.69 pp | 7.34% | 2.05x | 0 | 2238 | 2238 / 1 | 0.0e+00 | 90.300% | 90.811% |
+| 9 | 0.001 | 8 | 2 | 84.96% | 92.66% | +7.69 pp | 7.34% | 2.05x | 0 | 2238 | 2238 / 1 | 0.0e+00 | 90.301% | 90.812% |
+| 9 | 0.001 | 4 | 3 | 84.96% | 88.84% | +3.88 pp | 11.16% | 1.35x | 0 | 182 | 182 / 0 | 3.3e-55 | 98.437% | 99.004% |
+| 9 | 0.001 | 8 | 3 | 84.96% | 88.84% | +3.88 pp | 11.16% | 1.35x | 0 | 182 | 182 / 0 | 3.3e-55 | 98.437% | 99.004% |
+| 9 | 0.001 | 8 | 4 | 84.96% | 86.52% | +1.56 pp | 13.48% | 1.12x | 0 | 41 | 41 / 0 | 9.1e-13 | 99.124% | 99.936% |
+| 9 | 0.001 | 8 | 6 | 84.96% | 84.96% | +0.00 pp | 15.04% | 1.00x | 0 | 0 | 0 / 0 | 1.0e+00 | n/a | n/a |
+| 11 | 0.0005 | 4 | 2 | 92.13% | 96.79% | +4.66 pp | 3.21% | 2.45x | 0 | 439 | 439 / 0 | 1.4e-132 | 95.289% | 95.311% |
+| 11 | 0.0005 | 8 | 2 | 92.13% | 96.79% | +4.66 pp | 3.21% | 2.45x | 0 | 439 | 439 / 0 | 1.4e-132 | 95.289% | 95.311% |
+| 11 | 0.0005 | 4 | 3 | 92.13% | 94.85% | +2.72 pp | 5.15% | 1.53x | 0 | 33 | 33 / 0 | 2.3e-10 | 99.394% | 99.394% |
+| 11 | 0.0005 | 8 | 3 | 92.13% | 94.85% | +2.72 pp | 5.15% | 1.53x | 0 | 33 | 33 / 0 | 2.3e-10 | 99.394% | 99.394% |
+| 11 | 0.0005 | 8 | 4 | 92.13% | 93.81% | +1.68 pp | 6.19% | 1.27x | 0 | 2 | 2 / 0 | 5.0e-01 | 99.941% | 99.941% |
+| 11 | 0.0005 | 8 | 6 | 92.13% | 92.13% | +0.00 pp | 7.87% | 1.00x | 0 | 0 | 0 / 0 | 1.0e+00 | n/a | n/a |
+| 11 | 0.001 | 4 | 2 | 73.64% | 88.71% | +15.07 pp | 11.29% | 2.33x | 0 | 1780 | 1780 / 0 | 0.0e+00 | 94.092% | 94.076% |
+| 11 | 0.001 | 8 | 2 | 73.64% | 88.71% | +15.07 pp | 11.29% | 2.33x | 0 | 1780 | 1780 / 0 | 0.0e+00 | 94.092% | 94.076% |
+| 11 | 0.001 | 4 | 3 | 73.64% | 81.99% | +8.35 pp | 18.01% | 1.46x | 0 | 226 | 226 / 0 | 1.9e-68 | 98.646% | 98.628% |
+| 11 | 0.001 | 8 | 3 | 73.64% | 81.99% | +8.35 pp | 18.01% | 1.46x | 0 | 226 | 226 / 0 | 1.9e-68 | 98.646% | 98.628% |
+| 11 | 0.001 | 8 | 4 | 73.64% | 78.60% | +4.96 pp | 21.40% | 1.23x | 0 | 32 | 32 / 0 | 4.7e-10 | 99.677% | 99.728% |
+| 11 | 0.001 | 8 | 6 | 73.64% | 73.64% | +0.00 pp | 26.36% | 1.00x | 0 | 0 | 0 / 0 | 1.0e+00 | n/a | n/a |
+| 15 | 0.0005 | 4 | 2 | 80.51% | 93.72% | +13.21 pp | 6.28% | 3.10x | 0 | 465 | 465 / 0 | 2.1e-140 | 96.480% | 96.480% |
+| 15 | 0.0005 | 8 | 2 | 80.51% | 93.72% | +13.21 pp | 6.28% | 3.10x | 0 | 465 | 465 / 0 | 2.1e-140 | 96.480% | 96.480% |
+| 15 | 0.0005 | 4 | 3 | 80.51% | 88.67% | +8.17 pp | 11.33% | 1.72x | 0 | 48 | 48 / 0 | 7.1e-15 | 99.412% | 99.412% |
+| 15 | 0.0005 | 8 | 3 | 80.51% | 88.67% | +8.17 pp | 11.33% | 1.72x | 0 | 48 | 48 / 0 | 7.1e-15 | 99.412% | 99.412% |
+| 15 | 0.0005 | 8 | 4 | 80.51% | 86.69% | +6.19 pp | 13.31% | 1.46x | 0 | 8 | 8 / 0 | 7.8e-03 | 99.871% | 99.871% |
+| 15 | 0.0005 | 8 | 6 | 80.51% | 83.13% | +2.63 pp | 16.87% | 1.16x | 0 | 0 | 0 / 0 | 1.0e+00 | 100.000% | 100.000% |
+| 15 | 0.001 | 4 | 2 | 44.20% | 78.19% | +33.99 pp | 21.81% | 2.56x | 0 | 1730 | 1730 / 0 | 0.0e+00 | 94.910% | 94.910% |
+| 15 | 0.001 | 8 | 2 | 44.20% | 78.20% | +34.00 pp | 21.80% | 2.56x | 0 | 1730 | 1730 / 0 | 0.0e+00 | 94.911% | 94.911% |
+| 15 | 0.001 | 4 | 3 | 44.20% | 63.07% | +18.87 pp | 36.93% | 1.51x | 0 | 229 | 229 / 0 | 2.3e-69 | 98.787% | 98.776% |
+| 15 | 0.001 | 8 | 3 | 44.20% | 63.07% | +18.88 pp | 36.93% | 1.51x | 0 | 229 | 229 / 0 | 2.3e-69 | 98.787% | 98.776% |
+| 15 | 0.001 | 8 | 4 | 44.20% | 57.60% | +13.40 pp | 42.40% | 1.32x | 0 | 41 | 41 / 0 | 9.1e-13 | 99.694% | 99.687% |
+| 15 | 0.001 | 8 | 6 | 44.20% | 49.66% | +5.46 pp | 50.34% | 1.11x | 0 | 0 | 0 / 0 | 1.0e+00 | 100.000% | 100.000% |
+
+**Strict variants (upstream residual, p = 1e-3, time-edge rule on).** A cluster whose matched path leaves radius r of its flags is not decoded locally. Violations are a share of the clusters that qualify without the locality test.
+
+| d | p | k | g | gain, non-strict | b / c | gain, strict r=g | b / c | gain, strict r=g/2 | b / c | violations r=g | violations r=g/2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 7 | 0.001 | 8 | 2 | +3.16 pp | 1317 / 6 | +3.16 pp | 1317 / 6 | +2.19 pp | 610 / 4 | 0.00% | 30.79% |
+| 7 | 0.001 | 8 | 3 | +1.17 pp | 182 / 2 | +1.17 pp | 182 / 2 | +0.79 pp | 41 / 1 | 0.00% | 33.71% |
+| 7 | 0.001 | 8 | 4 | +0.00 pp | 0 / 0 | +0.00 pp | 0 / 0 | +0.00 pp | 0 / 0 | 0.00% | 0.00% |
+| 9 | 0.001 | 8 | 2 | +8.45 pp | 2217 / 1 | +7.27 pp | 197 / 1 | +5.60 pp | 30 / 0 | 15.40% | 36.82% |
+| 9 | 0.001 | 8 | 3 | +4.30 pp | 178 / 0 | +4.30 pp | 178 / 0 | +3.30 pp | 6 / 0 | 0.00% | 25.91% |
+| 9 | 0.001 | 8 | 4 | +1.66 pp | 39 / 0 | +1.66 pp | 39 / 0 | +1.62 pp | 4 / 0 | 0.00% | 3.15% |
+| 11 | 0.001 | 8 | 2 | +16.52 pp | 1747 / 0 | +13.31 pp | 14 / 0 | +10.74 pp | 2 / 0 | 23.22% | 39.63% |
+| 11 | 0.001 | 8 | 3 | +9.28 pp | 215 / 0 | +9.08 pp | 93 / 0 | +7.35 pp | 0 / 0 | 3.16% | 23.94% |
+| 11 | 0.001 | 8 | 4 | +5.47 pp | 27 / 0 | +5.47 pp | 27 / 0 | +5.33 pp | 1 / 0 | 0.00% | 3.45% |
+| 15 | 0.001 | 8 | 2 | +36.10 pp | 1662 / 0 | +26.07 pp | 0 / 0 | +21.97 pp | 0 / 0 | 31.64% | 42.63% |
+| 15 | 0.001 | 8 | 3 | +20.47 pp | 211 / 0 | +19.59 pp | 1 / 0 | +16.76 pp | 0 / 0 | 6.44% | 20.43% |
+| 15 | 0.001 | 8 | 4 | +14.48 pp | 33 / 0 | +14.41 pp | 1 / 0 | +14.18 pp | 0 / 0 | 1.02% | 3.20% |
+
+**Sensitivity: time-edge rule off (`te=off`; valid only for isolated windows; upstream residual, p = 1e-3).**
+
+| d | p | k | g | coverage | gain | traffic reduction | new wrong (gross) | b / c | sign-test p |
+|---|---|---|---|---|---|---|---|---|---|
+| 7 | 0.001 | 8 | 2 | 100.00% | +7.61 pp | nothing forwarded | 3624 | 3595 / 17 | 0.0e+00 |
+| 7 | 0.001 | 8 | 3 | 98.98% | +6.59 pp | 7.44x | 1019 | 995 / 17 | 1.4e-268 |
+| 7 | 0.001 | 8 | 4 | 98.86% | +6.47 pp | 6.67x | 821 | 797 / 17 | 1.3e-210 |
+| 7 | 0.001 | 8 | 6 | 98.79% | +6.41 pp | 6.31x | 755 | 731 / 17 | 2.3e-191 |
+| 9 | 0.001 | 8 | 2 | 100.00% | +16.63 pp | nothing forwarded | 5205 | 5201 / 2 | 0.0e+00 |
+| 9 | 0.001 | 8 | 3 | 96.91% | +13.53 pp | 5.38x | 788 | 785 / 1 | 3.9e-234 |
+| 9 | 0.001 | 8 | 4 | 96.41% | +13.04 pp | 4.63x | 344 | 341 / 1 | 7.7e-101 |
+| 9 | 0.001 | 8 | 6 | 96.10% | +12.73 pp | 4.27x | 219 | 216 / 0 | 1.9e-65 |
+| 11 | 0.001 | 8 | 2 | 100.00% | +29.11 pp | nothing forwarded | 3555 | 3555 / 0 | 0.0e+00 |
+| 11 | 0.001 | 8 | 3 | 93.40% | +22.51 pp | 4.41x | 671 | 671 / 0 | 2.0e-202 |
+| 11 | 0.001 | 8 | 4 | 92.23% | +21.34 pp | 3.75x | 173 | 173 / 0 | 1.7e-52 |
+| 11 | 0.001 | 8 | 6 | 91.22% | +20.33 pp | 3.32x | 23 | 23 / 0 | 2.4e-07 |
+| 15 | 0.001 | 8 | 2 | 100.00% | +60.46 pp | nothing forwarded | 3362 | 3362 / 0 | 0.0e+00 |
+| 15 | 0.001 | 8 | 3 | 81.10% | +41.56 pp | 3.20x | 527 | 527 / 0 | 4.6e-159 |
+| 15 | 0.001 | 8 | 4 | 77.80% | +38.26 pp | 2.72x | 129 | 129 / 0 | 2.9e-39 |
+| 15 | 0.001 | 8 | 6 | 74.59% | +35.05 pp | 2.38x | 5 | 5 / 0 | 6.2e-02 |
+
+**D1 ceiling vs D3.** Non-strict LocalDecode resolves a window exactly when the D1 ceiling condition holds, so the two counts must be identical on the same shots: they are in 16 of 16 (point, track) pairs. The only gap to the ceiling is the strict locality test (table above).
+
+![local decode](artifacts/phase5/plots/d3_local_decode.png)
+
+## D4. Hybrid (`experiments/phase5_run.py D4`)
+
+**Selected setting (pre-registered rule):** k = 6, g = 4, strict = g/2, m = 2. 16 of 48 (k, g, strict) settings passed the d = 7 / d = 9 test. Constraint points for the selected setting: d=7 p=0.0005: b/c = 0/0; d=7 p=0.001: b/c = 0/0; d=9 p=0.0005: b/c = 1/0; d=9 p=0.001: b/c = 4/0. Worst-case path containment by m: {'0': 0.0, '1': 0.5840750944862421, '2': 0.691330225000883}. no m reached 99% containment; m = 2 by rule
+
+Hybrid decodes qualifying clusters locally and partially forwards the rest. Its logical outcome is identical to partial forwarding's (local and room-temperature decoding are the same computation on the same cluster); only the data sent differs.
+
+**Upstream residual.**
+
+| d | p | fwd windows fully resolved locally | data ratio | data ratio +addr | reduction (+addr) | flag-list ratio | full MWPM | baseline + MWPM | Hybrid | Hybrid vs baseline b / c | sign-test p | vs full MWPM b / c |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 7 | 0.0005 | 0.0% | 25.60% | 30.93% | 3.2x | 7.19% | 6.00e-06 | 1.00e-05 | 1.61e-03 | 806 / 2 | 3.8e-238 | 806 / 2 |
+| 7 | 0.001 | 0.0% | 26.21% | 31.68% | 3.2x | 7.35% | 1.02e-04 | 1.14e-04 | 7.25e-03 | 3595 / 17 | 0.0e+00 | 3595 / 17 |
+| 9 | 0.0005 | 10.5% | 13.51% | 16.78% | 6.0x | 4.63% | 0.00e+00 | 0.00e+00 | 4.33e-03 | 1300 / 0 | 0.0e+00 | 1300 / 0 |
+| 9 | 0.001 | 9.7% | 14.33% | 17.84% | 5.6x | 4.93% | 2.00e-05 | 2.00e-05 | 1.74e-02 | 5201 / 2 | 0.0e+00 | 5201 / 2 |
+| 11 | 0.0005 | 21.3% | 7.40% | 9.12% | 11.0x | 2.42% | 0.00e+00 | 0.00e+00 | 4.10e-03 | 820 / 0 | 2.9e-247 | 820 / 0 |
+| 11 | 0.001 | 18.3% | 8.59% | 10.57% | 9.5x | 2.79% | 0.00e+00 | 0.00e+00 | 1.78e-02 | 3555 / 0 | 0.0e+00 | 3555 / 0 |
+| 15 | 0.0005 | 32.2% | 3.02% | 3.68% | 27.1x | 0.92% | 0.00e+00 | 0.00e+00 | 7.46e-03 | 746 / 0 | 5.4e-225 | 746 / 0 |
+| 15 | 0.001 | 23.5% | 4.42% | 5.38% | 18.6x | 1.34% | 0.00e+00 | 0.00e+00 | 3.36e-02 | 3362 / 0 | 0.0e+00 | 3362 / 0 |
+
+**`[syn f=0.6]`.**
+
+| d | p | fwd windows fully resolved locally | data ratio | data ratio +addr | reduction (+addr) | flag-list ratio | full MWPM | baseline + MWPM | Hybrid | Hybrid vs baseline b / c | sign-test p | vs full MWPM b / c |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 7 | 0.0005 | 0.0% | 25.23% | 30.60% | 3.3x | 6.99% | 6.00e-06 | 1.00e-05 | 1.61e-03 | 805 / 2 | 7.6e-238 | 805 / 2 |
+| 7 | 0.001 | 0.0% | 25.68% | 31.21% | 3.2x | 7.10% | 1.02e-04 | 1.14e-04 | 7.24e-03 | 3593 / 17 | 0.0e+00 | 3593 / 17 |
+| 9 | 0.0005 | 10.7% | 13.34% | 16.66% | 6.0x | 4.53% | 0.00e+00 | 0.00e+00 | 4.34e-03 | 1301 / 0 | 0.0e+00 | 1301 / 0 |
+| 9 | 0.001 | 10.1% | 14.03% | 17.58% | 5.7x | 4.76% | 2.00e-05 | 2.00e-05 | 1.74e-02 | 5205 / 2 | 0.0e+00 | 5205 / 2 |
+| 11 | 0.0005 | 21.1% | 7.38% | 9.13% | 11.0x | 2.38% | 0.00e+00 | 0.00e+00 | 4.10e-03 | 820 / 0 | 2.9e-247 | 820 / 0 |
+| 11 | 0.001 | 18.3% | 8.42% | 10.43% | 9.6x | 2.70% | 0.00e+00 | 0.00e+00 | 1.78e-02 | 3557 / 0 | 0.0e+00 | 3557 / 0 |
+| 15 | 0.0005 | 31.3% | 3.05% | 3.73% | 26.8x | 0.91% | 0.00e+00 | 0.00e+00 | 7.46e-03 | 746 / 0 | 5.4e-225 | 746 / 0 |
+| 15 | 0.001 | 23.4% | 4.28% | 5.24% | 19.1x | 1.27% | 0.00e+00 | 0.00e+00 | 3.38e-02 | 3377 / 0 | 0.0e+00 | 3377 / 0 |
+
+## D5. Safety at scale (`experiments/phase5_run.py D5`)
+
+d = 11, p = 1e-3, **20,000,000 shots** (0.63 h, shot target reached). Upper bounds are one-sided 95% Clopper-Pearson, per window (all windows in the denominator).
+
+**Upstream residual (baseline: upstream + MWPM).** End-to-end errors: full MWPM 67, baseline + MWPM 67, Hybrid 356600.
+
+| variant |  | coverage | traffic reduction | new wrong (gross) | 95% UB gross | b / c | 95% UB on b | sign-test p | agrees with full MWPM |
+|---|---|---|---|---|---|---|---|---|---|
+| baseline | -- | 70.700% | -- | 0 | -- | -- | -- | -- | -- |
+| LocalDecode(k=6, g=4, strict=g/2) | selected | 76.060% | 1.224x | 176 | 9.97e-06 | 176 / 0 | 9.97e-06 | 2.1e-53 | 99.9836% |
+| LocalDecode(k=8, g=2, strict=none) |  | 87.198% | 2.289x | 174667 | 8.77e-03 | 174661 / 12 | 8.77e-03 | 0.0e+00 | 94.7064% |
+| LocalDecode(k=4, g=2, strict=none) |  | 87.196% | 2.288x | 174585 | 8.76e-03 | 174579 / 12 | 8.76e-03 | 0.0e+00 | 94.7082% |
+| LocalDecode(k=2, g=2, strict=none) |  | 87.022% | 2.258x | 169795 | 8.52e-03 | 169789 / 12 | 8.52e-03 | 0.0e+00 | 94.7985% |
+| LocalDecode(k=8, g=3, strict=none) |  | 80.030% | 1.467x | 20933 | 1.06e-03 | 20930 / 6 | 1.06e-03 | 0.0e+00 | 98.8780% |
+| LocalDecode(k=4, g=3, strict=none) |  | 80.029% | 1.467x | 20927 | 1.06e-03 | 20924 / 6 | 1.06e-03 | 0.0e+00 | 98.8782% |
+| LocalDecode(k=8, g=4, strict=none) |  | 76.184% | 1.230x | 2591 | 1.34e-04 | 2590 / 0 | 1.34e-04 | 0.0e+00 | 99.7639% |
+| LocalDecode(k=4, g=4, strict=none) |  | 76.184% | 1.230x | 2590 | 1.34e-04 | 2589 / 0 | 1.34e-04 | 0.0e+00 | 99.7639% |
+| Hybrid / PartialForward (any k, g, m) |  | -- | -- | -- | -- | 356569 / 36 | 1.79e-02 | 0.0e+00 | -- |
+| joint residual (reference) |  | -- | -- | -- | -- | 12125 / 34 | 6.15e-04 | 0.0e+00 | -- |
+
+**`[syn f=0.6]` (baseline: Pinball + R + MWPM).** End-to-end errors: full MWPM 67, baseline + MWPM 67, Hybrid 356989.
+
+| variant |  | coverage | traffic reduction | new wrong (gross) | 95% UB gross | b / c | 95% UB on b | sign-test p | agrees with full MWPM |
+|---|---|---|---|---|---|---|---|---|---|
+| baseline | -- | 73.493% | -- | 0 | -- | -- | -- | -- | -- |
+| LocalDecode(k=6, g=4, strict=g/2) | selected | 78.319% | 1.223x | 207 | 1.16e-05 | 207 / 0 | 1.16e-05 | 9.7e-63 | 99.9786% |
+| LocalDecode(k=8, g=2, strict=none) |  | 88.526% | 2.310x | 177486 | 8.91e-03 | 177480 / 12 | 8.91e-03 | 0.0e+00 | 94.0964% |
+| LocalDecode(k=4, g=2, strict=none) |  | 88.524% | 2.310x | 177439 | 8.91e-03 | 177433 / 12 | 8.91e-03 | 0.0e+00 | 94.0974% |
+| LocalDecode(k=2, g=2, strict=none) |  | 88.402% | 2.285x | 173765 | 8.72e-03 | 173759 / 12 | 8.72e-03 | 0.0e+00 | 94.1723% |
+| LocalDecode(k=8, g=3, strict=none) |  | 81.847% | 1.460x | 21895 | 1.11e-03 | 21892 / 6 | 1.11e-03 | 0.0e+00 | 98.6893% |
+| LocalDecode(k=4, g=3, strict=none) |  | 81.846% | 1.460x | 21893 | 1.11e-03 | 21890 / 6 | 1.11e-03 | 0.0e+00 | 98.6894% |
+| LocalDecode(k=8, g=4, strict=none) |  | 78.449% | 1.230x | 2867 | 1.48e-04 | 2866 / 0 | 1.48e-04 | 0.0e+00 | 99.7109% |
+| LocalDecode(k=4, g=4, strict=none) |  | 78.449% | 1.230x | 2867 | 1.48e-04 | 2866 / 0 | 1.48e-04 | 0.0e+00 | 99.7109% |
+| Hybrid / PartialForward (any k, g, m) |  | -- | -- | -- | -- | 356958 / 36 | 1.79e-02 | 0.0e+00 | -- |
+| joint residual (reference) |  | -- | -- | -- | -- | 12329 / 34 | 6.26e-04 | 0.0e+00 | -- |
+
+## D6. Cost model (`experiments/phase5_run.py D6`)
+
+**Analytic.** Brute force = try every way to pair the k flags with each other or with the boundary. Operations = additions plus comparisons of `src/local_decoder.brute_force` (tested against the closed form). Table entries = precomputed distances read. Not counted: finding the clusters and testing isolation.
+
+| k flags | assignments | operations | distance-table entries |
+|---|---|---|---|
+| 1 | 1 | 2 | 1 |
+| 2 | 2 | 5 | 3 |
+| 3 | 4 | 12 | 6 |
+| 4 | 10 | 31 | 10 |
+| 5 | 26 | 84 | 15 |
+| 6 | 76 | 245 | 21 |
+| 7 | 232 | 756 | 28 |
+| 8 | 764 | 2479 | 36 |
+
+**Measured** (non-strict, time-edge rule on). Operations per window = sum over the clusters LocalDecode(k, g) would decode in that window, whether or not the window ends up resolved; windows with no qualifying cluster count as 0.
+
+| d | p | residual | g | k | mean ops / window | 99th pct | 99.9th pct | max | mean clusters decoded / window | mean ops / window with any | 99th pct clusters | decoded clusters of size 1 | 2 | 3-4 | 5-8 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 11 | 0.0005 | upstream | 2 | 2 | 0.22 | 5 | 7 | 15 | 0.067 | 3.9 | 2 | 57.9% | 42.1% | 0.0% | 0.0% |
+| 11 | 0.0005 | upstream | 2 | 4 | 0.22 | 5 | 7 | 36 | 0.068 | 4.0 | 2 | 57.8% | 42.0% | 0.3% | 0.0% |
+| 11 | 0.0005 | upstream | 2 | 6 | 0.22 | 5 | 7 | 36 | 0.068 | 4.0 | 2 | 57.8% | 42.0% | 0.3% | 0.0% |
+| 11 | 0.0005 | upstream | 2 | 8 | 0.22 | 5 | 7 | 36 | 0.068 | 4.0 | 2 | 57.8% | 42.0% | 0.3% | 0.0% |
+| 11 | 0.0005 | upstream | 3 | 2 | 0.13 | 5 | 5 | 10 | 0.033 | 3.9 | 1 | 40.5% | 59.5% | 0.0% | 0.0% |
+| 11 | 0.0005 | upstream | 3 | 4 | 0.13 | 5 | 5 | 31 | 0.034 | 3.9 | 1 | 40.4% | 59.4% | 0.2% | 0.0% |
+| 11 | 0.0005 | upstream | 3 | 6 | 0.13 | 5 | 5 | 31 | 0.034 | 3.9 | 1 | 40.4% | 59.4% | 0.2% | 0.0% |
+| 11 | 0.0005 | upstream | 3 | 8 | 0.13 | 5 | 5 | 31 | 0.034 | 3.9 | 1 | 40.4% | 59.4% | 0.2% | 0.0% |
+| 11 | 0.0005 | `[syn f=0.6]` | 2 | 4 | 0.20 | 5 | 6 | 31 | 0.062 | 3.8 | 2 | 62.9% | 36.9% | 0.2% | 0.0% |
+| 11 | 0.0005 | `[syn f=0.6]` | 2 | 8 | 0.20 | 5 | 6 | 31 | 0.062 | 3.8 | 2 | 62.9% | 36.9% | 0.2% | 0.0% |
+| 11 | 0.001 | upstream | 2 | 2 | 0.82 | 7 | 10 | 19 | 0.258 | 4.1 | 2 | 61.0% | 39.0% | 0.0% | 0.0% |
+| 11 | 0.001 | upstream | 2 | 4 | 0.86 | 7 | 14 | 41 | 0.260 | 4.3 | 2 | 60.5% | 38.7% | 0.8% | 0.0% |
+| 11 | 0.001 | upstream | 2 | 6 | 0.86 | 7 | 14 | 245 | 0.260 | 4.3 | 2 | 60.5% | 38.7% | 0.8% | 0.0% |
+| 11 | 0.001 | upstream | 2 | 8 | 0.86 | 7 | 14 | 245 | 0.260 | 4.3 | 2 | 60.5% | 38.7% | 0.8% | 0.0% |
+| 11 | 0.001 | upstream | 3 | 2 | 0.45 | 5 | 10 | 12 | 0.123 | 3.9 | 1 | 45.7% | 54.3% | 0.0% | 0.0% |
+| 11 | 0.001 | upstream | 3 | 4 | 0.46 | 5 | 10 | 36 | 0.123 | 4.0 | 1 | 45.4% | 54.0% | 0.6% | 0.0% |
+| 11 | 0.001 | upstream | 3 | 6 | 0.46 | 5 | 10 | 84 | 0.123 | 4.0 | 1 | 45.4% | 54.0% | 0.6% | 0.0% |
+| 11 | 0.001 | upstream | 3 | 8 | 0.46 | 5 | 10 | 84 | 0.123 | 4.0 | 1 | 45.4% | 54.0% | 0.6% | 0.0% |
+| 11 | 0.001 | `[syn f=0.6]` | 2 | 4 | 0.73 | 7 | 14 | 36 | 0.237 | 4.1 | 2 | 66.4% | 33.1% | 0.6% | 0.0% |
+| 11 | 0.001 | `[syn f=0.6]` | 2 | 8 | 0.73 | 7 | 14 | 245 | 0.237 | 4.1 | 2 | 66.4% | 33.1% | 0.6% | 0.0% |
+| 15 | 0.0005 | upstream | 2 | 2 | 0.72 | 7 | 10 | 16 | 0.211 | 4.4 | 2 | 53.3% | 46.7% | 0.0% | 0.0% |
+| 15 | 0.0005 | upstream | 2 | 4 | 0.73 | 7 | 12 | 41 | 0.211 | 4.5 | 2 | 53.1% | 46.6% | 0.3% | 0.0% |
+| 15 | 0.0005 | upstream | 2 | 6 | 0.73 | 7 | 12 | 41 | 0.211 | 4.5 | 2 | 53.1% | 46.6% | 0.3% | 0.0% |
+| 15 | 0.0005 | upstream | 2 | 8 | 0.73 | 7 | 12 | 41 | 0.211 | 4.5 | 2 | 53.1% | 46.6% | 0.3% | 0.0% |
+| 15 | 0.0005 | upstream | 3 | 2 | 0.46 | 5 | 10 | 15 | 0.112 | 4.4 | 1 | 30.1% | 69.9% | 0.0% | 0.0% |
+| 15 | 0.0005 | upstream | 3 | 4 | 0.47 | 5 | 10 | 36 | 0.113 | 4.5 | 1 | 30.0% | 69.7% | 0.4% | 0.0% |
+| 15 | 0.0005 | upstream | 3 | 6 | 0.47 | 5 | 10 | 36 | 0.113 | 4.5 | 1 | 30.0% | 69.7% | 0.4% | 0.0% |
+| 15 | 0.0005 | upstream | 3 | 8 | 0.47 | 5 | 10 | 36 | 0.113 | 4.5 | 1 | 30.0% | 69.7% | 0.4% | 0.0% |
+| 15 | 0.0005 | `[syn f=0.6]` | 2 | 4 | 0.64 | 6 | 10 | 36 | 0.193 | 4.4 | 2 | 58.2% | 41.5% | 0.3% | 0.0% |
+| 15 | 0.0005 | `[syn f=0.6]` | 2 | 8 | 0.64 | 6 | 10 | 36 | 0.193 | 4.4 | 2 | 58.2% | 41.5% | 0.3% | 0.0% |
+| 15 | 0.001 | upstream | 2 | 2 | 2.64 | 13 | 17 | 25 | 0.804 | 5.4 | 4 | 57.0% | 43.0% | 0.0% | 0.0% |
+| 15 | 0.001 | upstream | 2 | 4 | 2.83 | 15 | 36 | 50 | 0.813 | 5.8 | 4 | 56.4% | 42.5% | 1.1% | 0.0% |
+| 15 | 0.001 | upstream | 2 | 6 | 2.85 | 15 | 36 | 247 | 0.813 | 5.8 | 4 | 56.4% | 42.5% | 1.1% | 0.0% |
+| 15 | 0.001 | upstream | 2 | 8 | 2.85 | 15 | 36 | 247 | 0.813 | 5.8 | 4 | 56.4% | 42.5% | 1.1% | 0.0% |
+| 15 | 0.001 | upstream | 3 | 2 | 1.61 | 10 | 15 | 25 | 0.409 | 4.8 | 2 | 35.5% | 64.5% | 0.0% | 0.0% |
+| 15 | 0.001 | upstream | 3 | 4 | 1.71 | 10 | 31 | 43 | 0.413 | 5.1 | 2 | 35.1% | 63.9% | 1.0% | 0.0% |
+| 15 | 0.001 | upstream | 3 | 6 | 1.72 | 10 | 31 | 247 | 0.413 | 5.1 | 2 | 35.1% | 63.8% | 1.0% | 0.0% |
+| 15 | 0.001 | upstream | 3 | 8 | 1.72 | 10 | 31 | 247 | 0.413 | 5.1 | 2 | 35.1% | 63.8% | 1.0% | 0.0% |
+| 15 | 0.001 | `[syn f=0.6]` | 2 | 4 | 2.40 | 14 | 31 | 43 | 0.740 | 5.3 | 4 | 62.3% | 36.9% | 0.8% | 0.0% |
+| 15 | 0.001 | `[syn f=0.6]` | 2 | 8 | 2.41 | 14 | 31 | 245 | 0.740 | 5.4 | 4 | 62.3% | 36.9% | 0.8% | 0.0% |
+
+## D7. Seam control (`experiments/seam_control.py`)
+
+d = 7, p = 0.001, W = 5, **2,000,000 continuous runs**, all arms on the same runs. Per-logical-window LER, error counts in parentheses. Discordant = (arm wrong, continuous right) / (reverse).
+
+| arm | per-window LER | vs continuous MWPM | discordant vs continuous | sign-test p | phase 3 D4 (different samples) |
+|---|---|---|---|---|---|
+| continuous MWPM (one decode of the whole history) | 8.72e-05 (872) | 1.00x | 0 / 0 | 1.0e+00 | 8.85e-05 (885) |
+| upstream Pinball, spliced frame (forwarded windows decoded jointly) | 3.09e-04 (3089) | 3.54x | 2264 / 47 | 0.0e+00 | 3.19e-04 (3184) |
+| upstream Pinball, raw-history fallback | 8.92e-05 (892) | 1.02x | 26 / 6 | 5.4e-04 | 9.19e-05 (919) |
+| **MWPM window by window, no predecoder, closed cuts (the missing control)** | 1.42e-02 (137848) | 162.60x | 137109 / 133 | 0.0e+00 | not run |
+| MWPM window by window, open cuts (extra control) | 3.38e-02 (316028) | 387.70x | 315445 / 289 | 0.0e+00 | not run |
+
+Upstream spliced: 3025 of 3089 errors are in runs that mix resolved and forwarded windows (61.3% of runs are mixed; 37.9% resolve every window).
+
+![seam control](artifacts/phase5/plots/d7_seam_control.png)
+
+<!-- PHASE5:END -->

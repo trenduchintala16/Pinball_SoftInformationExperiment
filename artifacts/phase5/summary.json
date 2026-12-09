@@ -421,6 +421,36 @@
    "p99": 10
   }
  },
+ "d7": {
+  "mwpm_continuous": {
+   "ler": 8.72152116595526e-05,
+   "errors": 872,
+   "ratio": 1.0
+  },
+  "up_spliced": {
+   "ler": 0.0003090910154613935,
+   "errors": 3089,
+   "ratio": 3.5440035009940734
+  },
+  "up_rawfallback": {
+   "ler": 8.921591753974223e-05,
+   "errors": 892,
+   "ratio": 1.022939873012055
+  },
+  "win_closed": {
+   "ler": 0.014181358114958464,
+   "errors": 137848,
+   "ratio": 162.60188842189427
+  },
+  "win_open": {
+   "ler": 0.03381347987372629,
+   "errors": 316028,
+   "ratio": 387.701631748809
+  },
+  "mixed_errors": 3025,
+  "runs": 2000000
+ },
+ "nonvacuous_safe_ub_b": 0,
  "verdict": {
   "primary_paired_b": "weak",
   "best_primary": {
@@ -431,6 +461,7 @@
    "reduction": 1.1043124075325577,
    "b": 0,
    "gross": 0,
+   "res_d11": 0,
    "ub_b": 1.4978660245968523e-07,
    "ub_gross": 1.4978660245968523e-07,
    "selected": false
@@ -444,13 +475,12 @@
    "reduction": 1.1043124075325577,
    "b": 0,
    "gross": 0,
+   "res_d11": 0,
    "ub_b": 1.4978660245968523e-07,
    "ub_gross": 1.4978660245968523e-07,
    "selected": false
   },
   "d5_shots": 20000000
  },
- "missing": [
-  "D7"
- ]
+ "missing": []
 }

@@ -1,35 +1,35 @@
 # Phase 5 tables (auto-generated)
 
-**Missing points (failed, dropped or not yet run):** D7.
+All points present.
 
 ## Decision rule (computed)
 
 Data reduction at d = 15, p = 1e-3 (D3 / D4) against the D5 safety bound at d = 11 (20,000,000 shots; a count of 0 gives 1.50e-07). Upstream residual, time-edge rule on.
 
-| setting | data reduction at d=15 | new wrong at d=11 (gross) | 95% UB | paired b | 95% UB on b | b bound < 3e-7 | gross bound < 3e-7 |
-|---|---|---|---|---|---|---|---|
-| LocalDecode(k=6, g=2, strict=none) | 2.48x | 174666 | 8.77e-03 | 174660 | 8.77e-03 | no | no |
-| LocalDecode(k=8, g=2, strict=none) | 2.48x | 174667 | 8.77e-03 | 174661 | 8.77e-03 | no | no |
-| LocalDecode(k=4, g=2, strict=none) | 2.48x | 174585 | 8.76e-03 | 174579 | 8.76e-03 | no | no |
-| LocalDecode(k=2, g=2, strict=none) | 2.42x | 169795 | 8.52e-03 | 169789 | 8.52e-03 | no | no |
-| LocalDecode(k=6, g=3, strict=none) | 1.51x | 20933 | 1.06e-03 | 20930 | 1.06e-03 | no | no |
-| LocalDecode(k=8, g=3, strict=none) | 1.51x | 20933 | 1.06e-03 | 20930 | 1.06e-03 | no | no |
-| LocalDecode(k=4, g=3, strict=none) | 1.51x | 20927 | 1.06e-03 | 20924 | 1.06e-03 | no | no |
-| LocalDecode(k=2, g=3, strict=none) | 1.50x | 20586 | 1.04e-03 | 20583 | 1.04e-03 | no | no |
-| LocalDecode(k=6, g=4, strict=none) | 1.32x | 2591 | 1.34e-04 | 2590 | 1.34e-04 | no | no |
-| LocalDecode(k=8, g=4, strict=none) | 1.32x | 2591 | 1.34e-04 | 2590 | 1.34e-04 | no | no |
-| LocalDecode(k=4, g=4, strict=none) | 1.32x | 2590 | 1.34e-04 | 2589 | 1.34e-04 | no | no |
-| LocalDecode(k=2, g=4, strict=none) | 1.31x | 2535 | 1.31e-04 | 2534 | 1.31e-04 | no | no |
-| LocalDecode(k=6, g=4, strict=g/2) **selected** | 1.31x | 176 | 9.97e-06 | 176 | 9.97e-06 | no | no |
-| LocalDecode(k=4, g=6, strict=none) | 1.10x | 0 | 1.50e-07 | 0 | 1.50e-07 | yes | yes |
-| LocalDecode(k=6, g=6, strict=none) | 1.10x | 0 | 1.50e-07 | 0 | 1.50e-07 | yes | yes |
-| LocalDecode(k=8, g=6, strict=none) | 1.10x | 0 | 1.50e-07 | 0 | 1.50e-07 | yes | yes |
-| LocalDecode(k=2, g=6, strict=none) | 1.10x | 0 | 1.50e-07 | 0 | 1.50e-07 | yes | yes |
-| Hybrid(k=6, g=2, strict=none, m=0) (largest reduction) | 251.1x | -- | -- | 356569 | 1.79e-02 | no | -- |
-| Hybrid(k=6, g=4, strict=g/2, m=2) **selected** | 18.6x | -- | -- | 356569 | 1.79e-02 | no | -- |
+| setting | data reduction at d=15 | windows newly resolved at d=11 | new wrong at d=11 (gross) | 95% UB | paired b | 95% UB on b | b bound < 3e-7 | gross bound < 3e-7 |
+|---|---|---|---|---|---|---|---|---|
+| LocalDecode(k=6, g=2, strict=none) | 2.48x | 3,299,706 | 174666 | 8.77e-03 | 174660 | 8.77e-03 | no | no |
+| LocalDecode(k=8, g=2, strict=none) | 2.48x | 3,299,708 | 174667 | 8.77e-03 | 174661 | 8.77e-03 | no | no |
+| LocalDecode(k=4, g=2, strict=none) | 2.48x | 3,299,246 | 174585 | 8.76e-03 | 174579 | 8.76e-03 | no | no |
+| LocalDecode(k=2, g=2, strict=none) | 2.42x | 3,264,439 | 169795 | 8.52e-03 | 169789 | 8.52e-03 | no | no |
+| LocalDecode(k=6, g=3, strict=none) | 1.51x | 1,865,968 | 20933 | 1.06e-03 | 20930 | 1.06e-03 | no | no |
+| LocalDecode(k=8, g=3, strict=none) | 1.51x | 1,865,969 | 20933 | 1.06e-03 | 20930 | 1.06e-03 | no | no |
+| LocalDecode(k=4, g=3, strict=none) | 1.51x | 1,865,820 | 20927 | 1.06e-03 | 20924 | 1.06e-03 | no | no |
+| LocalDecode(k=2, g=3, strict=none) | 1.50x | 1,851,569 | 20586 | 1.04e-03 | 20583 | 1.04e-03 | no | no |
+| LocalDecode(k=6, g=4, strict=none) | 1.32x | 1,096,818 | 2591 | 1.34e-04 | 2590 | 1.34e-04 | no | no |
+| LocalDecode(k=8, g=4, strict=none) | 1.32x | 1,096,818 | 2591 | 1.34e-04 | 2590 | 1.34e-04 | no | no |
+| LocalDecode(k=4, g=4, strict=none) | 1.32x | 1,096,779 | 2590 | 1.34e-04 | 2589 | 1.34e-04 | no | no |
+| LocalDecode(k=2, g=4, strict=none) | 1.31x | 1,091,164 | 2535 | 1.31e-04 | 2534 | 1.31e-04 | no | no |
+| LocalDecode(k=6, g=4, strict=g/2) **selected** | 1.31x | 1,071,979 | 176 | 9.97e-06 | 176 | 9.97e-06 | no | no |
+| LocalDecode(k=4, g=6, strict=none) | 1.10x | 0 | 0 | 1.50e-07 | 0 | 1.50e-07 | yes | yes |
+| LocalDecode(k=6, g=6, strict=none) | 1.10x | 0 | 0 | 1.50e-07 | 0 | 1.50e-07 | yes | yes |
+| LocalDecode(k=8, g=6, strict=none) | 1.10x | 0 | 0 | 1.50e-07 | 0 | 1.50e-07 | yes | yes |
+| LocalDecode(k=2, g=6, strict=none) | 1.10x | 0 | 0 | 1.50e-07 | 0 | 1.50e-07 | yes | yes |
+| Hybrid(k=6, g=2, strict=none, m=0) (largest reduction) | 251.1x | -- | -- | -- | 356569 | 1.79e-02 | no | -- |
+| Hybrid(k=6, g=4, strict=g/2, m=2) **selected** | 18.6x | -- | -- | -- | 356569 | 1.79e-02 | no | -- |
 
-- **Primary reading (paired b): WEAK lever.** Best safe setting: LocalDecode(k=4, g=6, strict=none), 1.10x (not the pre-selected setting).
-- Gross reading (LocalDecode only): WEAK lever. Best safe setting: LocalDecode(k=4, g=6, strict=none), 1.10x (not the pre-selected setting).
+- **Primary reading (paired b): WEAK lever.** Best safe setting: LocalDecode(k=4, g=6, strict=none), 1.10x (not the pre-selected setting). It resolves no new window at d = 11 (every round is a time-edge round at g = 6), so its safety pass is vacuous.
+- Gross reading (LocalDecode only): WEAK lever. Best safe setting: LocalDecode(k=4, g=6, strict=none), 1.10x (not the pre-selected setting). It resolves no new window at d = 11 (every round is a time-edge round at g = 6), so its safety pass is vacuous.
 
 ## D1. Cluster census (`experiments/phase5_run.py D1`)
 
@@ -480,6 +480,18 @@ d = 11, p = 1e-3, **20,000,000 shots** (0.63 h, shot target reached). Upper boun
 | 15 | 0.001 | `[syn f=0.6]` | 2 | 4 | 2.40 | 14 | 31 | 43 | 0.740 | 5.3 | 4 | 62.3% | 36.9% | 0.8% | 0.0% |
 | 15 | 0.001 | `[syn f=0.6]` | 2 | 8 | 2.41 | 14 | 31 | 245 | 0.740 | 5.4 | 4 | 62.3% | 36.9% | 0.8% | 0.0% |
 
-## D7. Seam control
+## D7. Seam control (`experiments/seam_control.py`)
 
-No results.
+d = 7, p = 0.001, W = 5, **2,000,000 continuous runs**, all arms on the same runs. Per-logical-window LER, error counts in parentheses. Discordant = (arm wrong, continuous right) / (reverse).
+
+| arm | per-window LER | vs continuous MWPM | discordant vs continuous | sign-test p | phase 3 D4 (different samples) |
+|---|---|---|---|---|---|
+| continuous MWPM (one decode of the whole history) | 8.72e-05 (872) | 1.00x | 0 / 0 | 1.0e+00 | 8.85e-05 (885) |
+| upstream Pinball, spliced frame (forwarded windows decoded jointly) | 3.09e-04 (3089) | 3.54x | 2264 / 47 | 0.0e+00 | 3.19e-04 (3184) |
+| upstream Pinball, raw-history fallback | 8.92e-05 (892) | 1.02x | 26 / 6 | 5.4e-04 | 9.19e-05 (919) |
+| **MWPM window by window, no predecoder, closed cuts (the missing control)** | 1.42e-02 (137848) | 162.60x | 137109 / 133 | 0.0e+00 | not run |
+| MWPM window by window, open cuts (extra control) | 3.38e-02 (316028) | 387.70x | 315445 / 289 | 0.0e+00 | not run |
+
+Upstream spliced: 3025 of 3089 errors are in runs that mix resolved and forwarded windows (61.3% of runs are mixed; 37.9% resolve every window).
+
+![seam control](artifacts/phase5/plots/d7_seam_control.png)

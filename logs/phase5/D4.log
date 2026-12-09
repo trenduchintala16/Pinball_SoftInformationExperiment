@@ -1,0 +1,19 @@
+[2026-12-09 13:32:01 +      1s] phase5 D4 start; artifacts -> /data/tara/Pinball_FalsePositive/artifacts/phase5
+[2026-12-09 13:32:01 +      1s] D4: best config {'k': 6, 'g': 4, 'strict': 'g/2', 'ki': 2, 'gi': 2, 'si': 2, 'm': 2, 'mi': 2, 'selection_failed': False, 'n_passing': 16, 'coverage_at_selection_point': 0.53722, 'coverage_point': [15, 0.001], 'constraint_points': [{'d': 7, 'p': 0.0005, 'b': 0, 'c': 0, 'wrong_new': 0, 'res_new': 0}, {'d': 7, 'p': 0.001, 'b': 0, 'c': 0, 'wrong_new': 0, 'res_new': 0}, {'d': 9, 'p': 0.0005, 'b': 1, 'c': 0, 'wrong_new': 1, 'res_new': 1472}, {'d': 9, 'p': 0.001, 'b': 4, 'c': 0, 'wrong_new': 4, 'res_new': 4851}], 'worst_containment_by_m': {'0': 0.0, '1': 0.5840750944862421, '2': 0.691330225000883}, 'notes': ['no m reached 99% containment; m = 2 by rule'], 'track': 'up'}
+[2026-12-09 13:32:01 +      1s] D4 d=7 p=0.0005: 500000 shots, 250 chunks, 47 workers
+[2026-12-09 13:32:16 +     16s] D4 d=7 p=0.0005: done, 500000 shots in 14s, upstream forwards 2.04%
+[2026-12-09 13:32:16 +     16s] D4 d=7 p=0.001: 500000 shots, 250 chunks, 47 workers
+[2026-12-09 13:32:32 +     31s] D4 d=7 p=0.001: done, 500000 shots in 15s, upstream forwards 7.61%
+[2026-12-09 13:32:32 +     31s] D4 d=9 p=0.0005: 300000 shots, 150 chunks, 47 workers
+[2026-12-09 13:32:53 +     52s] D4 d=9 p=0.0005: done, 300000 shots in 21s, upstream forwards 4.67%
+[2026-12-09 13:32:53 +     53s] D4 d=9 p=0.001: 300000 shots, 150 chunks, 47 workers
+[2026-12-09 13:33:16 +     76s] D4 d=9 p=0.001: done, 300000 shots in 23s, upstream forwards 16.63%
+[2026-12-09 13:33:16 +     76s] D4 d=11 p=0.0005: 200000 shots, 100 chunks, 47 workers
+[2026-12-09 13:33:42 +    102s] D4 d=11 p=0.0005: done, 200000 shots in 26s, upstream forwards 8.71%
+[2026-12-09 13:33:43 +    102s] D4 d=11 p=0.001: 200000 shots, 100 chunks, 47 workers
+[2026-12-09 13:34:10 +    129s] D4 d=11 p=0.001: done, 200000 shots in 27s, upstream forwards 29.11%
+[2026-12-09 13:34:10 +    130s] D4 d=15 p=0.0005: 100000 shots, 50 chunks, 47 workers
+[2026-12-09 13:34:49 +    168s] D4 d=15 p=0.0005: done, 100000 shots in 38s, upstream forwards 21.60%
+[2026-12-09 13:34:50 +    169s] D4 d=15 p=0.001: 100000 shots, 50 chunks, 47 workers
+[2026-12-09 13:35:31 +    210s] D4 d=15 p=0.001: done, 100000 shots in 41s, upstream forwards 60.46%
+[2026-12-09 13:35:31 +    210s] phase5 D4 finished
