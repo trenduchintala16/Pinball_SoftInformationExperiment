@@ -1,0 +1,113 @@
+{
+ "experiment": "D7",
+ "name": "seam_control",
+ "distance": 7,
+ "error_rate": 0.001,
+ "W": 5,
+ "num_runs": 2000000,
+ "requested_runs": 2000000,
+ "stopped_by_deadline": false,
+ "runtime_seconds": 243.6,
+ "workers": 47,
+ "cut_crossing_edges_per_window": [
+  77,
+  154,
+  154,
+  154,
+  77
+ ],
+ "runs_all_resolved_pct": 37.8732,
+ "runs_mixed_pct": 61.3236,
+ "coverage_by_window_pct": [
+  80.8753,
+  69.43975,
+  69.40725,
+  69.41395,
+  79.3032
+ ],
+ "up_spliced_errors_in_mixed_runs": 3025,
+ "up_spliced_errors_all_resolved": 49,
+ "up_spliced_errors_all_forwarded": 15,
+ "arms": {
+  "mwpm_continuous": {
+   "errors": 872,
+   "run_ler": 0.000436,
+   "per_window_ler": 8.72152116595526e-05,
+   "ratio_to_continuous_mwpm": 1.0,
+   "discordant_vs_continuous": [
+    0,
+    0
+   ],
+   "sign_test_p_vs_continuous": 1.0,
+   "discordant_vs_up_spliced": [
+    47,
+    2264
+   ],
+   "sign_test_p_vs_up_spliced": 0.0
+  },
+  "up_spliced": {
+   "errors": 3089,
+   "run_ler": 0.0015445,
+   "per_window_ler": 0.0003090910154613935,
+   "ratio_to_continuous_mwpm": 3.5440035009940734,
+   "discordant_vs_continuous": [
+    2264,
+    47
+   ],
+   "sign_test_p_vs_continuous": 0.0,
+   "discordant_vs_up_spliced": [
+    0,
+    0
+   ],
+   "sign_test_p_vs_up_spliced": 1.0
+  },
+  "up_rawfallback": {
+   "errors": 892,
+   "run_ler": 0.000446,
+   "per_window_ler": 8.921591753974223e-05,
+   "ratio_to_continuous_mwpm": 1.022939873012055,
+   "discordant_vs_continuous": [
+    26,
+    6
+   ],
+   "sign_test_p_vs_continuous": 0.0005350527353584766,
+   "discordant_vs_up_spliced": [
+    41,
+    2238
+   ],
+   "sign_test_p_vs_up_spliced": 0.0
+  },
+  "win_closed": {
+   "errors": 137848,
+   "run_ler": 0.068924,
+   "per_window_ler": 0.014181358114958464,
+   "ratio_to_continuous_mwpm": 162.60188842189427,
+   "discordant_vs_continuous": [
+    137109,
+    133
+   ],
+   "sign_test_p_vs_continuous": 0.0,
+   "discordant_vs_up_spliced": [
+    135017,
+    258
+   ],
+   "sign_test_p_vs_up_spliced": 0.0
+  },
+  "win_open": {
+   "errors": 316028,
+   "run_ler": 0.158014,
+   "per_window_ler": 0.03381347987372629,
+   "ratio_to_continuous_mwpm": 387.701631748809,
+   "discordant_vs_continuous": [
+    315445,
+    289
+   ],
+   "sign_test_p_vs_continuous": 0.0,
+   "discordant_vs_up_spliced": [
+    314673,
+    1734
+   ],
+   "sign_test_p_vs_up_spliced": 0.0
+  }
+ }
+}

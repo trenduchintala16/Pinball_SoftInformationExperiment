@@ -1,10 +1,35 @@
 # Phase 5 tables (auto-generated)
 
-**Missing points (failed, dropped or not yet run):** D5 d=11 p=0.001, D6 d=11 p=0.0005, D6 d=11 p=0.001, D6 d=15 p=0.0005, D6 d=15 p=0.001, D7.
+**Missing points (failed, dropped or not yet run):** D7.
 
-## Decision rule
+## Decision rule (computed)
 
-Not evaluable: needs D3 at d = 15, p = 1e-3 and D5.
+Data reduction at d = 15, p = 1e-3 (D3 / D4) against the D5 safety bound at d = 11 (20,000,000 shots; a count of 0 gives 1.50e-07). Upstream residual, time-edge rule on.
+
+| setting | data reduction at d=15 | new wrong at d=11 (gross) | 95% UB | paired b | 95% UB on b | b bound < 3e-7 | gross bound < 3e-7 |
+|---|---|---|---|---|---|---|---|
+| LocalDecode(k=6, g=2, strict=none) | 2.48x | 174666 | 8.77e-03 | 174660 | 8.77e-03 | no | no |
+| LocalDecode(k=8, g=2, strict=none) | 2.48x | 174667 | 8.77e-03 | 174661 | 8.77e-03 | no | no |
+| LocalDecode(k=4, g=2, strict=none) | 2.48x | 174585 | 8.76e-03 | 174579 | 8.76e-03 | no | no |
+| LocalDecode(k=2, g=2, strict=none) | 2.42x | 169795 | 8.52e-03 | 169789 | 8.52e-03 | no | no |
+| LocalDecode(k=6, g=3, strict=none) | 1.51x | 20933 | 1.06e-03 | 20930 | 1.06e-03 | no | no |
+| LocalDecode(k=8, g=3, strict=none) | 1.51x | 20933 | 1.06e-03 | 20930 | 1.06e-03 | no | no |
+| LocalDecode(k=4, g=3, strict=none) | 1.51x | 20927 | 1.06e-03 | 20924 | 1.06e-03 | no | no |
+| LocalDecode(k=2, g=3, strict=none) | 1.50x | 20586 | 1.04e-03 | 20583 | 1.04e-03 | no | no |
+| LocalDecode(k=6, g=4, strict=none) | 1.32x | 2591 | 1.34e-04 | 2590 | 1.34e-04 | no | no |
+| LocalDecode(k=8, g=4, strict=none) | 1.32x | 2591 | 1.34e-04 | 2590 | 1.34e-04 | no | no |
+| LocalDecode(k=4, g=4, strict=none) | 1.32x | 2590 | 1.34e-04 | 2589 | 1.34e-04 | no | no |
+| LocalDecode(k=2, g=4, strict=none) | 1.31x | 2535 | 1.31e-04 | 2534 | 1.31e-04 | no | no |
+| LocalDecode(k=6, g=4, strict=g/2) **selected** | 1.31x | 176 | 9.97e-06 | 176 | 9.97e-06 | no | no |
+| LocalDecode(k=4, g=6, strict=none) | 1.10x | 0 | 1.50e-07 | 0 | 1.50e-07 | yes | yes |
+| LocalDecode(k=6, g=6, strict=none) | 1.10x | 0 | 1.50e-07 | 0 | 1.50e-07 | yes | yes |
+| LocalDecode(k=8, g=6, strict=none) | 1.10x | 0 | 1.50e-07 | 0 | 1.50e-07 | yes | yes |
+| LocalDecode(k=2, g=6, strict=none) | 1.10x | 0 | 1.50e-07 | 0 | 1.50e-07 | yes | yes |
+| Hybrid(k=6, g=2, strict=none, m=0) (largest reduction) | 251.1x | -- | -- | 356569 | 1.79e-02 | no | -- |
+| Hybrid(k=6, g=4, strict=g/2, m=2) **selected** | 18.6x | -- | -- | 356569 | 1.79e-02 | no | -- |
+
+- **Primary reading (paired b): WEAK lever.** Best safe setting: LocalDecode(k=4, g=6, strict=none), 1.10x (not the pre-selected setting).
+- Gross reading (LocalDecode only): WEAK lever. Best safe setting: LocalDecode(k=4, g=6, strict=none), 1.10x (not the pre-selected setting).
 
 ## D1. Cluster census (`experiments/phase5_run.py D1`)
 
@@ -359,9 +384,41 @@ Hybrid decodes qualifying clusters locally and partially forwards the rest. Its 
 | 15 | 0.0005 | 31.3% | 3.05% | 3.73% | 26.8x | 0.91% | 0.00e+00 | 0.00e+00 | 7.46e-03 | 746 / 0 | 5.4e-225 | 746 / 0 |
 | 15 | 0.001 | 23.4% | 4.28% | 5.24% | 19.1x | 1.27% | 0.00e+00 | 0.00e+00 | 3.38e-02 | 3377 / 0 | 0.0e+00 | 3377 / 0 |
 
-## D5. Safety at scale
+## D5. Safety at scale (`experiments/phase5_run.py D5`)
 
-No results.
+d = 11, p = 1e-3, **20,000,000 shots** (0.63 h, shot target reached). Upper bounds are one-sided 95% Clopper-Pearson, per window (all windows in the denominator).
+
+**Upstream residual (baseline: upstream + MWPM).** End-to-end errors: full MWPM 67, baseline + MWPM 67, Hybrid 356600.
+
+| variant |  | coverage | traffic reduction | new wrong (gross) | 95% UB gross | b / c | 95% UB on b | sign-test p | agrees with full MWPM |
+|---|---|---|---|---|---|---|---|---|---|
+| baseline | -- | 70.700% | -- | 0 | -- | -- | -- | -- | -- |
+| LocalDecode(k=6, g=4, strict=g/2) | selected | 76.060% | 1.224x | 176 | 9.97e-06 | 176 / 0 | 9.97e-06 | 2.1e-53 | 99.9836% |
+| LocalDecode(k=8, g=2, strict=none) |  | 87.198% | 2.289x | 174667 | 8.77e-03 | 174661 / 12 | 8.77e-03 | 0.0e+00 | 94.7064% |
+| LocalDecode(k=4, g=2, strict=none) |  | 87.196% | 2.288x | 174585 | 8.76e-03 | 174579 / 12 | 8.76e-03 | 0.0e+00 | 94.7082% |
+| LocalDecode(k=2, g=2, strict=none) |  | 87.022% | 2.258x | 169795 | 8.52e-03 | 169789 / 12 | 8.52e-03 | 0.0e+00 | 94.7985% |
+| LocalDecode(k=8, g=3, strict=none) |  | 80.030% | 1.467x | 20933 | 1.06e-03 | 20930 / 6 | 1.06e-03 | 0.0e+00 | 98.8780% |
+| LocalDecode(k=4, g=3, strict=none) |  | 80.029% | 1.467x | 20927 | 1.06e-03 | 20924 / 6 | 1.06e-03 | 0.0e+00 | 98.8782% |
+| LocalDecode(k=8, g=4, strict=none) |  | 76.184% | 1.230x | 2591 | 1.34e-04 | 2590 / 0 | 1.34e-04 | 0.0e+00 | 99.7639% |
+| LocalDecode(k=4, g=4, strict=none) |  | 76.184% | 1.230x | 2590 | 1.34e-04 | 2589 / 0 | 1.34e-04 | 0.0e+00 | 99.7639% |
+| Hybrid / PartialForward (any k, g, m) |  | -- | -- | -- | -- | 356569 / 36 | 1.79e-02 | 0.0e+00 | -- |
+| joint residual (reference) |  | -- | -- | -- | -- | 12125 / 34 | 6.15e-04 | 0.0e+00 | -- |
+
+**`[syn f=0.6]` (baseline: Pinball + R + MWPM).** End-to-end errors: full MWPM 67, baseline + MWPM 67, Hybrid 356989.
+
+| variant |  | coverage | traffic reduction | new wrong (gross) | 95% UB gross | b / c | 95% UB on b | sign-test p | agrees with full MWPM |
+|---|---|---|---|---|---|---|---|---|---|
+| baseline | -- | 73.493% | -- | 0 | -- | -- | -- | -- | -- |
+| LocalDecode(k=6, g=4, strict=g/2) | selected | 78.319% | 1.223x | 207 | 1.16e-05 | 207 / 0 | 1.16e-05 | 9.7e-63 | 99.9786% |
+| LocalDecode(k=8, g=2, strict=none) |  | 88.526% | 2.310x | 177486 | 8.91e-03 | 177480 / 12 | 8.91e-03 | 0.0e+00 | 94.0964% |
+| LocalDecode(k=4, g=2, strict=none) |  | 88.524% | 2.310x | 177439 | 8.91e-03 | 177433 / 12 | 8.91e-03 | 0.0e+00 | 94.0974% |
+| LocalDecode(k=2, g=2, strict=none) |  | 88.402% | 2.285x | 173765 | 8.72e-03 | 173759 / 12 | 8.72e-03 | 0.0e+00 | 94.1723% |
+| LocalDecode(k=8, g=3, strict=none) |  | 81.847% | 1.460x | 21895 | 1.11e-03 | 21892 / 6 | 1.11e-03 | 0.0e+00 | 98.6893% |
+| LocalDecode(k=4, g=3, strict=none) |  | 81.846% | 1.460x | 21893 | 1.11e-03 | 21890 / 6 | 1.11e-03 | 0.0e+00 | 98.6894% |
+| LocalDecode(k=8, g=4, strict=none) |  | 78.449% | 1.230x | 2867 | 1.48e-04 | 2866 / 0 | 1.48e-04 | 0.0e+00 | 99.7109% |
+| LocalDecode(k=4, g=4, strict=none) |  | 78.449% | 1.230x | 2867 | 1.48e-04 | 2866 / 0 | 1.48e-04 | 0.0e+00 | 99.7109% |
+| Hybrid / PartialForward (any k, g, m) |  | -- | -- | -- | -- | 356958 / 36 | 1.79e-02 | 0.0e+00 | -- |
+| joint residual (reference) |  | -- | -- | -- | -- | 12329 / 34 | 6.26e-04 | 0.0e+00 | -- |
 
 ## D6. Cost model (`experiments/phase5_run.py D6`)
 
@@ -378,7 +435,50 @@ No results.
 | 7 | 232 | 756 | 28 |
 | 8 | 764 | 2479 | 36 |
 
-No measured results.
+**Measured** (non-strict, time-edge rule on). Operations per window = sum over the clusters LocalDecode(k, g) would decode in that window, whether or not the window ends up resolved; windows with no qualifying cluster count as 0.
+
+| d | p | residual | g | k | mean ops / window | 99th pct | 99.9th pct | max | mean clusters decoded / window | mean ops / window with any | 99th pct clusters | decoded clusters of size 1 | 2 | 3-4 | 5-8 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 11 | 0.0005 | upstream | 2 | 2 | 0.22 | 5 | 7 | 15 | 0.067 | 3.9 | 2 | 57.9% | 42.1% | 0.0% | 0.0% |
+| 11 | 0.0005 | upstream | 2 | 4 | 0.22 | 5 | 7 | 36 | 0.068 | 4.0 | 2 | 57.8% | 42.0% | 0.3% | 0.0% |
+| 11 | 0.0005 | upstream | 2 | 6 | 0.22 | 5 | 7 | 36 | 0.068 | 4.0 | 2 | 57.8% | 42.0% | 0.3% | 0.0% |
+| 11 | 0.0005 | upstream | 2 | 8 | 0.22 | 5 | 7 | 36 | 0.068 | 4.0 | 2 | 57.8% | 42.0% | 0.3% | 0.0% |
+| 11 | 0.0005 | upstream | 3 | 2 | 0.13 | 5 | 5 | 10 | 0.033 | 3.9 | 1 | 40.5% | 59.5% | 0.0% | 0.0% |
+| 11 | 0.0005 | upstream | 3 | 4 | 0.13 | 5 | 5 | 31 | 0.034 | 3.9 | 1 | 40.4% | 59.4% | 0.2% | 0.0% |
+| 11 | 0.0005 | upstream | 3 | 6 | 0.13 | 5 | 5 | 31 | 0.034 | 3.9 | 1 | 40.4% | 59.4% | 0.2% | 0.0% |
+| 11 | 0.0005 | upstream | 3 | 8 | 0.13 | 5 | 5 | 31 | 0.034 | 3.9 | 1 | 40.4% | 59.4% | 0.2% | 0.0% |
+| 11 | 0.0005 | `[syn f=0.6]` | 2 | 4 | 0.20 | 5 | 6 | 31 | 0.062 | 3.8 | 2 | 62.9% | 36.9% | 0.2% | 0.0% |
+| 11 | 0.0005 | `[syn f=0.6]` | 2 | 8 | 0.20 | 5 | 6 | 31 | 0.062 | 3.8 | 2 | 62.9% | 36.9% | 0.2% | 0.0% |
+| 11 | 0.001 | upstream | 2 | 2 | 0.82 | 7 | 10 | 19 | 0.258 | 4.1 | 2 | 61.0% | 39.0% | 0.0% | 0.0% |
+| 11 | 0.001 | upstream | 2 | 4 | 0.86 | 7 | 14 | 41 | 0.260 | 4.3 | 2 | 60.5% | 38.7% | 0.8% | 0.0% |
+| 11 | 0.001 | upstream | 2 | 6 | 0.86 | 7 | 14 | 245 | 0.260 | 4.3 | 2 | 60.5% | 38.7% | 0.8% | 0.0% |
+| 11 | 0.001 | upstream | 2 | 8 | 0.86 | 7 | 14 | 245 | 0.260 | 4.3 | 2 | 60.5% | 38.7% | 0.8% | 0.0% |
+| 11 | 0.001 | upstream | 3 | 2 | 0.45 | 5 | 10 | 12 | 0.123 | 3.9 | 1 | 45.7% | 54.3% | 0.0% | 0.0% |
+| 11 | 0.001 | upstream | 3 | 4 | 0.46 | 5 | 10 | 36 | 0.123 | 4.0 | 1 | 45.4% | 54.0% | 0.6% | 0.0% |
+| 11 | 0.001 | upstream | 3 | 6 | 0.46 | 5 | 10 | 84 | 0.123 | 4.0 | 1 | 45.4% | 54.0% | 0.6% | 0.0% |
+| 11 | 0.001 | upstream | 3 | 8 | 0.46 | 5 | 10 | 84 | 0.123 | 4.0 | 1 | 45.4% | 54.0% | 0.6% | 0.0% |
+| 11 | 0.001 | `[syn f=0.6]` | 2 | 4 | 0.73 | 7 | 14 | 36 | 0.237 | 4.1 | 2 | 66.4% | 33.1% | 0.6% | 0.0% |
+| 11 | 0.001 | `[syn f=0.6]` | 2 | 8 | 0.73 | 7 | 14 | 245 | 0.237 | 4.1 | 2 | 66.4% | 33.1% | 0.6% | 0.0% |
+| 15 | 0.0005 | upstream | 2 | 2 | 0.72 | 7 | 10 | 16 | 0.211 | 4.4 | 2 | 53.3% | 46.7% | 0.0% | 0.0% |
+| 15 | 0.0005 | upstream | 2 | 4 | 0.73 | 7 | 12 | 41 | 0.211 | 4.5 | 2 | 53.1% | 46.6% | 0.3% | 0.0% |
+| 15 | 0.0005 | upstream | 2 | 6 | 0.73 | 7 | 12 | 41 | 0.211 | 4.5 | 2 | 53.1% | 46.6% | 0.3% | 0.0% |
+| 15 | 0.0005 | upstream | 2 | 8 | 0.73 | 7 | 12 | 41 | 0.211 | 4.5 | 2 | 53.1% | 46.6% | 0.3% | 0.0% |
+| 15 | 0.0005 | upstream | 3 | 2 | 0.46 | 5 | 10 | 15 | 0.112 | 4.4 | 1 | 30.1% | 69.9% | 0.0% | 0.0% |
+| 15 | 0.0005 | upstream | 3 | 4 | 0.47 | 5 | 10 | 36 | 0.113 | 4.5 | 1 | 30.0% | 69.7% | 0.4% | 0.0% |
+| 15 | 0.0005 | upstream | 3 | 6 | 0.47 | 5 | 10 | 36 | 0.113 | 4.5 | 1 | 30.0% | 69.7% | 0.4% | 0.0% |
+| 15 | 0.0005 | upstream | 3 | 8 | 0.47 | 5 | 10 | 36 | 0.113 | 4.5 | 1 | 30.0% | 69.7% | 0.4% | 0.0% |
+| 15 | 0.0005 | `[syn f=0.6]` | 2 | 4 | 0.64 | 6 | 10 | 36 | 0.193 | 4.4 | 2 | 58.2% | 41.5% | 0.3% | 0.0% |
+| 15 | 0.0005 | `[syn f=0.6]` | 2 | 8 | 0.64 | 6 | 10 | 36 | 0.193 | 4.4 | 2 | 58.2% | 41.5% | 0.3% | 0.0% |
+| 15 | 0.001 | upstream | 2 | 2 | 2.64 | 13 | 17 | 25 | 0.804 | 5.4 | 4 | 57.0% | 43.0% | 0.0% | 0.0% |
+| 15 | 0.001 | upstream | 2 | 4 | 2.83 | 15 | 36 | 50 | 0.813 | 5.8 | 4 | 56.4% | 42.5% | 1.1% | 0.0% |
+| 15 | 0.001 | upstream | 2 | 6 | 2.85 | 15 | 36 | 247 | 0.813 | 5.8 | 4 | 56.4% | 42.5% | 1.1% | 0.0% |
+| 15 | 0.001 | upstream | 2 | 8 | 2.85 | 15 | 36 | 247 | 0.813 | 5.8 | 4 | 56.4% | 42.5% | 1.1% | 0.0% |
+| 15 | 0.001 | upstream | 3 | 2 | 1.61 | 10 | 15 | 25 | 0.409 | 4.8 | 2 | 35.5% | 64.5% | 0.0% | 0.0% |
+| 15 | 0.001 | upstream | 3 | 4 | 1.71 | 10 | 31 | 43 | 0.413 | 5.1 | 2 | 35.1% | 63.9% | 1.0% | 0.0% |
+| 15 | 0.001 | upstream | 3 | 6 | 1.72 | 10 | 31 | 247 | 0.413 | 5.1 | 2 | 35.1% | 63.8% | 1.0% | 0.0% |
+| 15 | 0.001 | upstream | 3 | 8 | 1.72 | 10 | 31 | 247 | 0.413 | 5.1 | 2 | 35.1% | 63.8% | 1.0% | 0.0% |
+| 15 | 0.001 | `[syn f=0.6]` | 2 | 4 | 2.40 | 14 | 31 | 43 | 0.740 | 5.3 | 4 | 62.3% | 36.9% | 0.8% | 0.0% |
+| 15 | 0.001 | `[syn f=0.6]` | 2 | 8 | 2.41 | 14 | 31 | 245 | 0.740 | 5.4 | 4 | 62.3% | 36.9% | 0.8% | 0.0% |
 
 ## D7. Seam control
 
