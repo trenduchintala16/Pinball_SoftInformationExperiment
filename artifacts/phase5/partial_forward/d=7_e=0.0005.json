@@ -1,0 +1,274 @@
+{
+ "experiment": "D2",
+ "name": "partial_forward",
+ "distance": 7,
+ "error_rate": 0.0005,
+ "requested_shots": 500000,
+ "num_shots": 500000,
+ "chunks_done": 250,
+ "chunks_total": 250,
+ "stopped_by_deadline": false,
+ "hours_cap": null,
+ "seed_tag": "P5",
+ "chunk": 2000,
+ "f_hard": 0.6,
+ "rescue_threshold": 0.001,
+ "runtime_seconds": 14.5,
+ "workers": 47,
+ "window_bits": 192,
+ "addr_bits": 9,
+ "grid": {
+  "KS": [
+   2,
+   4,
+   6,
+   8
+  ],
+  "GS": [
+   2,
+   3,
+   4,
+   6
+  ],
+  "LINKS": [
+   2,
+   3
+  ],
+  "MS": [
+   0,
+   1,
+   2
+  ],
+  "STRICT": [
+   "none",
+   "g",
+   "g/2"
+  ],
+  "TE": [
+   "on",
+   "off"
+  ],
+  "SIZE_BINS": [
+   "1",
+   "2",
+   "3-4",
+   "5-8",
+   ">8"
+  ],
+  "COST_GS": [
+   2,
+   3
+  ]
+ },
+ "counts": {
+  "n": 500000,
+  "up/n_fwd": 10191,
+  "up/base_wrong": 2,
+  "up/err_base": 5,
+  "up/err_mwpm": 3,
+  "up/pf/bits": [
+   [
+    15625,
+    164118,
+    500995
+   ],
+   [
+    15625,
+    164118,
+    486542
+   ]
+  ],
+  "up/pf/bits_addr": [
+   [
+    119737,
+    268230,
+    605107
+   ],
+   [
+    108469,
+    256962,
+    579386
+   ]
+  ],
+  "up/pf/n_regions": [
+   11568,
+   10316
+  ],
+  "up/pf/n_flags": 15625,
+  "up/pf/contained": [
+   [
+    0,
+    8359,
+    11568
+   ],
+   [
+    0,
+    8007,
+    10316
+   ]
+  ],
+  "up/pf/win_contained": [
+   [
+    0,
+    7221,
+    10191
+   ],
+   [
+    0,
+    7899,
+    10191
+   ]
+  ],
+  "up/pf/err": [
+   807,
+   165
+  ],
+  "up/pf/disc_mwpm": [
+   [
+    806,
+    2
+   ],
+   [
+    164,
+    2
+   ]
+  ],
+  "up/pf/disc_base": [
+   [
+    806,
+    2
+   ],
+   [
+    164,
+    2
+   ]
+  ],
+  "up/pf/disc_joint": [
+   [
+    664,
+    6
+   ],
+   [
+    19,
+    3
+   ]
+  ],
+  "up/pf/changed_vs_whole": [
+   808,
+   166
+  ],
+  "up/pf/changed_vs_joint": [
+   670,
+   22
+  ],
+  "up/pf/err_joint": 149,
+  "up/pf/joint_disc_base": [
+   148,
+   2
+  ],
+  "syn/n_fwd": 9382,
+  "syn/base_wrong": 2,
+  "syn/err_base": 5,
+  "syn/err_mwpm": 3,
+  "syn/pf/bits": [
+   [
+    13993,
+    147774,
+    454497
+   ],
+   [
+    13993,
+    147774,
+    440067
+   ]
+  ],
+  "syn/pf/bits_addr": [
+   [
+    110797,
+    244578,
+    551301
+   ],
+   [
+    99547,
+    233328,
+    525621
+   ]
+  ],
+  "syn/pf/n_regions": [
+   10756,
+   9506
+  ],
+  "syn/pf/n_flags": 13993,
+  "syn/pf/contained": [
+   [
+    0,
+    7545,
+    10756
+   ],
+   [
+    0,
+    7195,
+    9506
+   ]
+  ],
+  "syn/pf/win_contained": [
+   [
+    0,
+    6410,
+    9382
+   ],
+   [
+    0,
+    7088,
+    9382
+   ]
+  ],
+  "syn/pf/err": [
+   806,
+   164
+  ],
+  "syn/pf/disc_mwpm": [
+   [
+    805,
+    2
+   ],
+   [
+    163,
+    2
+   ]
+  ],
+  "syn/pf/disc_base": [
+   [
+    805,
+    2
+   ],
+   [
+    163,
+    2
+   ]
+  ],
+  "syn/pf/disc_joint": [
+   [
+    664,
+    6
+   ],
+   [
+    19,
+    3
+   ]
+  ],
+  "syn/pf/changed_vs_whole": [
+   807,
+   165
+  ],
+  "syn/pf/changed_vs_joint": [
+   670,
+   22
+  ],
+  "syn/pf/err_joint": 148,
+  "syn/pf/joint_disc_base": [
+   147,
+   2
+  ]
+ }
+}
