@@ -1,0 +1,199 @@
+{
+ "test": "B1",
+ "code": "rotated surface d=7",
+ "d": 7,
+ "p": 0.001,
+ "eta": 5,
+ "num_shots": 1000000,
+ "runtime_seconds": 1319.3,
+ "mwpm_alone_ler": 0.000117,
+ "mwpm_alone_errors": 117,
+ "arms": {
+  "hard": {
+   "5": {
+    "convergence_rate": 0.28101,
+    "second_stage_rate": 0.71899,
+    "wrong_converged_rate": 0.0,
+    "mean_iters_converged": 1.3036724671719868,
+    "e2e_ler": 0.000117,
+    "e2e_errors": 117
+   },
+   "10": {
+    "convergence_rate": 0.281295,
+    "second_stage_rate": 0.7187049999999999,
+    "wrong_converged_rate": 0.0,
+    "mean_iters_converged": 1.3092056382089976,
+    "e2e_ler": 0.000117,
+    "e2e_errors": 117
+   },
+   "20": {
+    "convergence_rate": 0.281302,
+    "second_stage_rate": 0.7186980000000001,
+    "wrong_converged_rate": 0.0,
+    "mean_iters_converged": 1.3094823357103753,
+    "e2e_ler": 0.000117,
+    "e2e_errors": 117
+   },
+   "50": {
+    "convergence_rate": 0.319577,
+    "second_stage_rate": 0.680423,
+    "wrong_converged_rate": 0.0,
+    "mean_iters_converged": 7.141033303397929,
+    "e2e_ler": 0.000117,
+    "e2e_errors": 117
+   }
+  },
+  "soft0.0": {
+   "5": {
+    "convergence_rate": 0.143463,
+    "second_stage_rate": 0.856537,
+    "wrong_converged_rate": 0.0,
+    "mean_iters_converged": 1.3137115493193368,
+    "e2e_ler": 0.000117,
+    "e2e_errors": 117
+   },
+   "10": {
+    "convergence_rate": 0.143623,
+    "second_stage_rate": 0.8563769999999999,
+    "wrong_converged_rate": 0.0,
+    "mean_iters_converged": 1.319579733051113,
+    "e2e_ler": 0.000117,
+    "e2e_errors": 117
+   },
+   "20": {
+    "convergence_rate": 0.143633,
+    "second_stage_rate": 0.856367,
+    "wrong_converged_rate": 0.0,
+    "mean_iters_converged": 1.320295475273788,
+    "e2e_ler": 0.000117,
+    "e2e_errors": 117
+   },
+   "50": {
+    "convergence_rate": 0.189109,
+    "second_stage_rate": 0.810891,
+    "wrong_converged_rate": 0.0,
+    "mean_iters_converged": 13.026397474472395,
+    "e2e_ler": 0.000117,
+    "e2e_errors": 117
+   }
+  },
+  "soft0.5": {
+   "5": {
+    "convergence_rate": 0.170571,
+    "second_stage_rate": 0.829429,
+    "wrong_converged_rate": 0.0,
+    "mean_iters_converged": 1.6201698999243717,
+    "e2e_ler": 0.000117,
+    "e2e_errors": 117
+   },
+   "10": {
+    "convergence_rate": 0.171246,
+    "second_stage_rate": 0.828754,
+    "wrong_converged_rate": 0.0,
+    "mean_iters_converged": 1.6395945014774067,
+    "e2e_ler": 0.000117,
+    "e2e_errors": 117
+   },
+   "20": {
+    "convergence_rate": 0.171281,
+    "second_stage_rate": 0.828719,
+    "wrong_converged_rate": 0.0,
+    "mean_iters_converged": 1.641717411738605,
+    "e2e_ler": 0.000117,
+    "e2e_errors": 117
+   },
+   "50": {
+    "convergence_rate": 0.215316,
+    "second_stage_rate": 0.7846839999999999,
+    "wrong_converged_rate": 0.0,
+    "mean_iters_converged": 11.53163257723532,
+    "e2e_ler": 0.000117,
+    "e2e_errors": 117
+   }
+  }
+ },
+ "raw": {
+  "n": 1000000,
+  "arm": {
+   "hard": {
+    "5": {
+     "conv": 281010,
+     "wrongconv": 0,
+     "iter_sum": 366345,
+     "e2e_err": 117
+    },
+    "10": {
+     "conv": 281295,
+     "wrongconv": 0,
+     "iter_sum": 368273,
+     "e2e_err": 117
+    },
+    "20": {
+     "conv": 281302,
+     "wrongconv": 0,
+     "iter_sum": 368360,
+     "e2e_err": 117
+    },
+    "50": {
+     "conv": 319577,
+     "wrongconv": 0,
+     "iter_sum": 2282110,
+     "e2e_err": 117
+    }
+   },
+   "soft0.0": {
+    "5": {
+     "conv": 143463,
+     "wrongconv": 0,
+     "iter_sum": 188469,
+     "e2e_err": 117
+    },
+    "10": {
+     "conv": 143623,
+     "wrongconv": 0,
+     "iter_sum": 189522,
+     "e2e_err": 117
+    },
+    "20": {
+     "conv": 143633,
+     "wrongconv": 0,
+     "iter_sum": 189638,
+     "e2e_err": 117
+    },
+    "50": {
+     "conv": 189109,
+     "wrongconv": 0,
+     "iter_sum": 2463409,
+     "e2e_err": 117
+    }
+   },
+   "soft0.5": {
+    "5": {
+     "conv": 170571,
+     "wrongconv": 0,
+     "iter_sum": 276354,
+     "e2e_err": 117
+    },
+    "10": {
+     "conv": 171246,
+     "wrongconv": 0,
+     "iter_sum": 280774,
+     "e2e_err": 117
+    },
+    "20": {
+     "conv": 171281,
+     "wrongconv": 0,
+     "iter_sum": 281195,
+     "e2e_err": 117
+    },
+    "50": {
+     "conv": 215316,
+     "wrongconv": 0,
+     "iter_sum": 2482945,
+     "e2e_err": 117
+    }
+   }
+  },
+  "mwpm_err": 117
+ }
+}
