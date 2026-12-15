@@ -2495,3 +2495,349 @@ Selection (from B4, d = 11): D0: FPR 0.01; D3K8: FPR 0.01; D2: FPR 0.01.
 | D3K8 | P4 | t=0.001 | 5.90e-01 / 0.998 | 53.323 | 64.712 | +11.389 | 0 | 1 (1.0/M) | 4.7/M | no | 78.8% | 1 |
 | D2 | P4 | t=0.001 | 5.26e-01 / 0.994 | 54.241 | 65.066 | +10.825 | 0 | 1 (1.0/M) | 4.7/M | no | 79.4% | 1 |
 <!-- PHASE4B END -->
+
+# Phase 6 assessment (hand-written 2026-12-15, after Test A and Test B finished)
+
+Scored against docs/phase6_predictions.md (commit 8e32924, written before any
+experiment ran). Kept outside the PHASE6 markers so summarize_phase6.py cannot
+overwrite it. The generated tables are in the Phase 6 section below.
+
+## Prediction scorecard
+
+1. **Oracle share at p = 5e-4, eta = 20, d = 15.** Predicted 45% (30-60%).
+   Actual **34.8%** `[syn]` — inside the range, below center. The misread
+   channel does displace data-only windows as eta grows, but more slowly than
+   guessed, and at fixed readout error the share *peaks* in eta: at readout
+   error 2% (p = 5e-4, eta = 40, d = 15) it falls back to 28.0%, because the
+   DEM itself gets noisy enough that forwarded windows are again multi-cluster.
+   Largest share anywhere: **46.7%** at p = 2e-4, eta = 50, d = 15 (readout
+   error 1%). The 50% bar was never crossed. Cross-check: at the stock point
+   (p = 1e-3, eta = 5, d = 15) phase 6 reproduces phase 3's oracle share
+   (21.2% vs 20.7%).
+2. **Stage R gain there (FPR 3%, f_hard 0.5).** Predicted +7 pp (4-11).
+   Actual **+4.39 pp** — inside the range, at the low edge. The reasoning
+   error: B4x at eta = 5 captured about half the *oracle gap*; stage R with
+   f_hard = 0.5 captures only ~40% of what it captures at f_hard = 0
+   (+10.81 pp), i.e. hiding half the misreads costs more than half the gain,
+   because two-misread windows need both flags.
+3. **BP convergence, surface d = 7, eta = 5, hard priors, cap 50.** Predicted
+   60% (35-85%). Actual **32.0%** — **below the predicted range (miss)**.
+   Plain min-sum BP on the decomposed circuit-level DEM is even worse than
+   feared. Soft-prior shift predicted +3 pp (0-10) at f_hard 0; actual
+   **−13.1 pp** (and −10.4 pp at f_hard 0.5) — **sign reversed (miss)**. At
+   eta = 20 the effect is catastrophic: 28.3% → 5.7% (f0) / 6.9% (f0.5).
+   Mechanism (post-hoc, not pre-registered): per-shot posteriors make most
+   readout-mechanism priors much smaller (confident correct readouts), which
+   raises the magnitude of those columns' LLRs; min-sum on the loopy surface
+   DEM then oscillates instead of settling into the (degenerate) readout-flip
+   explanation. Wrong-convergence does drop slightly (the sharpened prior is
+   *more accurate*), but convergence itself collapses. Soft priors are not a
+   free upgrade for min-sum BP; they change its dynamics.
+4. **BB [[72,12,6]] second-stage rate, hard, cap 50.** Predicted 12% (4-35%).
+   Actual **84.8%** (eta 5) / **79.5%** (eta 20) — **off by ~6x (worst miss
+   of the phase)**. Circuit-level BP on the raw hyperedge DEM (2664
+   mechanisms, 252 detectors) converges rarely at p = 1e-3; the 12% guess was
+   anchored on published phenomenological-noise numbers. Soft-over-hard
+   second-stage ratio predicted 1.25x (eta 5) / 1.5x (eta 20); actual
+   **0.98x / 1.00x** — **both misses**: soft priors do not cut the BB
+   second-stage rate at all, and at eta = 20, f_hard = 0.5 they *raise* e2e
+   LER 0.0281 → 0.0356 `[syn f=0.5]` (the OSD stage inherits the per-shot
+   channel, and half-hidden misread posteriors mislead it). The one positive:
+   at eta = 5, f_hard = 0 the soft channel lowers e2e LER 0.021 → 0.0182
+   (−13%), i.e. soft priors help OSD *accuracy* a little even where they do
+   not help BP *convergence*.
+
+## Verdicts vs predicted verdicts
+
+- **H-A: predicted "moderate", actual "MINOR everywhere"** (one notch lower).
+  At f_hard = 0.5 and FPR <= 3% no grid point reaches +6 pp (max +4.39 pp at
+  d = 15, p = 5e-4, eta = 20, readout error 1%); the oracle share never
+  reaches 50%. The predicted ">6 pp somewhere above eta ~ 10-20" happens only
+  at f_hard = 0 (max +10.81 pp, same point), i.e. only if the hardware flags
+  every misread perfectly.
+- **H-B: predicted "moderate on BB / weak on surface", actual "WEAK"
+  everywhere** (partial miss). Second-stage improvement is <= 1.02x at every
+  (code, eta, cap) with f_hard = 0.5; on the surface code soft priors are
+  actively harmful to convergence.
+- Regime statement (pre-registered format): the misread-dominated regime where
+  soft information *could* matter most is large d with readout error in the
+  0.5-1% band at low gate error (oracle share 35-47%); past ~2% readout error
+  the advantage recedes again. Even there, realistic rescue (f_hard = 0.5)
+  converts under half the headroom into coverage.
+
+## Reductions from the pre-registered plan
+
+- Test A LER shot counts were set at 2M/3M/1.5M (p = 1e-3 / 5e-4 / 2e-4)
+  instead of the 5M cap, to stay inside the compute budget; every point still
+  reached >= 82 errors except p = 2e-4 at eta = 5 (1-2 errors, too thin to
+  interpret; reported but not quoted). No grid points were dropped; the Test B
+  iteration-cap reduction was not needed.
+- The native soft-syndrome arm (ldpc SoftInfoBpDecoder on the
+  measurement-column-free check matrix) converges on 45-62% of BB shots but
+  its BP-only output is near-random over the 12 observables (e2e 0.85-0.92
+  without OSD); it is a different decoding formulation, reported for
+  completeness, not compared head-to-head (see docs/phase6_bp_setup.md).
+
+## Part C: prior art (web survey, 2026-12-15)
+
+**Predecoders / partial decoders and soft input.** None of the published
+predecoders accepts soft or analog readout input; all consume hard syndrome
+bits:
+
+- Clique (Ravi et al., ISCA 2023, https://arxiv.org/abs/2208.08547) — SFQ
+  cryo predecoder for isolated single-qubit errors; hard bits only.
+- Clique_L2 (https://arxiv.org/abs/2507.11481) — two-level Clique extension;
+  hard bits.
+- Promatch (https://arxiv.org/abs/2404.03136) — adaptive predecoding of
+  simple patterns ahead of Astrea/MWPM; hard bits.
+- Astrea (Vittal et al., ISCA 2023) — brute-force decoding of small syndrome
+  sets; hard bits.
+- Pinball (https://arxiv.org/abs/2512.09807) — this repo's subject; hard
+  bits.
+
+**Soft-syndrome BP for qLDPC.** Raveendran & Vasic
+(https://arxiv.org/abs/2205.02341) modify min-sum check updates with
+syndrome-reliability magnitudes and measure FER/thresholds on qLDPC under
+phenomenological noise — they do not report second-stage invocation rate,
+bandwidth, or cryo hardware cost. Berent et al.
+(https://arxiv.org/abs/2311.01328) decode analog information on the Tanner
+graph (BP+OSD, ATD) for cat-qubit/bosonic qLDPC, reporting thresholds and
+LER. Neither work targets a predecoder or the forwarding-bandwidth metric.
+
+**Readout-duration / readout-error trade-off.** Pattison et al.
+(https://arxiv.org/abs/2107.13589): soft-information MWPM/UF, ~25% threshold
+gain, optimal measurement time for logical != physical fidelity. O'Brien et
+al. (https://arxiv.org/abs/1703.04136): density-matrix simulation of surface
+code readout. Spin qubits (https://arxiv.org/abs/2306.17786); transmon
+experiment with soft decoding −6.8% LER (https://arxiv.org/abs/2403.00706);
+NN decoder with soft input ~15% (https://arxiv.org/abs/2307.03280); further
+soft-decoding studies (https://arxiv.org/abs/2411.16228,
+https://arxiv.org/abs/2504.03504); Oraqle (https://arxiv.org/abs/2608.01939)
+benchmarks readout discriminators incl. duration and FPGA cost across codes —
+the closest neighbour to a hardware-cost-aware soft pipeline. Hierarchical
+decoding survey: https://arxiv.org/abs/2611.16271.
+
+**Gap statement.** What is *not* published: any study of soft readout
+information consumed *by a predecoder* — i.e., whether per-shot readout
+posteriors let a cheap local stage resolve more windows and shrink the
+decoder-bound bandwidth, measured as coverage/forwarding rather than
+threshold/LER, with the cryo-hardware cost of carrying the extra bits
+accounted for. Phase 6 is, to our knowledge, the first such measurement —
+and its answer is that the lever is minor.
+
+<!-- PHASE6 START -->
+# Phase 6 (branch `soft-regime`): readout-ratio sweep and BP with soft priors
+
+Generated by summarize_phase6.py. Pre-registration: docs/phase6_predictions.md (committed first). Labels: `[syn f=x]` synthetic Gaussian soft readout; every Test A number is SI1000 circuit noise at gate error p with the readout flip rescaled to eta*p (eta = 5 is stock SI1000). Matched FPR = share of correct readouts flagged.
+
+## Verdicts (pre-registered rules)
+
+- **H-A: MINOR everywhere.** Largest R gain at d >= 11, readout error <= 2%, FPR <= 3%, f_hard = 0.5: **+4.39 pp**.
+- **H-B: WEAK.** Second-stage ratios (hard/soft0.5, cap 50): b1_d=5_eta=20.json: 0.95x (-1.8 pp conv); b1_d=5_eta=5.json: 1.02x (+0.5 pp conv); b1_d=7_eta=20.json: 0.77x (-21.4 pp conv); b1_d=7_eta=5.json: 0.87x (-10.4 pp conv); b1_d=9_eta=20.json: 0.93x (-6.5 pp conv); b1_d=9_eta=5.json: 0.95x (-4.7 pp conv); b2_bb72_eta=20.json: 1.00x (+0.0 pp conv); b2_bb72_eta=5.json: 0.98x (-1.9 pp conv).
+
+## Test A: readout-ratio sweep
+
+Grid results (`[syn f=x]`, matched FPR on correct readouts; 'orc' = misread-oracle-recoverable share of forwarded windows, restricted k <= 3, correct class; ceiling = upstream coverage + orc x forwarded):
+
+| p | eta | ro err | d | up cov | fwd | 1P+mis | orc | ceiling | R gain 1% f0 | 3% f0 | 1% f.5 | 3% f.5 | true(3%,f.5) | new wrong (3%, f0 / f.5) | bw up->R(3%,f.5) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0.001 | 1 | 0.10% | 7 | 95.40% | 4.6% | 10.3% | 16.1% | 96.1% | +0.53 | +0.57 | +0.25 | +0.29 | 0.94 | 0 / 0 | 21.72x -> 23.16x |
+| 0.001 | 1 | 0.10% | 11 | 80.71% | 19.3% | 12.3% | 17.2% | 84.0% | +2.60 | +2.78 | +1.24 | +1.40 | 0.94 | 0 / 0 | 5.18x -> 5.59x |
+| 0.001 | 1 | 0.10% | 15 | 55.79% | 44.2% | 10.7% | 15.2% | 62.5% | +5.40 | +5.82 | +2.51 | +2.86 | 0.94 | 0 / 0 | 2.26x -> 2.42x |
+| 0.001 | 5 | 0.50% | 7 | 92.47% | 7.5% | 13.0% | 24.7% | 94.3% | +0.91 | +1.26 | +0.42 | +0.60 | 0.96 | 0 / 0 | 13.27x -> 14.41x |
+| 0.001 | 5 | 0.50% | 11 | 70.70% | 29.3% | 14.4% | 25.2% | 78.1% | +3.82 | +5.32 | +1.76 | +2.48 | 0.97 | 0 / 0 | 3.41x -> 3.73x |
+| 0.001 | 5 | 0.50% | 15 | 39.69% | 60.3% | 11.2% | 21.2% | 52.5% | +6.55 | +9.30 | +2.85 | +4.04 | 0.97 | 0 / 0 | 1.66x -> 1.78x |
+| 0.001 | 10 | 1.00% | 7 | 87.70% | 12.3% | 12.2% | 29.2% | 91.3% | +1.13 | +1.99 | +0.52 | +0.90 | 0.97 | 3 / 1 | 8.13x -> 8.77x |
+| 0.001 | 10 | 1.00% | 11 | 57.37% | 42.6% | 12.7% | 28.7% | 69.6% | +4.01 | +7.07 | +1.81 | +3.14 | 0.97 | 0 / 0 | 2.35x -> 2.53x |
+| 0.001 | 10 | 1.00% | 15 | 23.32% | 76.7% | 8.0% | 21.6% | 39.9% | +4.96 | +9.04 | +2.21 | +3.83 | 0.98 | 0 / 0 | 1.30x -> 1.37x |
+| 0.001 | 20 | 2.00% | 7 | 76.26% | 23.7% | 9.6% | 31.8% | 83.8% | +1.22 | +2.82 | +0.56 | +1.23 | 0.96 | 11 / 6 | 4.21x -> 4.44x |
+| 0.001 | 20 | 2.00% | 11 | 33.42% | 66.6% | 7.8% | 28.7% | 52.5% | +2.89 | +6.78 | +1.29 | +2.90 | 0.97 | 0 / 0 | 1.50x -> 1.57x |
+| 0.001 | 20 | 2.00% | 15 | 5.91% | 94.1% | 2.8% | 14.5% | 19.5% | +1.55 | +4.08 | +0.65 | +1.57 | 0.97 | 0 / 0 | 1.06x -> 1.08x |
+| 0.0005 | 5 | 0.25% | 7 | 97.98% | 2.0% | 13.6% | 24.8% | 98.5% | +0.32 | +0.38 | +0.14 | +0.17 | 0.98 | 0 / 0 | 49.47x -> 54.08x |
+| 0.0005 | 5 | 0.25% | 11 | 91.36% | 8.6% | 17.5% | 28.4% | 93.8% | +1.66 | +1.99 | +0.73 | +0.92 | 0.97 | 0 / 0 | 11.58x -> 12.95x |
+| 0.0005 | 5 | 0.25% | 15 | 78.20% | 21.8% | 17.5% | 27.6% | 84.2% | +4.23 | +5.06 | +1.93 | +2.37 | 0.97 | 0 / 0 | 4.59x -> 5.15x |
+| 0.0005 | 10 | 0.50% | 7 | 96.57% | 3.4% | 14.1% | 29.2% | 97.6% | +0.52 | +0.72 | +0.22 | +0.31 | 0.97 | 0 / 0 | 29.17x -> 32.09x |
+| 0.0005 | 10 | 0.50% | 11 | 86.49% | 13.5% | 17.8% | 34.0% | 91.1% | +2.43 | +3.42 | +1.07 | +1.51 | 0.98 | 0 / 0 | 7.40x -> 8.33x |
+| 0.0005 | 10 | 0.50% | 15 | 67.95% | 32.0% | 16.9% | 33.0% | 78.5% | +5.64 | +8.00 | +2.48 | +3.53 | 0.98 | 0 / 0 | 3.12x -> 3.51x |
+| 0.0005 | 20 | 1.00% | 7 | 92.91% | 7.1% | 12.2% | 33.4% | 95.3% | +0.74 | +1.36 | +0.32 | +0.58 | 0.98 | 0 / 0 | 14.11x -> 15.37x |
+| 0.0005 | 20 | 1.00% | 11 | 74.37% | 25.6% | 14.1% | 37.6% | 84.0% | +3.11 | +5.73 | +1.33 | +2.39 | 0.98 | 0 / 0 | 3.90x -> 4.30x |
+| 0.0005 | 20 | 1.00% | 15 | 46.95% | 53.0% | 12.3% | 34.8% | 65.4% | +5.70 | +10.81 | +2.45 | +4.39 | 0.98 | 0 / 0 | 1.89x -> 2.06x |
+| 0.0005 | 40 | 2.00% | 7 | 82.88% | 17.1% | 9.0% | 35.6% | 89.0% | +0.94 | +2.26 | +0.42 | +0.94 | 0.97 | 3 / 1 | 5.84x -> 6.18x |
+| 0.0005 | 40 | 2.00% | 11 | 48.25% | 51.8% | 8.7% | 36.9% | 67.3% | +2.75 | +6.87 | +1.20 | +2.79 | 0.98 | 0 / 0 | 1.93x -> 2.04x |
+| 0.0005 | 40 | 2.00% | 15 | 16.49% | 83.5% | 5.0% | 28.0% | 39.9% | +2.73 | +7.25 | +1.12 | +2.70 | 0.98 | 0 / 0 | 1.20x -> 1.24x |
+| 0.0002 | 5 | 0.10% | 7 | 99.66% | 0.3% | 13.4% | 23.4% | 99.7% | +0.06 | +0.06 | +0.02 | +0.03 | 0.97 | 0 / 0 | 293.43x -> 317.86x |
+| 0.0002 | 5 | 0.10% | 11 | 98.52% | 1.5% | 19.3% | 28.7% | 98.9% | +0.35 | +0.38 | +0.16 | +0.18 | 0.97 | 0 / 0 | 67.61x -> 76.98x |
+| 0.0002 | 5 | 0.10% | 15 | 96.04% | 4.0% | 20.2% | 29.8% | 97.2% | +0.97 | +1.05 | +0.46 | +0.49 | 0.97 | 0 / 0 | 25.26x -> 28.87x |
+| 0.0002 | 25 | 0.50% | 7 | 98.37% | 1.6% | 13.6% | 35.5% | 99.0% | +0.29 | +0.43 | +0.12 | +0.17 | 0.98 | 0 / 0 | 61.41x -> 68.58x |
+| 0.0002 | 25 | 0.50% | 11 | 93.65% | 6.4% | 16.6% | 42.1% | 96.3% | +1.38 | +2.04 | +0.56 | +0.80 | 0.99 | 0 / 0 | 15.74x -> 18.01x |
+| 0.0002 | 25 | 0.50% | 15 | 84.80% | 15.2% | 18.1% | 45.2% | 91.7% | +3.63 | +5.31 | +1.38 | +1.99 | 0.99 | 0 / 0 | 6.58x -> 7.57x |
+| 0.0002 | 50 | 1.00% | 7 | 95.62% | 4.4% | 10.6% | 37.8% | 97.3% | +0.48 | +0.96 | +0.20 | +0.36 | 0.98 | 0 / 0 | 22.85x -> 24.92x |
+| 0.0002 | 50 | 1.00% | 11 | 84.14% | 15.9% | 12.3% | 44.7% | 91.2% | +2.20 | +4.21 | +0.86 | +1.59 | 0.99 | 0 / 0 | 6.30x -> 7.00x |
+| 0.0002 | 50 | 1.00% | 15 | 65.47% | 34.5% | 11.9% | 46.7% | 81.6% | +4.64 | +9.54 | +1.75 | +3.39 | 0.99 | 0 / 0 | 2.90x -> 3.21x |
+
+End-to-end logical error rate at d = 7 (paired samples; excess = Pinball+MWPM over MWPM-only):
+
+| p | eta | shots | MWPM-only | Pinball+MWPM | excess |
+|---|---|---|---|---|---|
+| 0.001 | 1 | 2,000,000 | 5.7e-05 (114) | 6.3e-05 (126) | +11% |
+| 0.001 | 5 | 2,000,000 | 0.000114 (228) | 0.000122 (244) | +7% |
+| 0.001 | 10 | 2,000,000 | 0.000317 (634) | 0.000333 (666) | +5% |
+| 0.001 | 20 | 2,000,000 | 0.00167 (3337) | 0.00172 (3450) | +3% |
+| 0.0005 | 5 | 3,000,000 | 7e-06 (21) | 7.33e-06 (22) | +5% |
+| 0.0005 | 10 | 3,000,000 | 1.83e-05 (55) | 1.87e-05 (56) | +2% |
+| 0.0005 | 20 | 3,000,000 | 0.000108 (323) | 0.000111 (332) | +3% |
+| 0.0005 | 40 | 3,000,000 | 0.000994 (2981) | 0.00101 (3025) | +1% |
+| 0.0002 | 5 | 1,500,000 | 6.67e-07 (1) | 1.33e-06 (2) | +100% |
+| 0.0002 | 25 | 1,500,000 | 6e-06 (9) | 6e-06 (9) | +0% |
+| 0.0002 | 50 | 1,500,000 | 5.47e-05 (82) | 5.47e-05 (82) | +0% |
+
+Safety run `[syn f=0.5]`: d = 11, p = 0.001, eta = 10, FPR = 0.03: 10,000,000 shots, 319,217 rescued windows, new wrong = 0 (rate 0, 95% upper 3.8e-07), true-rescue fraction 0.973.
+
+Plot: artifacts/phase6/plots/a_vs_readout_error.png
+
+## Test B: BP with hard vs soft priors
+
+
+**rotated surface d=5**, p = 0.001, eta = 20, 400,000 shots `[syn]`; MWPM-alone LER 0.00479:
+
+| arm | cap | converged | 2nd-stage | wrong-conv rate | mean iters | e2e LER (errors) |
+|---|---|---|---|---|---|---|
+| hard | 5 | 58.87% | 41.13% | 0.00044 | 1.4 | 0.00481 (1924) |
+| hard | 10 | 59.01% | 40.99% | 0.00044 | 1.4 | 0.00481 (1924) |
+| hard | 20 | 59.01% | 40.99% | 0.00044 | 1.4 | 0.00481 (1924) |
+| hard | 50 | 62.77% | 37.23% | 0.00044 | 4.3 | 0.00481 (1924) |
+| soft0.0 | 5 | 60.67% | 39.33% | 0.00043 | 1.4 | 0.00479 (1917) |
+| soft0.0 | 10 | 60.73% | 39.27% | 0.00043 | 1.4 | 0.00479 (1916) |
+| soft0.0 | 20 | 60.73% | 39.27% | 0.00043 | 1.4 | 0.00479 (1916) |
+| soft0.0 | 50 | 64.33% | 35.67% | 0.00043 | 4.1 | 0.00479 (1916) |
+| soft0.5 | 5 | 56.88% | 43.12% | 0.00041 | 1.5 | 0.0048 (1919) |
+| soft0.5 | 10 | 56.98% | 43.02% | 0.00041 | 1.5 | 0.0048 (1919) |
+| soft0.5 | 20 | 56.99% | 43.01% | 0.00041 | 1.5 | 0.0048 (1919) |
+| soft0.5 | 50 | 60.93% | 39.07% | 0.00041 | 4.6 | 0.0048 (1919) |
+
+**rotated surface d=5**, p = 0.001, eta = 5, 400,000 shots `[syn]`; MWPM-alone LER 0.000572:
+
+| arm | cap | converged | 2nd-stage | wrong-conv rate | mean iters | e2e LER (errors) |
+|---|---|---|---|---|---|---|
+| hard | 5 | 50.44% | 49.56% | 7.5e-06 | 1.2 | 0.000572 (229) |
+| hard | 10 | 50.48% | 49.52% | 7.5e-06 | 1.2 | 0.000572 (229) |
+| hard | 20 | 50.48% | 49.52% | 7.5e-06 | 1.2 | 0.000572 (229) |
+| hard | 50 | 67.17% | 32.83% | 7.5e-06 | 13.3 | 0.000572 (229) |
+| soft0.0 | 5 | 51.66% | 48.34% | 5e-06 | 1.2 | 0.000572 (229) |
+| soft0.0 | 10 | 51.67% | 48.33% | 5e-06 | 1.2 | 0.000572 (229) |
+| soft0.0 | 20 | 51.67% | 48.33% | 5e-06 | 1.2 | 0.000572 (229) |
+| soft0.0 | 50 | 67.96% | 32.04% | 5e-06 | 12.9 | 0.000572 (229) |
+| soft0.5 | 5 | 51.27% | 48.73% | 7.5e-06 | 1.2 | 0.000572 (229) |
+| soft0.5 | 10 | 51.28% | 48.72% | 7.5e-06 | 1.2 | 0.000572 (229) |
+| soft0.5 | 20 | 51.28% | 48.72% | 7.5e-06 | 1.2 | 0.000572 (229) |
+| soft0.5 | 50 | 67.70% | 32.30% | 7.5e-06 | 13.1 | 0.000572 (229) |
+
+**rotated surface d=7**, p = 0.001, eta = 20, 1,000,000 shots `[syn]`; MWPM-alone LER 0.00172:
+
+| arm | cap | converged | 2nd-stage | wrong-conv rate | mean iters | e2e LER (errors) |
+|---|---|---|---|---|---|---|
+| hard | 5 | 27.55% | 72.45% | 1.6e-05 | 1.7 | 0.00172 (1724) |
+| hard | 10 | 28.15% | 71.85% | 1.6e-05 | 1.8 | 0.00172 (1724) |
+| hard | 20 | 28.16% | 71.84% | 1.6e-05 | 1.8 | 0.00172 (1724) |
+| hard | 50 | 28.30% | 71.70% | 1.6e-05 | 2.0 | 0.00172 (1724) |
+| soft0.0 | 5 | 5.52% | 94.48% | 3e-06 | 1.5 | 0.00172 (1724) |
+| soft0.0 | 10 | 5.54% | 94.46% | 3e-06 | 1.6 | 0.00172 (1724) |
+| soft0.0 | 20 | 5.54% | 94.46% | 3e-06 | 1.6 | 0.00172 (1724) |
+| soft0.0 | 50 | 5.73% | 94.27% | 3e-06 | 3.2 | 0.00172 (1724) |
+| soft0.5 | 5 | 6.55% | 93.45% | 2e-06 | 2.0 | 0.00172 (1724) |
+| soft0.5 | 10 | 6.70% | 93.30% | 3e-06 | 2.1 | 0.00172 (1724) |
+| soft0.5 | 20 | 6.71% | 93.29% | 3e-06 | 2.2 | 0.00172 (1724) |
+| soft0.5 | 50 | 6.89% | 93.11% | 3e-06 | 3.5 | 0.00172 (1724) |
+
+**rotated surface d=7**, p = 0.001, eta = 5, 1,000,000 shots `[syn]`; MWPM-alone LER 0.000117:
+
+| arm | cap | converged | 2nd-stage | wrong-conv rate | mean iters | e2e LER (errors) |
+|---|---|---|---|---|---|---|
+| hard | 5 | 28.10% | 71.90% | 0 | 1.3 | 0.000117 (117) |
+| hard | 10 | 28.13% | 71.87% | 0 | 1.3 | 0.000117 (117) |
+| hard | 20 | 28.13% | 71.87% | 0 | 1.3 | 0.000117 (117) |
+| hard | 50 | 31.96% | 68.04% | 0 | 7.1 | 0.000117 (117) |
+| soft0.0 | 5 | 14.35% | 85.65% | 0 | 1.3 | 0.000117 (117) |
+| soft0.0 | 10 | 14.36% | 85.64% | 0 | 1.3 | 0.000117 (117) |
+| soft0.0 | 20 | 14.36% | 85.64% | 0 | 1.3 | 0.000117 (117) |
+| soft0.0 | 50 | 18.91% | 81.09% | 0 | 13.0 | 0.000117 (117) |
+| soft0.5 | 5 | 17.06% | 82.94% | 0 | 1.6 | 0.000117 (117) |
+| soft0.5 | 10 | 17.12% | 82.88% | 0 | 1.6 | 0.000117 (117) |
+| soft0.5 | 20 | 17.13% | 82.87% | 0 | 1.6 | 0.000117 (117) |
+| soft0.5 | 50 | 21.53% | 78.47% | 0 | 11.5 | 0.000117 (117) |
+
+**rotated surface d=9**, p = 0.001, eta = 20, 200,000 shots `[syn]`; MWPM-alone LER 0.00068:
+
+| arm | cap | converged | 2nd-stage | wrong-conv rate | mean iters | e2e LER (errors) |
+|---|---|---|---|---|---|---|
+| hard | 5 | 6.46% | 93.54% | 0 | 2.0 | 0.00068 (136) |
+| hard | 10 | 6.83% | 93.17% | 0 | 2.3 | 0.00068 (136) |
+| hard | 20 | 6.83% | 93.17% | 0 | 2.3 | 0.00068 (136) |
+| hard | 50 | 6.83% | 93.17% | 0 | 2.3 | 0.00068 (136) |
+| soft0.0 | 5 | 0.18% | 99.82% | 0 | 1.7 | 0.00068 (136) |
+| soft0.0 | 10 | 0.18% | 99.82% | 0 | 1.8 | 0.00068 (136) |
+| soft0.0 | 20 | 0.18% | 99.82% | 0 | 1.8 | 0.00068 (136) |
+| soft0.0 | 50 | 0.18% | 99.82% | 0 | 2.0 | 0.00068 (136) |
+| soft0.5 | 5 | 0.29% | 99.71% | 0 | 2.7 | 0.00068 (136) |
+| soft0.5 | 10 | 0.31% | 99.69% | 0 | 2.9 | 0.00068 (136) |
+| soft0.5 | 20 | 0.31% | 99.69% | 0 | 2.9 | 0.00068 (136) |
+| soft0.5 | 50 | 0.31% | 99.69% | 0 | 3.0 | 0.00068 (136) |
+
+**rotated surface d=9**, p = 0.001, eta = 5, 200,000 shots `[syn]`; MWPM-alone LER 3e-05:
+
+| arm | cap | converged | 2nd-stage | wrong-conv rate | mean iters | e2e LER (errors) |
+|---|---|---|---|---|---|---|
+| hard | 5 | 8.06% | 91.94% | 0 | 1.4 | 3e-05 (6) |
+| hard | 10 | 8.07% | 91.93% | 0 | 1.5 | 3e-05 (6) |
+| hard | 20 | 8.07% | 91.93% | 0 | 1.5 | 3e-05 (6) |
+| hard | 50 | 8.26% | 91.74% | 0 | 2.6 | 3e-05 (6) |
+| soft0.0 | 5 | 2.36% | 97.64% | 0 | 1.4 | 3e-05 (6) |
+| soft0.0 | 10 | 2.36% | 97.64% | 0 | 1.4 | 3e-05 (6) |
+| soft0.0 | 20 | 2.36% | 97.64% | 0 | 1.4 | 3e-05 (6) |
+| soft0.0 | 50 | 2.56% | 97.44% | 0 | 5.2 | 3e-05 (6) |
+| soft0.5 | 5 | 3.28% | 96.71% | 0 | 1.9 | 3e-05 (6) |
+| soft0.5 | 10 | 3.31% | 96.69% | 0 | 2.0 | 3e-05 (6) |
+| soft0.5 | 20 | 3.32% | 96.68% | 0 | 2.0 | 3e-05 (6) |
+| soft0.5 | 50 | 3.51% | 96.49% | 0 | 4.7 | 3e-05 (6) |
+
+**BBCode [[72,12,6]] circuit-level**, p = 0.001, eta = 20, 200,000 shots `[syn]`; BP+OSD-alone LER 0.0281:
+
+| arm | cap | converged | 2nd-stage | wrong-conv rate | mean iters | e2e LER (errors) |
+|---|---|---|---|---|---|---|
+| hard | 5 | 17.71% | 82.29% | 0.00012 | 3.0 | 0.0281 (5620) |
+| hard | 10 | 19.43% | 80.57% | 0.00034 | 3.4 | 0.0281 (5620) |
+| hard | 20 | 20.33% | 79.67% | 0.00069 | 3.9 | 0.0281 (5620) |
+| hard | 50 | 20.53% | 79.47% | 0.00096 | 4.1 | 0.0281 (5620) |
+| soft0.0 | 5 | 18.29% | 81.71% | 0.00014 | 2.8 | 0.0281 (5614) |
+| soft0.0 | 10 | 20.20% | 79.80% | 0.00039 | 3.3 | 0.0281 (5614) |
+| soft0.0 | 20 | 21.25% | 78.75% | 0.00074 | 3.8 | 0.0281 (5614) |
+| soft0.0 | 50 | 21.59% | 78.41% | 0.0011 | 4.2 | 0.0281 (5614) |
+| soft0.5 | 5 | 16.77% | 83.23% | 0.00013 | 3.0 | 0.0356 (7124) |
+| soft0.5 | 10 | 19.04% | 80.96% | 0.00036 | 3.6 | 0.0356 (7124) |
+| soft0.5 | 20 | 20.18% | 79.82% | 0.00085 | 4.2 | 0.0356 (7124) |
+| soft0.5 | 50 | 20.55% | 79.45% | 0.0012 | 4.6 | 0.0356 (7124) |
+
+Native soft-syndrome BP (ldpc SoftInfoBpDecoder, measurement columns removed, detector LLRs by box-plus): convergence 61.96%, wrong-converged rate 0.56, BP-only e2e LER 0.924.
+
+**BBCode [[72,12,6]] circuit-level**, p = 0.001, eta = 5, 200,000 shots `[syn]`; BP+OSD-alone LER 0.021:
+
+| arm | cap | converged | 2nd-stage | wrong-conv rate | mean iters | e2e LER (errors) |
+|---|---|---|---|---|---|---|
+| hard | 5 | 11.42% | 88.58% | 1e-05 | 1.5 | 0.021 (4199) |
+| hard | 10 | 11.89% | 88.11% | 1e-05 | 1.7 | 0.021 (4199) |
+| hard | 20 | 14.67% | 85.33% | 1e-05 | 4.1 | 0.021 (4199) |
+| hard | 50 | 15.17% | 84.83% | 1e-05 | 5.5 | 0.021 (4199) |
+| soft0.0 | 5 | 11.73% | 88.27% | 5e-06 | 1.5 | 0.0182 (3636) |
+| soft0.0 | 10 | 12.30% | 87.70% | 1e-05 | 1.8 | 0.0182 (3636) |
+| soft0.0 | 20 | 12.68% | 87.32% | 2e-05 | 2.1 | 0.0182 (3636) |
+| soft0.0 | 50 | 13.21% | 86.79% | 3e-05 | 3.9 | 0.0182 (3636) |
+| soft0.5 | 5 | 11.66% | 88.34% | 1e-05 | 1.5 | 0.0211 (4230) |
+| soft0.5 | 10 | 12.29% | 87.71% | 1e-05 | 1.9 | 0.0211 (4230) |
+| soft0.5 | 20 | 12.71% | 87.29% | 1e-05 | 2.3 | 0.0211 (4230) |
+| soft0.5 | 50 | 13.24% | 86.76% | 1e-05 | 4.0 | 0.0211 (4230) |
+
+Native soft-syndrome BP (ldpc SoftInfoBpDecoder, measurement columns removed, detector LLRs by box-plus): convergence 44.61%, wrong-converged rate 0.33, BP-only e2e LER 0.854.
+
+Plot: artifacts/phase6/plots/b_second_stage.png
+
+<!-- PHASE6 END -->
