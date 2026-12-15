@@ -1,0 +1,85 @@
+{
+ "d": 15,
+ "p": 0.001,
+ "eta": 5,
+ "readout_error": 0.005,
+ "num_shots": 100000,
+ "runtime_seconds": 73.5,
+ "mu": 2.575829303548901,
+ "thresholds": {
+  "0.01": 0.11071908225198575,
+  "0.03": 0.019351773688848887
+ },
+ "pure_meas_dem_prob": {
+  "mean": 0.005122465356171,
+  "min": 0.002,
+  "max": 0.007768560302879958,
+  "count": 2464
+ },
+ "upstream": {
+  "coverage_pct": 39.686,
+  "forwarded_frac": 0.60314,
+  "n_forwarded": 60314,
+  "n_wrong": 0,
+  "bandwidth_reduction": 1.6579898531020991
+ },
+ "census": {
+  "n_censused": 23980,
+  "capped": true,
+  "window_label_fracs": {
+   "single_P_plus_misread": 0.11238532110091744,
+   "collision": 0.13661384487072561,
+   "chain2": 0.08298582151793162,
+   "chain3plus": 0.010050041701417848,
+   "misread_multi": 0.043619683069224355,
+   "multi_misread": 0.08507089241034195,
+   "other": 0.14074228523769808,
+   "multi_cluster": 0.3885321100917431
+  },
+  "single_P_plus_misread_frac": 0.11238532110091744,
+  "oracle_recoverable_frac": 0.2121768140116764,
+  "oracle_coverage_ceiling_pct": 52.48323236030025
+ },
+ "rescue": {
+  "fh=0.0_fpr=0.01": {
+   "coverage_pct": 46.234,
+   "gain_pp": 6.548,
+   "bandwidth_reduction": 1.859911468214113,
+   "rescues_per_window": 0.14968,
+   "true_rescue_frac": 0.9929182255478354,
+   "new_wrong_vs_upstream": 0,
+   "new_wrong_rate": 0.0,
+   "new_wrong_upper95": 3.8414524267635735e-05
+  },
+  "fh=0.0_fpr=0.03": {
+   "coverage_pct": 48.988,
+   "gain_pp": 9.302,
+   "bandwidth_reduction": 1.9603230612404925,
+   "rescues_per_window": 0.2061,
+   "true_rescue_frac": 0.9849102377486657,
+   "new_wrong_vs_upstream": 0,
+   "new_wrong_rate": 0.0,
+   "new_wrong_upper95": 3.8414524267635735e-05
+  },
+  "fh=0.5_fpr=0.01": {
+   "coverage_pct": 42.538,
+   "gain_pp": 2.852,
+   "bandwidth_reduction": 1.7402805332219553,
+   "rescues_per_window": 0.06892,
+   "true_rescue_frac": 0.98476494486361,
+   "new_wrong_vs_upstream": 0,
+   "new_wrong_rate": 0.0,
+   "new_wrong_upper95": 3.8414524267635735e-05
+  },
+  "fh=0.5_fpr=0.03": {
+   "coverage_pct": 43.73,
+   "gain_pp": 4.044,
+   "bandwidth_reduction": 1.777145903678692,
+   "rescues_per_window": 0.09674,
+   "true_rescue_frac": 0.9691957825098202,
+   "new_wrong_vs_upstream": 0,
+   "new_wrong_rate": 0.0,
+   "new_wrong_upper95": 3.8414524267635735e-05
+  }
+ }
+}
