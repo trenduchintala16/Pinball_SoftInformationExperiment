@@ -1,0 +1,130 @@
+{
+ "d": 7,
+ "p": 0.001,
+ "shots": 20000,
+ "rounds": 7,
+ "upstream": {
+  "coverage": 0.9228,
+  "n_wrong": 0,
+  "wrong_rate_of_resolved": 0.0
+ },
+ "pinball_g_obs": {
+  "coverage": 0.9278,
+  "n_wrong": 0,
+  "wrong_rate_of_resolved": 0.0,
+  "summary": {
+   "convention": "obs",
+   "n_detectors": 336,
+   "n_detectors_used": 192,
+   "n_layers": 8,
+   "classes": {
+    "space": {
+     "n_primitives": 280,
+     "n_templates": 35,
+     "p_sum": 0.9190824857378808,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 168,
+     "n_templates": 24,
+     "p_sum": 1.3290029793816946,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 64,
+     "n_templates": 8,
+     "p_sum": 0.4698338586312889,
+     "n_obs_flipping": 32
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 126,
+     "n_templates": 18,
+     "p_sum": 0.05600298826059882,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 245,
+     "n_templates": 35,
+     "p_sum": 0.1894054396012883,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 4,
+    "spacetime": 2,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 9,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   }
+  },
+  "vs_upstream": {
+   "both": 18328,
+   "only_G": 228,
+   "only_upstream": 128,
+   "neither": 1316,
+   "prediction_disagree_where_both": 0
+  }
+ },
+ "pinball_g_all": {
+  "coverage": 0.8847,
+  "n_wrong": 0,
+  "wrong_rate_of_resolved": 0.0,
+  "summary": {
+   "convention": "all",
+   "n_detectors": 336,
+   "n_detectors_used": 336,
+   "n_layers": 8,
+   "classes": {
+    "space": {
+     "n_primitives": 490,
+     "n_templates": 70,
+     "p_sum": 1.4717502805140126,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 288,
+     "n_templates": 48,
+     "p_sum": 2.2782908217971944,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 144,
+     "n_templates": 32,
+     "p_sum": 1.2880046443162096,
+     "n_obs_flipping": 32
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 216,
+     "n_templates": 36,
+     "p_sum": 0.09600512273245529,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 420,
+     "n_templates": 70,
+     "p_sum": 0.32402872830029855,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 5,
+    "spacetime": 2,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 10,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   }
+  }
+ }
+}
