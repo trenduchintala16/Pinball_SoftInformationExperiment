@@ -34,9 +34,9 @@ def main(d=7):
             hollow = g == "fwdR"
             ax.errorbar(x, 1e4 * y, yerr=1e4 * 1.96 * se, fmt=MK[v], ms=8, color=C[g], mfc="white" if hollow else C[g], mec=C[g] if hollow else "white", mew=1.4 if hollow else 1.2,
                         elinewidth=0 if hollow else 1, ecolor=C[g], zorder=4 if hollow else 3)
-            if lab: ax.annotate(lab, (x, 1e4 * y), xytext=(0, 14 if g == "none" else -22), textcoords="offset points", ha="center", fontsize=8, color="#191919")
+            if lab: ax.annotate(lab, (x, 1e4 * y), xytext=(0, 44) if g == "none" else (-9, 0), textcoords="offset points", ha="center" if g == "none" else "right", va="center", fontsize=8, color="#191919")
         g, v, x, (y, se), _ = best
-        ax.annotate(f"best soft-on-forwarded:\n{LAB[v]}" + (" (with stage R)" if g == "fwdR" else ""), (x, 1e4 * y), xytext=(34, -30), textcoords="offset points", fontsize=8, color="#191919",
+        ax.annotate(f"best soft-on-forwarded:\n{LAB[v]}" + (" (with stage R)" if g == "fwdR" else ""), (x, 1e4 * y), xytext=(-14, -50), textcoords="offset points", ha="right", fontsize=8, color="#191919",
                     arrowprops=dict(arrowstyle="-", color="#666666", lw=0.8))
         ax.set_xscale("log"); ax.set_title(f"{TITLE[m]}\n(misreads with no warning at 1% false alarms: {p['f_hard_fpr1']:.2f})", fontsize=9, color="#191919")
         ax.grid(True, color="#e6e6e6", lw=0.6, zorder=0)
@@ -45,15 +45,15 @@ def main(d=7):
         ax.tick_params(colors="#666666", labelsize=8)
         table[m] = [{"confidence_sent": g, "scheme": v, "bits_per_round": x, "ler": y, "se": se} for g, v, x, (y, se), _ in pts]
     for ax in axes[-1]: ax.set_xlabel("bits sent to room temperature per round (one check basis, log scale)", fontsize=9)
-    for ax in axes[:, 0]: ax.set_ylabel(f"logical errors per 10,000 windows of {d} rounds (95% interval)", fontsize=9)
+    fig.supylabel(f"logical errors per 10,000 windows of {d} rounds (95% interval)", fontsize=9, x=0.012)
     for ax in axes.ravel()[len(models):]: ax.set_visible(False)
     from matplotlib.lines import Line2D
     h = [Line2D([], [], marker="o", ls="", color=C[g], ms=8, label=l) for g, l in (("none", "no predecoder, no confidence"), ("all", "no predecoder, confidence for every window"), ("fwd", "Pinball in front, confidence for forwarded windows only"))]
     h += [Line2D([], [], marker="o", ls="", color=C["fwdR"], mfc="white", mew=1.4, ms=8, label="same with Pinball + stage R in front (hollow)")]
-    h += [Line2D([], [], marker=MK[v], ls="", color="#666666", ms=8, label=LAB[v]) for v in MK]
+    h += [Line2D([], [], marker=MK[v], ls="", color="#666666", ms=8, label="shape: " + LAB[v]) for v in MK]
     fig.legend(handles=h, loc="lower center", ncol=3, fontsize=8, frameon=False)
     fig.suptitle(f"Simulated surface code, d = {d}, SI1000 p = 1e-3: logical error rate against bits sent\n(sparse encoding for 1 and 2 bits; full precision counted as 8 bits per readout)", fontsize=10, color="#191919")
-    fig.tight_layout(rect=(0, 0.1, 1, 0.94))
+    fig.tight_layout(rect=(0.02, 0.1, 1, 0.94))
     os.makedirs(os.path.join(ART, "plots"), exist_ok=True); fn = os.path.join(ART, "plots", f"B4_ler_vs_bits_d{d}.png")
     fig.savefig(fn, dpi=150); atomic_json(os.path.join(ART, "plots", "B4_points.json"), table); print("wrote", fn)
 

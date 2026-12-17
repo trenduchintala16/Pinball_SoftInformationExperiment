@@ -2443,3 +2443,338 @@ effect one qubit.
 - The `syndrome` rung covers rounds up to 70 only.
 - Rigetti: one device, 8 qubits, one of which carries almost all of the leakage signal; an observational
   comparison with no control over readout power.
+
+# Phase 9: how many bits of readout confidence the full decoder needs (branch `soft-bits`)
+
+Written 2026-12-17. Part A is analysis of the phase 8 public data (Rigetti Ankaa-2, Zenodo
+10.5281/zenodo.13961129); part B is simulation. Code in `soft_bits/`, one command `./run_phase9.sh`, JSON in
+`artifacts/phase9/<part>/`, figure in `artifacts/phase9/plots/`. Predictions (committed first):
+`docs/phase9_predictions.md`. How earlier code was brought in and which decoding rule is used for which data
+group: `docs/phase9_method.md`.
+
+**Labels.** Every number below is either **[real]** (Ankaa-2; `s8` = stability-8 without resets, 12 run
+lengths of 4 to 26 rounds; `s8r` = with resets, 6 run lengths of 4 to 24 rounds; second half of the shots unless
+stated) or **[sim]** (rotated surface code memory, SI1000 at p = 1e-3, distance d, one d-round window per
+shot, with the readout model named).
+
+**Limits.** One real device with 8 qubits (4 check qubits), running a 2x2 stability experiment, not a
+surface-code memory. The surface code is simulated, with a readout error of 0.5% where the real device has 3%
+to 5%. **No experiment combines real analog readout with a surface-code predecoder.**
+
+Vocabulary. *Hard bit*: the 0/1 result of a readout. *Confidence*: how far the analog value was from the
+decision threshold. *Extra bits (k)*: bits of confidence sent with each hard bit. *LEP*: logical error
+probability of a run. *Soft gain*: LEP with hard decoding minus LEP with full-precision confidence. *Gain
+retained*: the share of the soft gain a cheaper scheme keeps. *Width*: standard deviation of one readout
+cluster. *Forwarded window*: a window the predecoder (Pinball) cannot resolve and hands to the full decoder
+(MWPM). *f_hard*: share of misreads that are not flagged when 1% (or 3%) of correct readouts are flagged.
+
+## Answers to Q1-Q5, against the predictions
+
+| | Question | Answer | Predicted | Outcome |
+|---|---|---|---|---|
+| Q1 | Gain retained with k extra bits [real `s8`] | **93% [90, 96] with 1 bit, 97% to 100% with 2, 99% to 100% with 3 or 4** (best quantizer per k). `s8r`: 90% [85, 96], 97% [93, 101], 99%, 98% to 100% | 65%, 88%, 96%, 99% | too pessimistic at 1 and 2 bits |
+| Q2 | Best quantizer; one-sided against symmetric [real] | Thresholds chosen by mutual information are best at 1 bit (93% against 83% uniform-in-distance and 74% uniform-in-posterior). A one-sided comparator 0.75 widths above the threshold keeps 79% [75, 82], which is **85% [82, 88] of the symmetric one-bit scheme: not within 10%** | MI best; one-sided at 0.65 of symmetric, not within 10% | right (one-sided did better than predicted, still outside 10%) |
+| Q3 | Average bits per readout [real `s8`] | 1 symmetric bit: 2 fixed, **1.56 entropy-coded**, 1.88 sparse (24-check frame). One-sided bit: 2 / **1.24** / 1.50. 2 bits: 3 / 2.27 / 3.26 (sparse is worse than fixed from 2 bits on) | 1.3 entropy-coded for the 1-bit scheme | wrong for the symmetric scheme, right for the one-sided one |
+| Q4 | Confidence for forwarded windows only [sim, d = 7] | Keeps **92% [85, 98]** (Gaussian, f_hard 0) and **89% [77, 97]** (f_hard 0.5) of the soft-everywhere gain, 91% pooled; 85% [74, 94] with the trace model. Adds **+27% to +36%** to the forwarded traffic with 1 bit, sparse encoding (+100% fixed width). At d = 5 it keeps only 62% to 69% | 95% kept; +12% traffic | kept share right; traffic 2 to 3 times the prediction |
+| Q5 | Best gain per bit | **One extra bit per readout, sent only for forwarded windows.** On real data one bit buys 93% of the gain for 0.56 bits (entropy) and the one-sided bit buys 79% for 0.24 bits; the second bit buys 4 to 7 more points for 0.7 more bits | 1 extra bit, sparse, forwarded only | right |
+
+**Decision-rule verdict: "not worth including"**, because the rule's second exclusion clause is met: the
+simulated gain of soft over hard decoding at f_hard = 0.85 is not resolved from zero (0.6% [-0.0, 1.2] at
+d = 5, 2.7% [-0.0, 5.5] at d = 7; 2.1% [-4.4, 8.7] at d = 9; combining the three distances after the fact gives about 2.4 standard errors, which I do not count because it was not the registered test). The first clause of the rule would have been satisfied:
+1 bit retains 93% on real data (at least 80% required), forwarded-only retains 91% of the soft-everywhere gain
+at d = 7 pooled over f_hard 0 and 0.5 (at least 90% required; the interval reaches below 90%), and the sparse
+encoding adds 27% to 36% (at most 50% allowed). I predicted "worth including" and named this clause as the
+weak point. Two things should be read next to the verdict. First, the simulated gain at f_hard 0.85 is small
+rather than merely noisy: its upper bound is 1.2% at d = 5. Second, the real device has the same f_hard
+(0.855) and still shows an 8.8% soft gain, because its readout error is ten times the simulated one; the
+simulated row that matches the device's f_hard does not match its error budget (see the lookup below).
+
+Predictions: 6 of 16 right (P3, P5, P6, P11 in size, P12, P15), 3 half right (P4, P9, P13), 7 wrong (P1, P2,
+P7, P8, P10, P14, P16). Detail under each part.
+
+## A. Real data (Ankaa-2)
+
+**Method reused from phase 8** (`docs/phase9_method.md`): minimum-weight matching (PyMatching), measurement-error
+edges re-weighted per shot on the graph whose weights come from flag correlations. `s8` uses the paper's rule
+(replace the edge probability by the per-shot value), `s8r` the modified rule (combine it with the rest of the
+edge), exactly as phase 8 validated them. "Hard" is phase 8's hard decoder (circuit-noise graph).
+
+**A1, baseline check: passed.** Rerunning the phase 8 decoder on all shots of all 24 groups (12 `s8`, 6
+`s8r`, 6 fast-feedback) reproduces every phase 8 number for hard, pairwise-hard, and the three soft variants
+with a largest difference of 0.0000 (the code is deterministic). [real, all shots] Examples: `s8` 10 rounds
+hard 0.2497, soft 0.2273; `s8r` 12 rounds hard 0.2139, soft (combine) 0.2058.
+
+**A2, train and test.** Shots were split in half by file order (about 50,000 + 50,000 per group after dropping
+the reordered-buffer shots of phase 8). Thresholds, cluster fits, graph weights, quantizer thresholds and level
+weights come from the first half; everything reported is from the second half. On the second half the soft
+gain is 0.2435 to 0.2221 pooled over `s8` (8.8% relative; 4.6% at 4 rounds, 7.5% to 11.1% from 6 rounds on,
+against 7.1% to 11.5% in phase 8 on all shots) and 0.2184 to 0.2068 pooled over `s8r` (5.3%). [real]
+*Train-test difference* (same second-half shots, fitted on the first half minus fitted on themselves), pooled
+LEP: at most 0.0007 +- 0.0002 in `s8` and 0.0013 +- 0.0003 in `s8r` over 16 schemes; the largest single group
+is 0.006 (pairwise-graph hard decoder, `s8`) and 0.001 to 0.005 for the soft schemes. Predicted below 0.002
+for every scheme: true pooled, not for single groups. The `s8r` difference is 2 to 4 standard errors and
+consistently positive, so a little under one tenth of the `s8r` soft gain is lost to fitting on other shots.
+
+**A3-A4, gain retained** [real, second half, pooled over run lengths, plain Gaussian model; 95% paired
+bootstrap intervals over shots]. First number: against phase 8's hard decoder. In brackets after the slash:
+against the matched zero-bit control (same graph and rule, each qubit's average misassignment probability, no
+per-shot information; LEP 0.2439 in `s8`, 0.2141 in `s8r`).
+
+| extra bits | uniform in distance | uniform in posterior | mutual information | one-sided (MI, 1-side only) |
+|---|---|---|---|---|
+| `s8` 1 | 83% [80, 86] | 74% [71, 78] | **93% [90, 96]** / 93% | 78% [74, 81] |
+| `s8` 2 | 95% [93, 97] | **100% [97, 103]** | 97% [95, 99] / 97% | 88% [85, 92] |
+| `s8` 3 | 100% [99, 102] | 103% [101, 105] | 99% [98, 101] | 92% [89, 95] |
+| `s8` 4 | 101% [99, 102] | 104% [102, 105] | 100% [99, 101] | 92% [89, 96] |
+| `s8r` 1 | 88% [82, 94] | 81% [75, 88] | **90% [85, 96]** / 84% [76, 93] | 79% [73, 86] / 67% |
+| `s8r` 2 | 93% [88, 97] | 92% [88, 97] | **97% [93, 101]** / 95% [89, 101] | 89% [83, 96] / 82% |
+| `s8r` 3 | 98% [95, 101] | 94% [90, 98] | 99% [96, 102] | 89% [82, 96] |
+| `s8r` 4 | 100% [97, 102] | 95% [92, 98] | 98% [96, 100] | 88% [82, 95] |
+
+- Logical error probability per run length for every scheme: `artifacts/phase9/A/<group>.json` and
+  `artifacts/phase9/A/summary.md`. Pooled LEP [real `s8`]: hard 0.2435, 1 bit (MI) 0.2236, 2 bits (MI) 0.2227,
+  full precision 0.2221. Leaving out the 4-round group, 1 bit (MI) retains 91% [89, 94] in `s8`.
+- The MI quantizer puts its single comparator pair about 0.7 widths either side of the threshold (0.68 to 0.77
+  by qubit); a readout inside the band is wrong with probability about 0.2, outside about 0.003 to 0.01.
+  Uniform-in-posterior puts it at 0.25 to 0.33 widths (too narrow: 5% of readouts), uniform-in-distance at
+  0.8 to 1.1 (too wide: 19%).
+- Values above 100% (uniform-in-posterior, `s8`, 2 to 4 bits) mean a coarse quantizer beats the plain model at
+  full precision. The plain model gives very confident readouts very large weights; a coarse level caps them.
+  This is the first sign that the plain model is not the best model (A6).
+- In `s8r` the zero-bit control already recovers 37% [29, 44] of the "gain", because its graph differs from the
+  hard decoder's. Against the control, 1 bit keeps 84% and 2 bits 95%.
+
+**Single comparator, position swept** [real; one cell for all hard-0 readouts, two for hard-1]:
+
+| position above threshold (widths) | 0.15 | 0.3 | 0.5 | 0.75 | 1.0 | 1.5 |
+|---|---|---|---|---|---|---|
+| `s8` gain retained | 31% | 56% | 73% | **79% [75, 82]** | 75% | 54% |
+| `s8r` gain retained | 59% | 71% | **78% [71, 85]** | 77% | 75% | 63% |
+| share of readouts in the band (`s8`) | 1.2% | 2.3% | 3.8% | 5.8% | 8.2% | 14.3% |
+
+The position chosen on the training half is 0.75 (`s8`) and 0.5 (`s8r`), the same as the best on the test half.
+Against the best symmetric one-bit scheme the one-sided comparator keeps 85% [82, 88] (`s8`) and 87% [79, 94]
+(`s8r`). So phase 8's suggestion holds in part: one comparator captures about four fifths of the soft gain, but
+a symmetric pair is measurably better, and the best position is 0.5 to 0.75 widths above the threshold, not
+"just above". Predicted ratio 0.65 (range 0.5 to 0.85), position 0.5 to 1.0: right.
+
+**Per qubit** [real `s8`]. Confidence from one check qubit alone (others at the zero-bit control) lowers the
+LEP by 0.0089 (qubit 52), 0.0081 (38), 0.0053 (36), 0.0037 (50), each +- 0.0003; all four together 0.0218. The
+two qubits whose clusters are closest (3.3 and 3.6 widths apart, against 4.1 and 4.4) give twice the gain. One
+bit keeps 79% to 86% of each qubit's own gain. The band holds 9% (qubit 50) to 18% (qubit 52) of readouts.
+
+**A5, cost in bits per readout** [real `s8`, mean over the 4 check qubits and 12 run lengths; `s8r` within
+0.05]. Sparse record format: the hard bit is always sent; per round, a count field of ceil(log2(N + 1)) bits,
+then for every readout outside the most-confident level an address of ceil(log2 N) bits plus
+ceil(log2(L - 1)) level bits (L levels per side; no level bits for 1 extra bit). N = number of check qubits in
+the frame: 4 on this device (count 3, address 2), 24 for one basis of a distance-7 surface code (count 5,
+address 5).
+
+| scheme | fixed (1 + k) | entropy (1 + H(level given hard bit)) | sparse, N = 4 | sparse, N = 24 | readouts needing a record |
+|---|---|---|---|---|---|
+| one-sided comparator at 0.75 | 2 | 1.24 | 1.87 | 1.50 | 5.8% |
+| 1 bit, MI | 2 | 1.56 | 2.02 | 1.88 | 13.5% |
+| 2 bits, uniform in posterior | 3 | 1.57 | 2.11 | 1.84 | 9.1% |
+| 2 bits, MI | 3 | 2.27 | 2.92 | 3.26 | 29.3% |
+| 3 bits, MI | 4 | 3.11 | 4.09 | 4.95 | 46.8% |
+| 4 bits, MI | 5 | 4.03 | 5.53 | 6.88 | 63.1% |
+
+On this device the sparse scheme saves little, because readout is poor (13% of readouts are in the 1-bit
+band) and a 4-check frame spends 0.75 bits per readout on the count field. It beats fixed width only for
+1 bit, and only in a large frame. An ideal compressor would get the symmetric bit down to 0.56 extra bits and
+the one-sided bit to 0.24. Predicted 1.3 entropy-coded bits for the 1-bit scheme: wrong for the symmetric
+scheme (1.56).
+
+**A6, better signal models** [real, pooled LEP, second half; difference from the plain model is paired,
+standard error 0.0003 to 0.0004]:
+
+| | plain Gaussian | (i) fitted two-Gaussian | (ii) with decay tail | (iii) plain + leakage level |
+|---|---|---|---|---|
+| `s8` zero bits (weight from hard bit only) | 0.2439 | 0.2406 | 0.2417 | 0.2447 (hard bit + leak flag) |
+| `s8` one-sided comparator at 0.75 | 0.2266 | 0.2238 | 0.2243 | 0.2270 |
+| `s8` 1 bit, MI | 0.2236 | 0.2202 | 0.2192 | 0.2238 |
+| `s8` 2 bits, MI | 0.2227 | 0.2185 | 0.2162 | 0.2231 |
+| `s8` full precision | 0.2221 | 0.2178 | **0.2150** | 0.2223 |
+| `s8r` zero bits | 0.2141 | **0.2017** | 0.2096 | 0.2096 |
+| `s8r` one-sided comparator at 0.75 | 0.2094 | 0.1991 | 0.2051 | 0.2053 |
+| `s8r` 1 bit, MI | 0.2079 | 0.1985 | 0.2041 | 0.2039 |
+| `s8r` 2 bits, MI | 0.2072 | 0.1976 | 0.2027 | 0.2032 |
+| `s8r` full precision | 0.2068 | **0.1974** | 0.2027 | 0.2031 |
+
+**Yes, better models beat the plain Gaussian model, by more than the choice between 1 and 4 bits.** I predicted
+none would by more than a tenth of the gain: wrong.
+- `s8`: the decay-tail model at full precision gives 0.2150 against 0.2221, a third more gain over hard
+  decoding (11.7% against 8.8%). The fitted two-Gaussian model gives a fifth more. The leakage level changes
+  nothing (+0.0002 +- 0.0002) even though qubit 50 has 2.8% of readouts in the leakage cluster.
+- `s8r`: the fitted two-Gaussian model gives 0.1974 against 0.2068 (9.6% below hard, against 5.3%). **Most of
+  that needs no analog information**: with zero extra bits, giving hard-1 and hard-0 readouts different weights
+  already reaches 0.2017, better than the plain model at full precision. With resets a check qubit reads 0 most
+  of the time, so a 1 is wrong far more often than a 0, and the plain model (equal priors) ignores this. On top
+  of that hard-bit-aware baseline the analog value adds 0.0043 (2.1%), of which 1 bit keeps 74% [59, 88] and
+  2 bits 94% [84, 104].
+- Within each better model the quantization result is a little weaker than under the plain model but the same in
+  kind [real `s8`, share of that model's own analog gain over its own zero-bit control]: two-Gaussian 1 bit 90%
+  [87, 92], 2 bits 97%; decay tail 1 bit 84% [82, 86], 2 bits 95% [94, 97].
+- With hard-bit-aware weights the one-sided comparator closes most of its gap to the symmetric bit: under the
+  two-Gaussian model it reaches 0.2238 against 0.2202 (`s8`) and 0.1991 against 0.1985 (`s8r`).
+
+Compute: part A about 19 core-hours (baseline 1.6, quantizer runs 15, model runs 2.7).
+
+## B. Simulation with a predecoder in front
+
+**Setup** [sim]. Measurement-level pipeline of phase 4b, unchanged, so every readout has an analog value.
+Readout models: synthetic Gaussian with the f_hard parameter at 0, 0.5 and 0.85 (the parameter is the share of
+misreads drawn as confident; the *measured* f_hard at a 1% / 3% false-alarm rate is 0.29 / 0.08, 0.64 / 0.52 and
+0.88 / 0.83, because even pure Gaussian misreads are not all flagged), and the trace model at T1 = 50 us with
+the boxcar discriminator (0.44 / 0.30). All have a 0.5% misread rate. Soft decoding re-weights the X-check
+time-like edges per shot with the calibrated misread probability, combined with the rest of the edge; final
+data-qubit readouts are decoded hard by every decoder. Quantizer: mutual-information thresholds (best in part
+A), plus the one-sided 1-bit variant. Stage R flags readouts at a 1% false-alarm rate. A matched control
+(constant confidence must reproduce hard decoding shot for shot) passed on every checked chunk.
+
+**B1, validation: passed.** Hard MWPM logical error rate per window, this pipeline against an independent
+detector-error-model run made the way phases 1 to 3 did (4M / 8M / 16M shots) and the stored earlier numbers:
+
+| d | this pipeline (Gaussian; trace) | DEM-level reference | earlier phases | difference in standard errors |
+|---|---|---|---|---|
+| 5 | 6.37e-4; 6.32e-4 (12M shots, 7,649; 7,589 errors) | 6.31e-4 +- 0.13e-4 | 6.48e-4 (phase 1), 6.54e-4 (phase 4b) | +0.4; +0.1 |
+| 7 | 1.16e-4 to 1.17e-4; 1.11e-4 (3.5M to 6M shots, 414 to 695 errors) | 1.17e-4 +- 0.04e-4 | 1.09e-4 (phase 1), 1.11e-4 (phase 4b) | -0.2 to +0.1; -0.9 |
+| 9 | 2.07e-5 to 2.12e-5; 1.83e-5 (4.1M to 4.8M shots, 95 to 100; 75 errors) | 1.77e-5 +- 0.11e-5 | none stored | +1.3 to +1.5 (the three Gaussian runs share their shots); +0.3 |
+
+**Shot counts.** d = 5: 12M per model, all soft-decoded. d = 7: 6.0M (f_hard 0), 4.6M (0.5), 3.5M (0.85), 4.0M
+(trace), all soft-decoded; the last three stopped at an 11-minute deadline when other users' jobs slowed the
+machine, and all have more than 400 hard-decoding errors. d = 9: 4.5M, 4.8M, 4.5M, 4.1M, stopped at a 13-minute deadline each, with **75 to 100 hard-decoding errors, below the 200 aimed for**; every forwarded window and every window hard MWPM gets wrong was soft-decoded, and one in ten of the remaining windows (25% of all windows in total), weighted by 10. Treat d = 9 as a consistency check, not a measurement.
+
+**B2-B3, logical error rate per window, every decoder on the same shots** [sim; units 1e-4; paired relative
+change of soft against hard in brackets with its z-score]:
+
+| d, readout model | hard everywhere | soft everywhere: full / 1 bit / 2 bits | Pinball + hard | Pinball + soft on forwarded: full / 1 bit / 2 bits | Pinball + R + hard | Pinball + R + 1 bit on forwarded |
+|---|---|---|---|---|---|---|
+| 5, Gaussian f 0 | 6.37 | 5.35 (-16.1%, z 23) / 5.49 / 5.37 | 7.74 | 7.04 (-9.0%, z 18) / 7.17 / 7.07 | 7.75 | 7.18 |
+| 5, Gaussian f 0.5 | 6.37 | 5.95 (-6.7%, z 13) / 6.04 / 5.97 | 7.74 | 7.46 (-3.7%, z 11) / 7.53 / 7.47 | 7.74 | 7.54 |
+| 5, Gaussian f 0.85 | 6.37 | 6.34 (-0.6%, z 1.8) / 6.37 / 6.36 | 7.74 | 7.72 (-0.2%, z 1.1) / 7.74 / 7.73 | 7.74 | 7.74 |
+| 5, trace T1 50 | 6.32 | 5.67 (-10.4%, z 19) / 5.74 / 5.67 | 7.68 | 7.23 (-5.9%, z 15) / 7.28 / 7.23 | 7.69 | 7.29 |
+| 7, Gaussian f 0 | 1.158 | 0.918 (-20.7%, z 8.3) / 0.932 / 0.932 | 1.197 | 0.977 (-18.4%, z 7.8) / 0.987 / 0.992 | 1.193 | 0.988 |
+| 7, Gaussian f 0.5 | 1.174 | 1.055 (-10.1%, z 4.6) / 1.066 / 1.060 | 1.216 | 1.109 (-8.7%, z 4.1) / 1.120 / 1.114 | 1.211 | 1.118 |
+| 7, Gaussian f 0.85 | 1.167 | 1.136 (-2.7%, z 1.8) / 1.139 / 1.133 | 1.209 | 1.178 (-2.6%, z 1.9) / 1.181 / 1.175 | 1.209 | 1.181 |
+| 7, trace T1 50 | 1.111 | 0.958 (-13.8%, z 5.3) / 0.978 / 0.970 | 1.168 | 1.037 (-11.2%, z 4.7) / 1.057 / 1.047 | 1.163 | 1.057 |
+| 9, Gaussian f 0 | 0.212 | 0.157 (-26%, z 3.4) / 0.161 / 0.159 | 0.212 | 0.159 (-25%, z 3.3) / 0.164 / 0.161 | 0.212 | 0.164 |
+| 9, Gaussian f 0.5 | 0.207 | 0.186 (-10%, z 1.8) / 0.186 / 0.191 | 0.207 | 0.189 (-9%, z 1.7) / 0.186 / 0.191 | 0.207 | 0.186 |
+| 9, Gaussian f 0.85 | 0.211 | 0.207 (-2.1%, z 0.6) / 0.202 / 0.202 | 0.211 | 0.207 (-2.1%, z 0.6) / 0.202 / 0.202 | 0.211 | 0.202 |
+| 9, trace T1 50 | 0.183 | 0.139 (-24%, z 3.8) / 0.147 / 0.139 | 0.181 | 0.137 (-24%, z 3.8) / 0.144 / 0.137 | 0.181 | 0.144 |
+
+d = 9 (under-powered, see shot counts): Pinball forwards 16.6% of windows and those hold 95% [90, 99] of the
+hard-MWPM errors; soft on forwarded windows only keeps 96% [85, 100] of the soft-everywhere gain at f 0 (the
+other models have too few events for an interval; no soft-decoding error was seen in the sampled covered
+windows). The trend with distance is the expected one: 63%, 91%, 95% of errors in forwarded windows at d = 5, 7, 9.
+
+- **Soft gain against f_hard** [sim]: 16% to 21% with pure Gaussian misreads, 7% to 10% at parameter 0.5, 10% to
+  14% with the trace model, and 0.6% to 2.7% (not resolved at either distance, z = 1.8 both times) at
+  parameter 0.85. Predicted 20%, 10%, 15%, 3% at d = 7: right in size; I expected the last to be resolved at 2 to
+  3 standard errors and it is not.
+- **Bits** [sim]: 1 bit keeps 86% [82, 90], 79% [72, 86], 89% [85, 93] of the full-precision gain at d = 5 (f 0,
+  f 0.5, trace) and 94% [82, 107], 91% [66, 118], 87% [67, 105] at d = 7; 2 bits keep 96% to 100% at d = 5. The
+  one-sided bit keeps only 45% to 49%: the simulated readouts are symmetric, so it sees half of the misreads.
+  Predicted 70% and 90% for f 0 at d = 7: 1 bit does better than predicted.
+- **Where the errors are** [sim]: upstream Pinball forwards 2.4% of windows at d = 5 and 7.6% at d = 7. Of the
+  windows hard MWPM gets wrong, **63% are forwarded at d = 5 and 91% to 92% [89, 94] at d = 7** (90% with the
+  trace model). Predicted 97% at d = 7: too high. The rest are windows Pinball resolves by itself; there Pinball
+  is also usually wrong (its own errors are 48% of all end-to-end errors at d = 5 and 11% to 15% at d = 7).
+- **Soft on forwarded windows only** keeps, of the soft-everywhere gain [sim]: d = 5: 68% [64, 72], 67%
+  [59, 73], 69% [64, 74] (f 0, f 0.5, trace); d = 7: **92% [85, 98], 89% [77, 97], 85% [74, 94]**. With 1 bit
+  instead of full precision the kept share is the same within error (93% [86, 100] at d = 7, f 0). Predicted
+  95%: right within the stated range (at least 88%) for the Gaussian models. It tracks the share of errors in
+  forwarded windows, as it must.
+- **End to end at d = 7** [sim, f 0]: Pinball + 1 bit on forwarded windows has 14.8% fewer logical errors than
+  hard MWPM on every window (z = 5.5), while sending a tenth of the bits. For f 0.5 and the trace model the same
+  comparison is +4.6% and +4.9% better (z = 1.9, 1.7: not resolved); for f 0.85 it is not resolved either way.
+  At d = 5 Pinball's own errors dominate and every Pinball variant is 12% to 21% worse than hard MWPM everywhere.
+- **Stage R** barely moves the logical error rate (paired against upstream Pinball: 0.1% more errors at d = 5,
+  z up to 2.2; not resolved at d = 7) and forwards 1% to 7% fewer windows (most at f 0).
+
+**Traffic** [sim; bits sent to room temperature per logical qubit per round, one check basis (the other basis
+doubles every number); the hard bit of each of the (d^2 - 1)/2 checks per round for forwarded windows, plus
+confidence]:
+
+| d, model | hard everywhere | Pinball, hard | + 1 bit on forwarded: fixed / sparse / entropy bound | + 2 bits: fixed / sparse / entropy | + one-sided bit, sparse | + full precision (8 bits assumed) | forwarded readouts needing a record (1 bit) |
+|---|---|---|---|---|---|---|---|
+| 5, f 0 | 12 | 0.29 | +100% / +47% / +21% | +200% / +88% / +55% | +40% | +800% | 3.3% |
+| 5, f 0.5 | 12 | 0.29 | +100% / +42% / +14% | +200% / +60% / +33% | +37% | +800% | 2.1% |
+| 5, f 0.85 | 12 | 0.29 | +100% / +38% / +10% | +200% / +51% / +23% | +36% | +800% | 1.3% |
+| 5, trace | 12 | 0.29 | +100% / +42% / +16% | +200% / +72% / +42% | +38% | +800% | 2.3% |
+| 7, f 0 | 24 | 1.82 | +100% / **+36%** / +20% | +200% / +82% / +53% | +28% | +800% | 3.0% |
+| 7, f 0.5 | 24 | 1.82 | +100% / **+30%** / +14% | +200% / +51% / +32% | +26% | +800% | 1.9% |
+| 7, f 0.85 | 24 | 1.82 | +100% / **+27%** / +10% | +200% / +41% / +22% | +24% | +800% | 1.2% |
+| 7, trace | 24 | 1.83 | +100% / **+31%** / +14% | +200% / +64% / +41% | +26% | +800% | 2.0% |
+| 9, f 0 | 40 | 6.64 | +100% / +32% / +19% | +200% / +84% / +53% | +24% | +800% | 2.9% |
+| 9, f 0.5 | 40 | 6.64 | +100% / +26% / +13% | +200% / +49% / +31% | +21% | +800% | 1.9% |
+| 9, f 0.85 | 40 | 6.64 | +100% / +22% / +9% | +200% / +38% / +22% | +19% | +800% | 1.2% |
+| 9, trace | 40 | 6.65 | +100% / +27% / +14% | +200% / +64% / +40% | +21% | +800% | 2.0% |
+
+Percentages are added traffic relative to hard Pinball at the same d. Most of the sparse cost is the per-round
+count field (5 bits per 24 checks at d = 7 is +21% before any record is sent); a per-window count or a
+per-round "anything to report" bit would cut it. Forwarded windows hold slightly more borderline readouts than
+average (3.0% against 2.8% at f 0). Predicted +12% for the sparse 1-bit scheme: wrong, it is +27% to +36%.
+
+**B4, figure:** `artifacts/phase9/plots/B4_ler_vs_bits_d7.png` (numbers in `B4_points.json`): logical error rate
+against bits sent per round at d = 7, one panel per readout model, with the hard-everything point, the
+Pinball-hard point and the best soft-on-forwarded point marked.
+
+Compute: part B 83 core-hours on 22 to 44 processes (d = 5: 13, d = 7: 32, d = 9: 38), 2 hours of wall time; phase 9 in total about 102 core-hours in 2 h 25 min, at nice priority and at most 48 of the machine's 96 cores.
+
+## C. Synthesis
+
+| scheme | bits per readout [real `s8`]: fixed / entropy / sparse (24-check frame) | soft gain retained [real `s8` / `s8r`] | share of full-precision gain kept, confidence everywhere [sim d = 7: f 0 / f 0.5 / trace] | the same scheme on forwarded windows only, share of the full-precision-everywhere gain [sim d = 7: f 0 / f 0.5 / trace] | traffic added to hard Pinball [sim d = 7], sparse / fixed |
+|---|---|---|---|---|---|
+| hard bit only | 1 / 1 / 1 | 0% (control: -2% / 37%) | 0% | 0% | 0 |
+| 1 bit, one-sided comparator | 2 / 1.24 / 1.50 | 79% [75, 82] / 78% [71, 85] | 49% / 44% / 44% | 47% / 42% / 35% | +24% to +28% / +100% |
+| **1 bit, symmetric (MI)** | 2 / 1.56 / 1.88 | **93% [90, 96] / 90% [85, 96]** | 94% / 91% / 87% | **88% [75, 100] / 80% [54, 106] / 73% [49, 92]** | **+27% to +36%** / +100% |
+| 2 bits (MI) | 3 / 2.27 / 3.26 | 97% [95, 99] / 97% [93, 101] | 94% / 96% / 92% | 85% / 85% / 79% | +41% to +82% / +200% |
+| 3 bits (MI) | 4 / 3.11 / 4.95 | 99% / 99% | not run | not run | not run |
+| 4 bits (MI) | 5 / 4.03 / 6.88 | 100% / 98% | not run | not run | not run |
+| full precision | 8 assumed | 100% | 100% | 92% [85, 98] / 89% / 85% | +800% |
+
+**Recommended operating point.** One extra bit of confidence per readout, produced by a symmetric pair of
+comparators about 0.7 cluster widths either side of the decision threshold, sent only for windows the predecoder
+forwards, as a sparse list of the borderline readouts. Hardware per readout channel: **two comparators beyond
+the one that makes the hard bit, no stored bits** (the scheme has no memory between readouts), and at room
+temperature a table of four weights per qubit (borderline and confident, for hard 0 and hard 1). Where only one
+extra comparator is affordable, place it 0.5 to 0.75 widths above the threshold on the 1 side: on Ankaa-2 this
+keeps 79% of the gain for a quarter of a bit per readout, and almost all of the symmetric scheme's gain once the
+weights are made hard-bit-aware; in a symmetric readout it keeps half. Before spending any bits, give the
+decoder hard-bit-dependent weights from a fitted two-cluster model: on the with-reset data that alone was worth
+more than full-precision confidence under the plain model.
+
+**Lookup: which simulated row represents today's hardware.**
+
+| | f_hard at 1% false alarms | at 3% | readout error | soft gain over hard decoding |
+|---|---|---|---|---|
+| Ankaa-2, qubit 50, known states [real, phase 8] | 0.855 | 0.667 | 3% to 5% | 8.8% (`s8`), 5.3% (`s8r`), stability experiment |
+| Gaussian, parameter 0 [sim] | 0.29 | 0.08 | 0.5% | 16.1% (d = 5), 20.7% (d = 7) |
+| trace, T1 = 50 us, boxcar [sim] | 0.44 | 0.30 | 0.5% | 10.4%, 13.8% |
+| Gaussian, parameter 0.5 [sim] | 0.64 | 0.52 | 0.5% | 6.7%, 10.1% |
+| **Gaussian, parameter 0.85 [sim]** | **0.88** | 0.83 | 0.5% | 0.6%, 2.7% (neither resolved) |
+
+By f_hard at a 1% false-alarm rate the device matches the parameter-0.85 row (0.855 against 0.88); at 3% it lies
+between the 0.5 and 0.85 rows (0.667 against 0.52 and 0.83). So by lookup a surface code with today's share of
+unwarned misreads, at the simulated 0.5% readout error, would gain between about 1% and 7% from soft decoding,
+nearer the low end. The lookup has an obvious weakness: at the same f_hard the real device gains 8.8%, because
+readout faults are a far larger part of its error budget. A simulated row with the device's readout error was
+not run.
+
+**What remains untested.** No experiment combines real analog readout with a surface-code predecoder: the real
+data have no surface code and no predecoder, and the simulation has no real readout. Also untested: confidence
+on final data-qubit readouts; a simulated readout with the one-sided asymmetry and the 3% to 5% error of the
+real device; windows stitched in continuous operation; quantizer thresholds under day-to-day drift (phase 8
+measured 0.2 to 0.4 widths, against a band half-width of 0.7); and whether the better signal models of A6 help
+in a surface code.
+
+**Prediction scorecard.** P1 (1 bit keeps 65%): wrong, 93%. P2 (2 bits 88%): wrong, 97% to 100%. P3 (3 and 4
+bits at least 90% and 95%): right. P4 (MI best): half right (best at 1 bit; uniform-in-posterior is ahead at
+2 bits in `s8`). P5 (one-sided not within 10%, ratio 0.5 to 0.85): right, 0.85. P6 (position 0.5 to 1.0
+widths): right. P7 (1.3 entropy-coded bits): wrong, 1.56. P8 (no model beats plain by a tenth of the gain):
+wrong. P9 (train-test below 0.002): half right. P10 (97% of errors in forwarded windows at d = 7): wrong, 91%.
+P11 (gain sizes): right in size, wrong that f_hard 0.85 would be resolved. P12 (forwarded-only keeps 95%, at
+least 88%): right for the Gaussian models (92%, 89%), 85% for the trace model. P13 (1 and 2 bits keep 70% and
+90% in simulation): half right (1 bit keeps 94%). P14 (+12% traffic): wrong, +27% to +36%. P15: by construction.
+P16 (verdict "worth including"): wrong under the rule as written.
