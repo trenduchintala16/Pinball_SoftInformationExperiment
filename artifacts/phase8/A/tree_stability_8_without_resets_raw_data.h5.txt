@@ -1,0 +1,483 @@
+circuit_10/
+  qubit_mapping  shape=(8, 3) dtype=int64
+    @columns = array(['coord0', 'coord1', 'qubit_index'], dtype=object)
+  result/
+    @2q gate = 'CZ'
+    @code_type = 'Rotated X and Z'
+    @distance = np.int64(2)
+    @measured_qubits = '[[36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50, 51, 43, 45, 37]]'
+    @phase_corrections_added = np.False_
+    @rounds = np.int64(12)
+    @running_time = np.float64(80.08808875083923)
+    @selected_qubits = array([36, 45, 51, 52, 38, 50, 37, 43])
+    @use_resets = np.False_
+    @utc_time_taken = '2024-06-14 14:10:07.915762'
+    decoder_shot_results  shape=(100000, 9) dtype=int32
+      @decoder_registers = array(['DASR', 'DSR', 'MGUEVCNTR_0', 'MGUEVCNTR_1', 'MGUEVCNTR_2',
+       'MGUEVCNTR_3', 'MGUEVCNTR_4', 'SYNG_0_lower', 'SYNG_0_upper'],
+      dtype=object)
+    hard_measurements/
+      36  shape=(100000, 12) dtype=uint8
+      37  shape=(100000, 1) dtype=uint8
+      38  shape=(100000, 12) dtype=uint8
+      43  shape=(100000, 1) dtype=uint8
+      45  shape=(100000, 1) dtype=uint8
+      50  shape=(100000, 12) dtype=uint8
+      51  shape=(100000, 1) dtype=uint8
+      52  shape=(100000, 12) dtype=uint8
+    soft_measurements/
+      36  shape=(100000, 12) dtype=complex64
+      37  shape=(100000, 1) dtype=complex64
+      38  shape=(100000, 12) dtype=complex64
+      43  shape=(100000, 1) dtype=complex64
+      45  shape=(100000, 1) dtype=complex64
+      50  shape=(100000, 12) dtype=complex64
+      51  shape=(100000, 1) dtype=complex64
+      52  shape=(100000, 12) dtype=complex64
+  stim_circuits/
+    stim_circuit_0  shape=() dtype=object
+      @distance = np.int64(2)
+      @qubits = array([36, 45, 51, 52, 38, 50, 37, 43])
+circuit_12/
+  qubit_mapping  shape=(8, 3) dtype=int64
+    @columns = array(['coord0', 'coord1', 'qubit_index'], dtype=object)
+  result/
+    @2q gate = 'CZ'
+    @code_type = 'Rotated X and Z'
+    @distance = np.int64(2)
+    @measured_qubits = '[[36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50, 51, 43, 45, 37]]'
+    @phase_corrections_added = np.False_
+    @rounds = np.int64(14)
+    @running_time = np.float64(85.59107995033264)
+    @selected_qubits = array([36, 45, 51, 52, 38, 50, 37, 43])
+    @use_resets = np.False_
+    @utc_time_taken = '2024-06-14 14:11:33.570805'
+    decoder_shot_results  shape=(100000, 10) dtype=int32
+      @decoder_registers = array(['DASR', 'DSR', 'MGUEVCNTR_0', 'MGUEVCNTR_1', 'MGUEVCNTR_2',
+       'MGUEVCNTR_3', 'MGUEVCNTR_4', 'SYNG_0_lower', 'SYNG_0_upper',
+       'SYNG_1_lower'], dtype=object)
+    hard_measurements/
+      36  shape=(100000, 14) dtype=uint8
+      37  shape=(100000, 1) dtype=uint8
+      38  shape=(100000, 14) dtype=uint8
+      43  shape=(100000, 1) dtype=uint8
+      45  shape=(100000, 1) dtype=uint8
+      50  shape=(100000, 14) dtype=uint8
+      51  shape=(100000, 1) dtype=uint8
+      52  shape=(100000, 14) dtype=uint8
+    soft_measurements/
+      36  shape=(100000, 14) dtype=complex64
+      37  shape=(100000, 1) dtype=complex64
+      38  shape=(100000, 14) dtype=complex64
+      43  shape=(100000, 1) dtype=complex64
+      45  shape=(100000, 1) dtype=complex64
+      50  shape=(100000, 14) dtype=complex64
+      51  shape=(100000, 1) dtype=complex64
+      52  shape=(100000, 14) dtype=complex64
+  stim_circuits/
+    stim_circuit_0  shape=() dtype=object
+      @distance = np.int64(2)
+      @qubits = array([36, 45, 51, 52, 38, 50, 37, 43])
+circuit_14/
+  qubit_mapping  shape=(8, 3) dtype=int64
+    @columns = array(['coord0', 'coord1', 'qubit_index'], dtype=object)
+  result/
+    @2q gate = 'CZ'
+    @code_type = 'Rotated X and Z'
+    @distance = np.int64(2)
+    @measured_qubits = '[[36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50, 51, 43, 45,... <306 chars>
+    @phase_corrections_added = np.False_
+    @rounds = np.int64(16)
+    @running_time = np.float64(91.77545428276062)
+    @selected_qubits = array([36, 45, 51, 52, 38, 50, 37, 43])
+    @use_resets = np.False_
+    @utc_time_taken = '2024-06-14 14:13:05.424990'
+    decoder_shot_results  shape=(100000, 10) dtype=int32
+      @decoder_registers = array(['DASR', 'DSR', 'MGUEVCNTR_0', 'MGUEVCNTR_1', 'MGUEVCNTR_2',
+       'MGUEVCNTR_3', 'MGUEVCNTR_4', 'SYNG_0_lower', 'SYNG_0_upper',
+       'SYNG_1_lower'], dtype=object)
+    hard_measurements/
+      36  shape=(100000, 16) dtype=uint8
+      37  shape=(100000, 1) dtype=uint8
+      38  shape=(100000, 16) dtype=uint8
+      43  shape=(100000, 1) dtype=uint8
+      45  shape=(100000, 1) dtype=uint8
+      50  shape=(100000, 16) dtype=uint8
+      51  shape=(100000, 1) dtype=uint8
+      52  shape=(100000, 16) dtype=uint8
+    soft_measurements/
+      36  shape=(100000, 16) dtype=complex64
+      37  shape=(100000, 1) dtype=complex64
+      38  shape=(100000, 16) dtype=complex64
+      43  shape=(100000, 1) dtype=complex64
+      45  shape=(100000, 1) dtype=complex64
+      50  shape=(100000, 16) dtype=complex64
+      51  shape=(100000, 1) dtype=complex64
+      52  shape=(100000, 16) dtype=complex64
+  stim_circuits/
+    stim_circuit_0  shape=() dtype=object
+      @distance = np.int64(2)
+      @qubits = array([36, 45, 51, 52, 38, 50, 37, 43])
+circuit_16/
+  qubit_mapping  shape=(8, 3) dtype=int64
+    @columns = array(['coord0', 'coord1', 'qubit_index'], dtype=object)
+  result/
+    @2q gate = 'CZ'
+    @code_type = 'Rotated X and Z'
+    @distance = np.int64(2)
+    @measured_qubits = '[[36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 5... <342 chars>
+    @phase_corrections_added = np.False_
+    @rounds = np.int64(18)
+    @running_time = np.float64(91.56402778625488)
+    @selected_qubits = array([36, 45, 51, 52, 38, 50, 37, 43])
+    @use_resets = np.False_
+    @utc_time_taken = '2024-06-14 14:14:37.057280'
+    decoder_shot_results  shape=(100000, 10) dtype=int32
+      @decoder_registers = array(['DASR', 'DSR', 'MGUEVCNTR_0', 'MGUEVCNTR_1', 'MGUEVCNTR_2',
+       'MGUEVCNTR_3', 'MGUEVCNTR_4', 'SYNG_0_lower', 'SYNG_0_upper',
+       'SYNG_1_lower'], dtype=object)
+    hard_measurements/
+      36  shape=(100000, 18) dtype=uint8
+      37  shape=(100000, 1) dtype=uint8
+      38  shape=(100000, 18) dtype=uint8
+      43  shape=(100000, 1) dtype=uint8
+      45  shape=(100000, 1) dtype=uint8
+      50  shape=(100000, 18) dtype=uint8
+      51  shape=(100000, 1) dtype=uint8
+      52  shape=(100000, 18) dtype=uint8
+    soft_measurements/
+      36  shape=(100000, 18) dtype=complex64
+      37  shape=(100000, 1) dtype=complex64
+      38  shape=(100000, 18) dtype=complex64
+      43  shape=(100000, 1) dtype=complex64
+      45  shape=(100000, 1) dtype=complex64
+      50  shape=(100000, 18) dtype=complex64
+      51  shape=(100000, 1) dtype=complex64
+      52  shape=(100000, 18) dtype=complex64
+  stim_circuits/
+    stim_circuit_0  shape=() dtype=object
+      @distance = np.int64(2)
+      @qubits = array([36, 45, 51, 52, 38, 50, 37, 43])
+circuit_18/
+  qubit_mapping  shape=(8, 3) dtype=int64
+    @columns = array(['coord0', 'coord1', 'qubit_index'], dtype=object)
+  result/
+    @2q gate = 'CZ'
+    @code_type = 'Rotated X and Z'
+    @distance = np.int64(2)
+    @measured_qubits = '[[36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 5... <378 chars>
+    @phase_corrections_added = np.False_
+    @rounds = np.int64(20)
+    @running_time = np.float64(99.79488325119019)
+    @selected_qubits = array([36, 45, 51, 52, 38, 50, 37, 43])
+    @use_resets = np.False_
+    @utc_time_taken = '2024-06-14 14:16:16.941316'
+    decoder_shot_results  shape=(100000, 11) dtype=int32
+      @decoder_registers = array(['DASR', 'DSR', 'MGUEVCNTR_0', 'MGUEVCNTR_1', 'MGUEVCNTR_2',
+       'MGUEVCNTR_3', 'MGUEVCNTR_4', 'SYNG_0_lower', 'SYNG_0_upper',
+       'SYNG_1_lower', 'SYNG_1_upper'], dtype=object)
+    hard_measurements/
+      36  shape=(100000, 20) dtype=uint8
+      37  shape=(100000, 1) dtype=uint8
+      38  shape=(100000, 20) dtype=uint8
+      43  shape=(100000, 1) dtype=uint8
+      45  shape=(100000, 1) dtype=uint8
+      50  shape=(100000, 20) dtype=uint8
+      51  shape=(100000, 1) dtype=uint8
+      52  shape=(100000, 20) dtype=uint8
+    soft_measurements/
+      36  shape=(100000, 20) dtype=complex64
+      37  shape=(100000, 1) dtype=complex64
+      38  shape=(100000, 20) dtype=complex64
+      43  shape=(100000, 1) dtype=complex64
+      45  shape=(100000, 1) dtype=complex64
+      50  shape=(100000, 20) dtype=complex64
+      51  shape=(100000, 1) dtype=complex64
+      52  shape=(100000, 20) dtype=complex64
+  stim_circuits/
+    stim_circuit_0  shape=() dtype=object
+      @distance = np.int64(2)
+      @qubits = array([36, 45, 51, 52, 38, 50, 37, 43])
+circuit_2/
+  qubit_mapping  shape=(8, 3) dtype=int64
+    @columns = array(['coord0', 'coord1', 'qubit_index'], dtype=object)
+  result/
+    @2q gate = 'CZ'
+    @code_type = 'Rotated X and Z'
+    @distance = np.int64(2)
+    @measured_qubits = '[[36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50, 51, 43, 45, 37]]'
+    @phase_corrections_added = np.False_
+    @rounds = np.int64(4)
+    @running_time = np.float64(65.49902534484863)
+    @selected_qubits = array([36, 45, 51, 52, 38, 50, 37, 43])
+    @use_resets = np.False_
+    @utc_time_taken = '2024-06-14 14:04:56.267523'
+    decoder_shot_results  shape=(100000, 8) dtype=int32
+      @decoder_registers = array(['DASR', 'DSR', 'MGUEVCNTR_0', 'MGUEVCNTR_1', 'MGUEVCNTR_2',
+       'MGUEVCNTR_3', 'MGUEVCNTR_4', 'SYNG_0_lower'], dtype=object)
+    hard_measurements/
+      36  shape=(100000, 4) dtype=uint8
+      37  shape=(100000, 1) dtype=uint8
+      38  shape=(100000, 4) dtype=uint8
+      43  shape=(100000, 1) dtype=uint8
+      45  shape=(100000, 1) dtype=uint8
+      50  shape=(100000, 4) dtype=uint8
+      51  shape=(100000, 1) dtype=uint8
+      52  shape=(100000, 4) dtype=uint8
+    soft_measurements/
+      36  shape=(100000, 4) dtype=complex64
+      37  shape=(100000, 1) dtype=complex64
+      38  shape=(100000, 4) dtype=complex64
+      43  shape=(100000, 1) dtype=complex64
+      45  shape=(100000, 1) dtype=complex64
+      50  shape=(100000, 4) dtype=complex64
+      51  shape=(100000, 1) dtype=complex64
+      52  shape=(100000, 4) dtype=complex64
+  stim_circuits/
+    stim_circuit_0  shape=() dtype=object
+      @distance = np.int64(2)
+      @qubits = array([36, 45, 51, 52, 38, 50, 37, 43])
+circuit_20/
+  qubit_mapping  shape=(8, 3) dtype=int64
+    @columns = array(['coord0', 'coord1', 'qubit_index'], dtype=object)
+  result/
+    @2q gate = 'CZ'
+    @code_type = 'Rotated X and Z'
+    @distance = np.int64(2)
+    @measured_qubits = '[[36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 5... <414 chars>
+    @phase_corrections_added = np.False_
+    @rounds = np.int64(22)
+    @running_time = np.float64(103.60328459739685)
+    @selected_qubits = array([36, 45, 51, 52, 38, 50, 37, 43])
+    @use_resets = np.False_
+    @utc_time_taken = '2024-06-14 14:18:00.622331'
+    decoder_shot_results  shape=(100000, 11) dtype=int32
+      @decoder_registers = array(['DASR', 'DSR', 'MGUEVCNTR_0', 'MGUEVCNTR_1', 'MGUEVCNTR_2',
+       'MGUEVCNTR_3', 'MGUEVCNTR_4', 'SYNG_0_lower', 'SYNG_0_upper',
+       'SYNG_1_lower', 'SYNG_1_upper'], dtype=object)
+    hard_measurements/
+      36  shape=(100000, 22) dtype=uint8
+      37  shape=(100000, 1) dtype=uint8
+      38  shape=(100000, 22) dtype=uint8
+      43  shape=(100000, 1) dtype=uint8
+      45  shape=(100000, 1) dtype=uint8
+      50  shape=(100000, 22) dtype=uint8
+      51  shape=(100000, 1) dtype=uint8
+      52  shape=(100000, 22) dtype=uint8
+    soft_measurements/
+      36  shape=(100000, 22) dtype=complex64
+      37  shape=(100000, 1) dtype=complex64
+      38  shape=(100000, 22) dtype=complex64
+      43  shape=(100000, 1) dtype=complex64
+      45  shape=(100000, 1) dtype=complex64
+      50  shape=(100000, 22) dtype=complex64
+      51  shape=(100000, 1) dtype=complex64
+      52  shape=(100000, 22) dtype=complex64
+  stim_circuits/
+    stim_circuit_0  shape=() dtype=object
+      @distance = np.int64(2)
+      @qubits = array([36, 45, 51, 52, 38, 50, 37, 43])
+circuit_22/
+  qubit_mapping  shape=(8, 3) dtype=int64
+    @columns = array(['coord0', 'coord1', 'qubit_index'], dtype=object)
+  result/
+    @2q gate = 'CZ'
+    @code_type = 'Rotated X and Z'
+    @distance = np.int64(2)
+    @measured_qubits = '[[36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 5... <450 chars>
+    @phase_corrections_added = np.False_
+    @rounds = np.int64(24)
+    @running_time = np.float64(105.48310375213623)
+    @selected_qubits = array([36, 45, 51, 52, 38, 50, 37, 43])
+    @use_resets = np.False_
+    @utc_time_taken = '2024-06-14 14:19:46.202322'
+    decoder_shot_results  shape=(100000, 11) dtype=int32
+      @decoder_registers = array(['DASR', 'DSR', 'MGUEVCNTR_0', 'MGUEVCNTR_1', 'MGUEVCNTR_2',
+       'MGUEVCNTR_3', 'MGUEVCNTR_4', 'SYNG_0_lower', 'SYNG_0_upper',
+       'SYNG_1_lower', 'SYNG_1_upper'], dtype=object)
+    hard_measurements/
+      36  shape=(100000, 24) dtype=uint8
+      37  shape=(100000, 1) dtype=uint8
+      38  shape=(100000, 24) dtype=uint8
+      43  shape=(100000, 1) dtype=uint8
+      45  shape=(100000, 1) dtype=uint8
+      50  shape=(100000, 24) dtype=uint8
+      51  shape=(100000, 1) dtype=uint8
+      52  shape=(100000, 24) dtype=uint8
+    soft_measurements/
+      36  shape=(100000, 24) dtype=complex64
+      37  shape=(100000, 1) dtype=complex64
+      38  shape=(100000, 24) dtype=complex64
+      43  shape=(100000, 1) dtype=complex64
+      45  shape=(100000, 1) dtype=complex64
+      50  shape=(100000, 24) dtype=complex64
+      51  shape=(100000, 1) dtype=complex64
+      52  shape=(100000, 24) dtype=complex64
+  stim_circuits/
+    stim_circuit_0  shape=() dtype=object
+      @distance = np.int64(2)
+      @qubits = array([36, 45, 51, 52, 38, 50, 37, 43])
+circuit_24/
+  qubit_mapping  shape=(8, 3) dtype=int64
+    @columns = array(['coord0', 'coord1', 'qubit_index'], dtype=object)
+  result/
+    @2q gate = 'CZ'
+    @code_type = 'Rotated X and Z'
+    @distance = np.int64(2)
+    @measured_qubits = '[[36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 5... <486 chars>
+    @phase_corrections_added = np.False_
+    @rounds = np.int64(26)
+    @running_time = np.float64(111.72171068191528)
+    @selected_qubits = array([36, 45, 51, 52, 38, 50, 37, 43])
+    @use_resets = np.False_
+    @utc_time_taken = '2024-06-14 14:21:38.009893'
+    decoder_shot_results  shape=(100000, 12) dtype=int32
+      @decoder_registers = array(['DASR', 'DSR', 'MGUEVCNTR_0', 'MGUEVCNTR_1', 'MGUEVCNTR_2',
+       'MGUEVCNTR_3', 'MGUEVCNTR_4', 'SYNG_0_lower', 'SYNG_0_upper',
+       'SYNG_1_lower', 'SYNG_1_upper', 'SYNG_2_lower'], dtype=object)
+    hard_measurements/
+      36  shape=(100000, 26) dtype=uint8
+      37  shape=(100000, 1) dtype=uint8
+      38  shape=(100000, 26) dtype=uint8
+      43  shape=(100000, 1) dtype=uint8
+      45  shape=(100000, 1) dtype=uint8
+      50  shape=(100000, 26) dtype=uint8
+      51  shape=(100000, 1) dtype=uint8
+      52  shape=(100000, 26) dtype=uint8
+    soft_measurements/
+      36  shape=(100000, 26) dtype=complex64
+      37  shape=(100000, 1) dtype=complex64
+      38  shape=(100000, 26) dtype=complex64
+      43  shape=(100000, 1) dtype=complex64
+      45  shape=(100000, 1) dtype=complex64
+      50  shape=(100000, 26) dtype=complex64
+      51  shape=(100000, 1) dtype=complex64
+      52  shape=(100000, 26) dtype=complex64
+  stim_circuits/
+    stim_circuit_0  shape=() dtype=object
+      @distance = np.int64(2)
+      @qubits = array([36, 45, 51, 52, 38, 50, 37, 43])
+circuit_4/
+  qubit_mapping  shape=(8, 3) dtype=int64
+    @columns = array(['coord0', 'coord1', 'qubit_index'], dtype=object)
+  result/
+    @2q gate = 'CZ'
+    @code_type = 'Rotated X and Z'
+    @distance = np.int64(2)
+    @measured_qubits = '[[36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50, 51, 43, 45, 37]]'
+    @phase_corrections_added = np.False_
+    @rounds = np.int64(6)
+    @running_time = np.float64(72.73031306266785)
+    @selected_qubits = array([36, 45, 51, 52, 38, 50, 37, 43])
+    @use_resets = np.False_
+    @utc_time_taken = '2024-06-14 14:06:09.061112'
+    decoder_shot_results  shape=(100000, 9) dtype=int32
+      @decoder_registers = array(['DASR', 'DSR', 'MGUEVCNTR_0', 'MGUEVCNTR_1', 'MGUEVCNTR_2',
+       'MGUEVCNTR_3', 'MGUEVCNTR_4', 'SYNG_0_lower', 'SYNG_0_upper'],
+      dtype=object)
+    hard_measurements/
+      36  shape=(100000, 6) dtype=uint8
+      37  shape=(100000, 1) dtype=uint8
+      38  shape=(100000, 6) dtype=uint8
+      43  shape=(100000, 1) dtype=uint8
+      45  shape=(100000, 1) dtype=uint8
+      50  shape=(100000, 6) dtype=uint8
+      51  shape=(100000, 1) dtype=uint8
+      52  shape=(100000, 6) dtype=uint8
+    soft_measurements/
+      36  shape=(100000, 6) dtype=complex64
+      37  shape=(100000, 1) dtype=complex64
+      38  shape=(100000, 6) dtype=complex64
+      43  shape=(100000, 1) dtype=complex64
+      45  shape=(100000, 1) dtype=complex64
+      50  shape=(100000, 6) dtype=complex64
+      51  shape=(100000, 1) dtype=complex64
+      52  shape=(100000, 6) dtype=complex64
+  stim_circuits/
+    stim_circuit_0  shape=() dtype=object
+      @distance = np.int64(2)
+      @qubits = array([36, 45, 51, 52, 38, 50, 37, 43])
+circuit_6/
+  qubit_mapping  shape=(8, 3) dtype=int64
+    @columns = array(['coord0', 'coord1', 'qubit_index'], dtype=object)
+  result/
+    @2q gate = 'CZ'
+    @code_type = 'Rotated X and Z'
+    @distance = np.int64(2)
+    @measured_qubits = '[[36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50, 51, 43, 45, 37]]'
+    @phase_corrections_added = np.False_
+    @rounds = np.int64(8)
+    @running_time = np.float64(78.44436860084534)
+    @selected_qubits = array([36, 45, 51, 52, 38, 50, 37, 43])
+    @use_resets = np.False_
+    @utc_time_taken = '2024-06-14 14:07:27.543631'
+    decoder_shot_results  shape=(100000, 9) dtype=int32
+      @decoder_registers = array(['DASR', 'DSR', 'MGUEVCNTR_0', 'MGUEVCNTR_1', 'MGUEVCNTR_2',
+       'MGUEVCNTR_3', 'MGUEVCNTR_4', 'SYNG_0_lower', 'SYNG_0_upper'],
+      dtype=object)
+    hard_measurements/
+      36  shape=(100000, 8) dtype=uint8
+      37  shape=(100000, 1) dtype=uint8
+      38  shape=(100000, 8) dtype=uint8
+      43  shape=(100000, 1) dtype=uint8
+      45  shape=(100000, 1) dtype=uint8
+      50  shape=(100000, 8) dtype=uint8
+      51  shape=(100000, 1) dtype=uint8
+      52  shape=(100000, 8) dtype=uint8
+    soft_measurements/
+      36  shape=(100000, 8) dtype=complex64
+      37  shape=(100000, 1) dtype=complex64
+      38  shape=(100000, 8) dtype=complex64
+      43  shape=(100000, 1) dtype=complex64
+      45  shape=(100000, 1) dtype=complex64
+      50  shape=(100000, 8) dtype=complex64
+      51  shape=(100000, 1) dtype=complex64
+      52  shape=(100000, 8) dtype=complex64
+  stim_circuits/
+    stim_circuit_0  shape=() dtype=object
+      @distance = np.int64(2)
+      @qubits = array([36, 45, 51, 52, 38, 50, 37, 43])
+circuit_8/
+  qubit_mapping  shape=(8, 3) dtype=int64
+    @columns = array(['coord0', 'coord1', 'qubit_index'], dtype=object)
+  result/
+    @2q gate = 'CZ'
+    @code_type = 'Rotated X and Z'
+    @distance = np.int64(2)
+    @measured_qubits = '[[36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50], [36, 38, 52, 50, 51, 43, 45, 37]]'
+    @phase_corrections_added = np.False_
+    @rounds = np.int64(10)
+    @running_time = np.float64(80.18303203582764)
+    @selected_qubits = array([36, 45, 51, 52, 38, 50, 37, 43])
+    @use_resets = np.False_
+    @utc_time_taken = '2024-06-14 14:08:47.779040'
+    decoder_shot_results  shape=(100000, 9) dtype=int32
+      @decoder_registers = array(['DASR', 'DSR', 'MGUEVCNTR_0', 'MGUEVCNTR_1', 'MGUEVCNTR_2',
+       'MGUEVCNTR_3', 'MGUEVCNTR_4', 'SYNG_0_lower', 'SYNG_0_upper'],
+      dtype=object)
+    hard_measurements/
+      36  shape=(100000, 10) dtype=uint8
+      37  shape=(100000, 1) dtype=uint8
+      38  shape=(100000, 10) dtype=uint8
+      43  shape=(100000, 1) dtype=uint8
+      45  shape=(100000, 1) dtype=uint8
+      50  shape=(100000, 10) dtype=uint8
+      51  shape=(100000, 1) dtype=uint8
+      52  shape=(100000, 10) dtype=uint8
+    soft_measurements/
+      36  shape=(100000, 10) dtype=complex64
+      37  shape=(100000, 1) dtype=complex64
+      38  shape=(100000, 10) dtype=complex64
+      43  shape=(100000, 1) dtype=complex64
+      45  shape=(100000, 1) dtype=complex64
+      50  shape=(100000, 10) dtype=complex64
+      51  shape=(100000, 1) dtype=complex64
+      52  shape=(100000, 10) dtype=complex64
+  stim_circuits/
+    stim_circuit_0  shape=() dtype=object
+      @distance = np.int64(2)
+      @qubits = array([36, 45, 51, 52, 38, 50, 37, 43])
+session_data/
+  experiment_description  shape=() dtype=object
+  qpu_name  shape=() dtype=object
+  utc_time  shape=() dtype=object

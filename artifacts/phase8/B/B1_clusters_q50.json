@@ -1,0 +1,193 @@
+{
+ "qubit": 50,
+ "data": "ff reference_data (2024-07-17)",
+ "stored_threshold_real": -1.0262339115142822,
+ "cluster0": {
+  "centre_along": -1.9027950650121137,
+  "width_along": 0.4713614478555673,
+  "centre_across": -0.31010565161705017,
+  "width_across": 0.48004716634750366
+ },
+ "cluster1": {
+  "centre_along": 0.17707638336068915,
+  "width_along": 0.4723297148305775,
+  "centre_across": -0.23596934974193573,
+  "width_across": 0.4809650778770447
+ },
+ "separation": 2.0798714483728027,
+ "separation_in_widths": 4.407949402540991,
+ "midpoint": -0.8628593408257123,
+ "threshold_minus_midpoint_in_widths": -0.3462458421747571,
+ "gaussian_overlap_error_at_stored_threshold": {
+  "prep0_read1": 0.03146845571633982,
+  "prep1_read0": 0.005423235584523805
+ },
+ "mixture_weights_prepared0_(G0,G1,between)": [
+  0.9973809661544945,
+  0.0006967827663088402,
+  0.0019222510791965528
+ ],
+ "mixture_weights_prepared1_(G0,G1,between)": [
+  0.013368268903928017,
+  0.9054825003828788,
+  0.08114923071319319
+ ],
+ "confusion_measurement_fidelity_10k": {
+  "P(M=0|S=0)": 0.9672,
+  "P(M=1|S=0)": 0.0328,
+  "P(M=0|S=1)": 0.0534,
+  "P(M=1|S=1)": 0.9466
+ },
+ "confusion_pooled_with_double_first_reading_20k": {
+  "P(M=0|S=0)": 0.9672,
+  "P(M=1|S=0)": 0.0328,
+  "P(M=0|S=1)": 0.05179999999999996,
+  "P(M=1|S=1)": 0.9482
+ },
+ "confusion_double_measurement_first_reading_10k": {
+  "P(M=0|S=0)": 0.9672,
+  "P(M=1|S=0)": 0.0328,
+  "P(M=0|S=1)": 0.05020000000000002,
+  "P(M=1|S=1)": 0.9498
+ },
+ "assignment_error": {
+  "prep0_read1": [
+   0.0328,
+   0.029484462638485878,
+   0.03647435862073917
+  ],
+  "prep1_read0": [
+   0.0534,
+   0.049162345412768274,
+   0.05798065453237279
+  ],
+  "assignment_fidelity_1-(e0+e1)/2": 0.9569000000000001
+ },
+ "figS4d_check_excited_population_vs_delay": {
+  "published_csv": [
+   [
+    0.0,
+    0.9491
+   ],
+   [
+    0.7999999999999999,
+    0.8948
+   ],
+   [
+    1.5999999999999999,
+    0.847
+   ],
+   [
+    2.4,
+    0.812
+   ],
+   [
+    3.1999999999999997,
+    0.762
+   ],
+   [
+    4.0,
+    0.719
+   ],
+   [
+    4.8,
+    0.682
+   ],
+   [
+    5.6,
+    0.656
+   ],
+   [
+    6.3999999999999995,
+    0.609
+   ],
+   [
+    7.199999999999999,
+    0.584
+   ],
+   [
+    8.0,
+    0.557
+   ],
+   [
+    8.8,
+    0.521
+   ],
+   [
+    9.6,
+    0.506
+   ]
+  ],
+  "recomputed_from_hard_bits": [
+   [
+    0.0,
+    0.9491
+   ],
+   [
+    0.7999999999999999,
+    0.8948
+   ],
+   [
+    1.5999999999999999,
+    0.8474
+   ],
+   [
+    2.4,
+    0.8122
+   ],
+   [
+    3.1999999999999997,
+    0.7621
+   ],
+   [
+    4.0,
+    0.7188
+   ],
+   [
+    4.8,
+    0.6824
+   ],
+   [
+    5.6,
+    0.6559
+   ],
+   [
+    6.3999999999999995,
+    0.6089
+   ],
+   [
+    7.199999999999999,
+    0.5838
+   ],
+   [
+    8.0,
+    0.5572
+   ],
+   [
+    8.8,
+    0.5208
+   ],
+   [
+    9.6,
+    0.5058
+   ]
+  ],
+  "max_abs_difference": 0.00040000000000006697
+ },
+ "figS4e_note": "The paper gives Fig. S4e only as a plot; no numeric values in the text or in the Zenodo text files. The matrix above is recomputed from the same shots. Indirect check: the published Fig. S4d point at zero delay (0.9491) equals P(M=1|S=1) from delays/delay_0, and measurement_fidelity gives 0.9466.",
+ "T1_fit_us": {
+  "free_offset": {
+   "A": 0.8657922515931619,
+   "T1": 13.189229509428568,
+   "B": 0.08268645269839997,
+   "T1_err": 1.0252420373331979
+  },
+  "offset_fixed_to_P(read1|prep0)": {
+   "A": 0.9148312727504583,
+   "T1": 14.214563918653138,
+   "T1_err": 0.11155791780865021
+  },
+  "paper": "A=0.87+-0.05, T1=13+-1 us, B=0.08+-0.05",
+  "note": "delays span only 0 to 9.6 us, so T1 and the offset are strongly correlated"
+ }
+}
