@@ -1,0 +1,47 @@
+{
+ "key": "ff",
+ "group": "circuit_3",
+ "rounds": 5,
+ "shots": 1000,
+ "compare": {
+  "hard_circuit": {
+   "phase9": 0.363,
+   "phase8": 0.363,
+   "diff": 0.0,
+   "se": 0.015206281596761254,
+   "within_3se": true
+  },
+  "hard_pairwise": {
+   "phase9": 0.346,
+   "phase8": 0.346,
+   "diff": 0.0,
+   "se": 0.015042739112276061,
+   "within_3se": true
+  },
+  "soft_replace": {
+   "phase9": 0.335,
+   "phase8": 0.335,
+   "diff": 0.0,
+   "se": 0.014925649064613574,
+   "within_3se": true
+  },
+  "soft_combine": {
+   "phase9": 0.328,
+   "phase8": 0.328,
+   "diff": 0.0,
+   "se": 0.014846413708367418,
+   "within_3se": true
+  },
+  "soft_circuit": {
+   "phase9": 0.348,
+   "phase8": 0.348,
+   "diff": 0.0,
+   "se": 0.015063067416698366,
+   "within_3se": true
+  }
+ },
+ "match": true,
+ "max_abs_diff": 0.0,
+ "runtime_s": 0.3,
+ "procs": 24
+}
