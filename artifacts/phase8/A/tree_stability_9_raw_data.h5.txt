@@ -1,0 +1,47 @@
+circuit_26/
+  qubit_mapping  shape=(9, 3) dtype=int64
+    @columns = array(['coord0', 'coord1', 'qubit_index'], dtype=object)
+  result/
+    @2q gate = 'CZ'
+    @code_type = 'Rotated X and Z'
+    @data_qubits_to_flip = array([], dtype=float64)
+    @dd_mcm_sequence = 'NONE'
+    @dd_mid_round_sequence = 'NONE'
+    @dd_mid_round_strategy = 'NONE'
+    @distance = np.int64(2)
+    @half stability = np.False_
+    @measured_qubits = '[[36, 38, 52, 50, 44], [36, 38, 52, 50, 44], [36, 38, 52, 50, 44], [36, 38, 52, 50, 44], [36, 38, 52, 50, 44], [36, 38, 52, 50, 44], [36, 38, 52, 50, 44], [36, 38, 52, 50, 44], [36, 38, 52, 50, 44], [36, 38, 52, 50, 44], [36, 38, 52, 50, 44], [36, 38, 52, 50, 44], [36, 38, 52, 50, 44], [36, 38, 52,... <634 chars>
+    @pauli_basis = 'X'
+    @rounds = np.int64(28)
+    @running_time = np.float64(54.653098344802856)
+    @selected_qubits = array([36, 45, 51, 52, 38, 50, 37, 44, 43])
+    @use_resets = np.False_
+    @utc_time_taken = '2024-05-09 08:08:16.973363'
+    hard_measurements/
+      36  shape=(100000, 28) dtype=uint8
+      37  shape=(100000, 1) dtype=uint8
+      38  shape=(100000, 28) dtype=uint8
+      43  shape=(100000, 1) dtype=uint8
+      44  shape=(100000, 28) dtype=uint8
+      45  shape=(100000, 1) dtype=uint8
+      50  shape=(100000, 28) dtype=uint8
+      51  shape=(100000, 1) dtype=uint8
+      52  shape=(100000, 28) dtype=uint8
+    soft_measurements/
+      36  shape=(100000, 28) dtype=complex64
+      37  shape=(100000, 1) dtype=complex64
+      38  shape=(100000, 28) dtype=complex64
+      43  shape=(100000, 1) dtype=complex64
+      44  shape=(100000, 28) dtype=complex64
+      45  shape=(100000, 1) dtype=complex64
+      50  shape=(100000, 28) dtype=complex64
+      51  shape=(100000, 1) dtype=complex64
+      52  shape=(100000, 28) dtype=complex64
+  stim_circuits/
+    stim_circuit_0  shape=() dtype=object
+      @distance = np.int64(2)
+      @qubits = array([36, 45, 51, 52, 38, 50, 37, 44, 43])
+session_data/
+  experiment_description  shape=() dtype=object
+  qpu_name  shape=() dtype=object
+  utc_time  shape=() dtype=object
