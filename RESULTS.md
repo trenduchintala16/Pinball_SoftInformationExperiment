@@ -1859,3 +1859,587 @@ re-weighting in a full matching decoder lowers the logical error probability by 
 ![off-axis cluster and soft decoding](artifacts/phase8/plots/CD_leak_and_decoding.png)
 
 <!-- PHASE8:END -->
+
+---
+
+# Phase 7: a Pinball-style predecoder on real Willow data, and the source of the Rigetti leakage
+
+Branch `real-data` (off `real-soft`). Code: `real_data/` (Willow: `pinball_g.py`, `willow_run.py`,
+`summarize_phase7.py`; Rigetti: `rigetti_leak.py`, `rigetti_summary.py`; tables and plots: `make_tables.py`,
+`make_plots.py`). Per-configuration results: `artifacts/phase7/willow/<source>/` (one JSON per configuration,
+1,848 files), `artifacts/phase7/D/` (one per Rigetti run, 19 files). Summaries:
+`artifacts/phase7/summary_willow.json`, `summary_rigetti.json`, `tables.md`. Predictions written before the runs:
+`docs/phase7_predictions.md` (commit 298bd89). Rule derivation: `docs/pinball_g.md`. Readout settings from the
+Rigetti paper: `docs/phase7_readout_settings.md`.
+
+Words used below. *Block*: d consecutive rounds of a run. *Resolved*: Pinball-G cleared every flag in the block.
+*Forwarded*: not resolved, so the run goes to the full decoder. *Coverage*: share of blocks resolved. *MWPM*:
+minimum-weight perfect matching, the reference decoder. *Prior*: the error probabilities the decoder assumes.
+*Rung*: one of the benchmark's four synthetic noise models for the same circuits. *Convention (i)*: only the
+detectors connected to the logical observable; *(ii)*: all detectors. *LER per cycle*: logical error rate per
+round, the leaderboard's definition.
+
+## Setup and validation
+
+- **Data.** Willow data came from the Hugging Face dataset `ShayManor/willow-surface-code-detection-events`
+  (revision 79ea4cbb): 2.33 GB in 2,102 files, checked before download. It contains what was needed for all
+  420 configurations: the ideal circuits, the SI1000-noisy circuits, detection events with observable flips,
+  and both shipped priors (SI1000 and Google's RL-tuned one). The Zenodo release (5.72 GB for the 105-qubit
+  file) was therefore not downloaded. Raw data are in `real_data/data/` (git-ignored). The benchmark repository
+  was cloned to `/data/tara/sim2real-decoder-benchmark` (symlinked from `~`) and not modified.
+- **One dependency outside the brief.** The repository's `fit` rung imports a `NoiseModel` class from
+  NVIDIA/Ising-Decoding. Only that repository's code (no weights, no decoder) was cloned at the commit the
+  benchmark pins, into `real_data/data/third_party/`.
+- **MWPM gate.** d = 3, Z basis, patch q4_5, 10 rounds, 50,000 shots, SI1000 prior: **3,635** logical errors,
+  equal to the README, and identical shot by shot to the stored outcomes. Over all 84 leaderboard
+  configurations (rounds 10, 13, 30) the error count equals the stored one in 84 of 84 for the SI1000 prior and
+  84 of 84 for the RL-tuned prior. The resulting leaderboard numbers are reproduced exactly: 9.947 / 6.219 /
+  3.661 (SI1000) and 9.517 / 6.013 / 3.547 (RL-tuned) at d = 3 / 5 / 7, in units of 1e-3 per cycle.
+- **Generator gate.** Pinball-G applied to the standard Stim circuit (SI1000, p = 1e-3, d rounds, 20,000 shots,
+  same shots as upstream Pinball): 97.80% against upstream 97.63% at d = 5, and 92.78% against 92.28% at d = 7
+  (phase 2: 97.6% and 92.4%). Inside the 1-point tolerance. The two rule sets contain the same templates and
+  the same number of stages; the remaining 0.2 to 0.5 points come from the order in which conflicting rules
+  fire (attributed by elimination, not isolated). Details in `docs/pinball_g.md`.
+- **Rules for Google's circuit.** Same five classes and the same number of rule templates as the standard
+  circuit (d = 7, convention (i): 24 time, 35 space, 35 spacetime, 18 hook, 8 boundary), on a lattice rotated by
+  45 degrees. 6 stages at d = 3, 9 at d = 5, 9 or 10 at d = 7 (10 or 11 with the RL-tuned prior). No edge spans
+  more than two rounds.
+- **Why the NVIDIA predecoder does badly on the leaderboard** (from arXiv:2609.04557, sections V-F and VI-C, as
+  read through a fetch of the arXiv HTML): the authors attribute it to a mismatch that is not about hardware
+  noise, namely that the released models were trained on synthetic noise for a different lattice layout and
+  for receptive fields (9 and 13) wider than the d <= 7 codes, and are fed Willow data through a mapping onto
+  that layout. They reach this by elimination, since the same gap appears on all four synthetic rungs and under
+  all four orientations; they do not test the layout explanation directly.
+- **Deviations from the brief.** (1) The `syndrome` rung was run for rounds 1 to 70 only (168 of 420
+  configurations). The repository's estimator for that rung is quadratic in the number of error mechanisms:
+  96 s at d = 7 and 30 rounds, 385 s at 70 rounds, hours at 250. Real data restricted to the same rounds are
+  shown beside it. (2) Synthetic rungs use 50,000 shots per configuration (as the brief asks), sampled with the
+  repository's seed rule, so they are not the repository's stored 20,000-shot samples. (3) The burst
+  indicator is reported with two definitions of z, because the literal one fires in most runs (see C4).
+- **Compute.** Willow: 19.4 core-hours, 49 minutes on 24 workers, 0 failures. Rigetti: about 5 core-hours, 19
+  processes. No GPU. Total wall time about 70 minutes of the 3.5-hour budget.
+
+## Q1. Coverage and accuracy on real Willow data
+
+#### T1. Per-block coverage on real Willow data (C1)
+
+All patches, both bases, all 15 round counts (1 to 250) pooled; blocks of d rounds. Range = lowest and highest (patch, basis).
+
+| d | patches x bases | prior | convention | per-block coverage | range over patches and bases | forwarded blocks | first / middle / last block | stages |
+|---|---|---|---|---|---|---|---|---|
+| 3 | 18 | SI1000 | (i) observable-connected | 100.00% | 100.0% to 100.0% | 0.00% | 100.0% / 100.0% / 100.0% | 6 |
+| 3 | 18 | SI1000 | (ii) all detectors | 100.00% | 100.0% to 100.0% | 0.00% | 100.0% / 100.0% / 100.0% | 6 |
+| 3 | 18 | RL-tuned | (i) observable-connected | 100.00% | 100.0% to 100.0% | 0.00% | 100.0% / 100.0% / 100.0% | 6 |
+| 3 | 18 | RL-tuned | (ii) all detectors | 100.00% | 100.0% to 100.0% | 0.00% | 100.0% / 100.0% / 100.0% | 6 |
+| 5 | 8 | SI1000 | (i) observable-connected | 80.02% | 78.1% to 82.4% | 19.98% | 83.8% / 79.9% / 77.1% | 9 |
+| 5 | 8 | SI1000 | (ii) all detectors | 66.12% | 64.1% to 68.8% | 33.88% | 73.4% / 65.7% / 66.3% | 9 |
+| 5 | 8 | RL-tuned | (i) observable-connected | 80.09% | 77.9% to 82.8% | 19.91% | 83.9% / 80.0% / 77.2% | 9, 10 |
+| 5 | 8 | RL-tuned | (ii) all detectors | 66.16% | 64.1% to 69.0% | 33.84% | 73.5% / 65.7% / 66.4% | 9, 10 |
+| 7 | 2 | SI1000 | (i) observable-connected | 45.96% | 45.2% to 46.7% | 54.04% | 51.0% / 44.7% / 57.9% | 9, 10 |
+| 7 | 2 | SI1000 | (ii) all detectors | 24.70% | 24.6% to 24.8% | 75.30% | 30.5% / 22.7% / 45.5% | 9, 10 |
+| 7 | 2 | RL-tuned | (i) observable-connected | 46.03% | 45.2% to 46.8% | 53.97% | 51.1% / 44.7% / 58.0% | 10, 11 |
+| 7 | 2 | RL-tuned | (ii) all detectors | 24.86% | 24.9% to 24.9% | 75.14% | 30.7% / 22.9% / 45.7% | 10, 11 |
+
+- **d = 3: 100% by construction.** Every check has a boundary rule, so every pattern is cleared and nothing is
+  ever forwarded. The predecoder decides every run alone. Its cost is accuracy only (table T4).
+- **d = 5: 80.0%** of blocks resolved (convention (i)); **d = 7: 46.0%**. With all detectors: 66.1% and 24.7%.
+- The prior used to order the rules makes no difference to coverage (RL-tuned: 80.1%, 46.0%).
+- "Last block" is often a partial block (for example 30 rounds at d = 7 leaves 2 rounds), which is why it
+  resolves more often than a middle block.
+
+#### T4. Accuracy: Pinball-G + MWPM against MWPM alone, same shots (C1, C2)
+
+Rounds 10, 13, 30; all patches; both bases; 50,000 shots per configuration. LER per cycle = mean over configurations of (1 - (1 - 2 LER)^(1/rounds)) / 2 (the leaderboard's definition), in units of 1e-3. Discordant = shots where exactly one of the two is wrong. MWPM uses the prior named in the column; the Pinball-G rules use the SI1000 prior except in the RL row.
+
+| d | source | prior (MWPM) | convention | runs fully resolved | wrong-resolved rate | MWPM error rate on those same runs | LER/cycle MWPM | LER/cycle Pinball-G + MWPM | ratio | discordant: P-G wrong / MWPM wrong | z |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 3 | real Willow | SI1000 | (i) | 100.00% | 15.37% (415,116) | 14.50% | 9.947 | 10.729 | 1.079 +- 0.001 | 99,549 / 75,818 | +56.7 |
+| 3 | real Willow | RL-tuned | (i) | 100.00% | 15.41% (416,147) | 14.02% | 9.517 | 10.762 | 1.131 +- 0.001 | 126,107 / 88,365 | +81.5 |
+| 3 | real Willow | SI1000 | (ii) | 100.00% | 15.37% (415,116) | 14.50% | 9.947 | 10.729 | 1.079 +- 0.001 | 99,549 / 75,818 | +56.7 |
+| 3 | `uniform` | SI1000 | (i) | 100.00% | 14.29% (385,741) | 13.57% | 9.102 | 9.691 | 1.065 +- 0.001 | 95,641 / 76,385 | +46.4 |
+| 3 | `si1000` | SI1000 | (i) | 100.00% | 2.97% (80,178) | 2.38% | 1.381 | 1.730 | 1.253 +- 0.003 | 27,531 / 11,652 | +80.2 |
+| 3 | `fit` | SI1000 | (i) | 100.00% | 13.08% (353,229) | 11.89% | 7.885 | 8.849 | 1.122 +- 0.001 | 97,573 / 65,382 | +79.7 |
+| 3 | `syndrome` | SI1000 | (i) | 100.00% | 12.46% (336,300) | 11.51% | 7.434 | 8.192 | 1.102 +- 0.001 | 92,097 / 66,643 | +63.9 |
+| 3 | `fit` | rung's own DEM | (i) | 100.00% | 13.08% (353,229) | 11.70% | 7.742 | 8.849 | 1.143 +- 0.001 | 101,551 / 64,270 | +91.6 |
+| 3 | `fit` | SI1000 | (ii) | 100.00% | 13.08% (353,229) | 11.89% | 7.885 | 8.849 | 1.122 +- 0.001 | 97,573 / 65,382 | +79.7 |
+| 5 | real Willow | SI1000 | (i) | 50.24% | 4.49% (27,060) | 3.74% | 6.219 | 6.539 | 1.051 +- 0.001 | 8,932 / 4,416 | +39.1 |
+| 5 | real Willow | RL-tuned | (i) | 50.45% | 4.82% (29,181) | 3.71% | 6.013 | 6.486 | 1.079 +- 0.001 | 11,664 / 4,929 | +52.3 |
+| 5 | real Willow | SI1000 | (ii) | 33.50% | 3.31% (13,293) | 2.67% | 6.219 | 6.415 | 1.031 +- 0.001 | 4,642 / 2,066 | +31.5 |
+| 5 | `uniform` | SI1000 | (i) | 40.67% | 8.12% (39,627) | 6.63% | 10.686 | 11.286 | 1.056 +- 0.001 | 13,812 / 6,536 | +51.0 |
+| 5 | `si1000` | SI1000 | (i) | 88.86% | 0.39% (4,165) | 0.20% | 0.284 | 0.382 | 1.346 +- 0.009 | 2,458 / 468 | +36.8 |
+| 5 | `fit` | SI1000 | (i) | 56.72% | 3.96% (26,977) | 3.07% | 4.602 | 4.987 | 1.084 +- 0.001 | 10,694 / 4,612 | +49.2 |
+| 5 | `syndrome` | SI1000 | (i) | 54.40% | 4.16% (27,179) | 3.09% | 4.773 | 5.234 | 1.097 +- 0.001 | 11,459 / 4,476 | +55.3 |
+| 5 | `fit` | rung's own DEM | (i) | 56.72% | 3.96% (26,977) | 3.09% | 4.619 | 4.998 | 1.082 +- 0.001 | 9,331 / 3,370 | +52.9 |
+| 5 | `fit` | SI1000 | (ii) | 39.45% | 3.09% (14,643) | 2.30% | 4.602 | 4.858 | 1.056 +- 0.001 | 6,126 / 2,383 | +40.6 |
+| 7 | real Willow | SI1000 | (i) | 22.00% | 0.64% (421) | 0.56% | 3.661 | 3.676 | 1.004 +- 0.001 | 89 / 38 | +4.5 |
+| 7 | real Willow | RL-tuned | (i) | 22.05% | 0.62% (411) | 0.54% | 3.547 | 3.563 | 1.005 +- 0.001 | 101 / 45 | +4.6 |
+| 7 | real Willow | SI1000 | (ii) | 9.99% | 0.33% (100) | 0.28% | 3.661 | 3.666 | 1.001 +- 0.000 | 23 / 8 | +2.7 |
+| 7 | `uniform` | SI1000 | (i) | 10.86% | 2.14% (697) | 2.06% | 11.030 | 11.040 | 1.001 +- 0.000 | 134 / 109 | +1.6 |
+| 7 | `si1000` | SI1000 | (i) | 75.73% | 0.02% (43) | 0.01% | 0.056 | 0.061 | 1.078 +- 0.016 | 22 / 2 | +4.1 |
+| 7 | `fit` | SI1000 | (i) | 26.92% | 0.53% (424) | 0.45% | 2.673 | 2.691 | 1.007 +- 0.001 | 128 / 66 | +4.5 |
+| 7 | `syndrome` | SI1000 | (i) | 25.01% | 0.60% (447) | 0.51% | 2.852 | 2.872 | 1.007 +- 0.001 | 118 / 55 | +4.8 |
+| 7 | `fit` | rung's own DEM | (i) | 26.92% | 0.53% (424) | 0.44% | 2.623 | 2.642 | 1.007 +- 0.001 | 103 / 33 | +6.0 |
+| 7 | `fit` | SI1000 | (ii) | 12.78% | 0.32% (124) | 0.28% | 2.673 | 2.678 | 1.002 +- 0.001 | 35 / 19 | +2.2 |
+
+#### T4b. The same by round count, real Willow and `fit`, SI1000 prior, convention (i)
+
+| d | source | rounds | runs fully resolved | wrong-resolved rate | MWPM error rate on those runs | LER/cycle MWPM (1e-3) | LER/cycle P-G + MWPM (1e-3) | ratio |
+|---|---|---|---|---|---|---|---|---|
+| 3 | real Willow | 10 | 100.00% | 9.18% (82,594 of 900,000) | 8.50% | 9.284 | 10.098 | 1.088 |
+| 3 | real Willow | 13 | 100.00% | 11.84% (106,543 of 900,000) | 10.99% | 9.512 | 10.353 | 1.088 |
+| 3 | real Willow | 30 | 100.00% | 25.11% (225,979 of 900,000) | 24.00% | 11.044 | 11.737 | 1.063 |
+| 3 | `fit` | 10 | 100.00% | 7.96% (71,617 of 900,000) | 7.17% | 7.700 | 8.623 | 1.120 |
+| 3 | `fit` | 13 | 100.00% | 10.28% (92,562 of 900,000) | 9.24% | 7.832 | 8.821 | 1.126 |
+| 3 | `fit` | 30 | 100.00% | 21.01% (189,050 of 900,000) | 19.26% | 8.123 | 9.103 | 1.121 |
+| 5 | real Willow | 10 | 66.19% | 2.96% (7,835 of 264,762) | 2.40% | 5.670 | 6.085 | 1.073 |
+| 5 | real Willow | 13 | 58.60% | 3.82% (8,946 of 234,411) | 3.11% | 5.769 | 6.138 | 1.064 |
+| 5 | real Willow | 30 | 25.94% | 9.91% (10,279 of 103,745) | 8.59% | 7.219 | 7.393 | 1.024 |
+| 5 | `fit` | 10 | 71.31% | 2.59% (7,395 of 285,230) | 1.99% | 4.440 | 4.905 | 1.105 |
+| 5 | `fit` | 13 | 63.93% | 3.35% (8,565 of 255,713) | 2.58% | 4.576 | 5.000 | 1.093 |
+| 5 | `fit` | 30 | 34.94% | 7.88% (11,017 of 139,748) | 6.16% | 4.790 | 5.057 | 1.056 |
+| 7 | real Willow | 10 | 36.27% | 0.52% (190 of 36,272) | 0.45% | 3.157 | 3.184 | 1.008 |
+| 7 | real Willow | 13 | 26.17% | 0.63% (166 of 26,173) | 0.57% | 3.443 | 3.458 | 1.004 |
+| 7 | real Willow | 30 | 3.56% | 1.83% (65 of 3,556) | 1.60% | 4.381 | 4.385 | 1.001 |
+| 7 | `fit` | 10 | 42.14% | 0.42% (178 of 42,139) | 0.37% | 2.521 | 2.547 | 1.010 |
+| 7 | `fit` | 13 | 31.73% | 0.48% (152 of 31,729) | 0.39% | 2.625 | 2.649 | 1.009 |
+| 7 | `fit` | 30 | 6.88% | 1.37% (94 of 6,878) | 1.24% | 2.873 | 2.877 | 1.001 |
+
+- Real Willow, SI1000 prior, convention (i): LER per cycle rises from 9.95 to 10.73 at d = 3 (x1.079), from
+  6.22 to 6.54 at d = 5 (x1.051), and from 3.661 to 3.676 at d = 7 (x1.004).
+- At d = 7 the penalty is small because only 22% of runs are decided by the predecoder at all (36% at 10
+  rounds, 3.6% at 30 rounds). On the runs it does decide, it is wrong in 0.64% against MWPM's 0.56% on the same
+  runs (89 against 38 discordant shots).
+- With the RL-tuned prior MWPM gets better and Pinball-G does not, so the ratio grows (x1.131, x1.079, x1.005).
+  The predecoder cannot use better weights; it only uses the order of the rules.
+
+![accuracy](artifacts/phase7/plots/willow_ler.png)
+
+## Q2. Sim-to-real gap
+
+#### T2. Sim-to-real table: per-block coverage (C2)
+
+Pinball-G rules from the SI1000 prior in every column. Real and the rungs use the same circuits and 50,000 shots per configuration. `syndrome` was run for rounds 1 to 70 only (6 of 15 round counts); the matching real number is in the last column.
+
+| d | convention | real Willow | `uniform` | `si1000` | `fit` | real minus `fit` (points) | `syndrome` (rounds <= 70) | real (rounds <= 70) |
+|---|---|---|---|---|---|---|---|---|
+| 3 | (i) | 100.00% | 100.00% | 100.00% | 100.00% | +0.00 (per patch and basis +0.00 +- 0.00, n = 18; range +0.0 to +0.0) | 100.00% | 100.00% |
+| 3 | (ii) | 100.00% | 100.00% | 100.00% | 100.00% | +0.00 (per patch and basis +0.00 +- 0.00, n = 18; range +0.0 to +0.0) | 100.00% | 100.00% |
+| 5 | (i) | 80.02% | 72.63% | 96.44% | 83.28% | -3.26 (per patch and basis -3.26 +- 0.28, n = 8; range -4.6 to -2.4) | 82.59% | 80.70% |
+| 5 | (ii) | 66.12% | 56.03% | 93.28% | 71.03% | -4.91 (per patch and basis -4.91 +- 0.27, n = 8; range -6.1 to -4.1) | 70.56% | 68.01% |
+| 7 | (i) | 45.96% | 27.95% | 88.58% | 52.27% | -6.31 (per patch and basis -6.31 +- 0.85, n = 2; range -7.2 to -5.5) | 52.88% | 50.36% |
+| 7 | (ii) | 24.70% | 11.30% | 79.28% | 30.38% | -5.68 (per patch and basis -5.68 +- 0.13, n = 2; range -5.8 to -5.6) | 33.29% | 31.49% |
+
+#### T3. Coverage by run length, convention (i), SI1000 prior
+
+| d | source | 10 | 13 | 30 | 50 | 90 | 130 | 170 | 210 | 250 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 5 | real Willow | 81.1% | 83.3% | 79.3% | 80.8% | 78.0% | 79.8% | 79.7% | 80.3% | 80.7% |
+| 5 | `fit` | 84.2% | 85.8% | 83.4% | 83.3% | 83.3% | 83.2% | 83.2% | 83.2% | 83.2% |
+| 5 | `si1000` | 96.7% | 97.0% | 96.5% | 96.5% | 96.4% | 96.4% | 96.4% | 96.4% | 96.4% |
+| 7 | real Willow | 59.3% | 50.2% | 50.4% | 50.9% | 42.3% | 45.9% | 45.6% | 45.4% | 46.6% |
+| 7 | `fit` | 63.9% | 55.2% | 57.5% | 56.0% | 51.7% | 52.0% | 52.2% | 51.1% | 51.4% |
+| 7 | `si1000` | 91.8% | 89.7% | 90.0% | 89.5% | 88.4% | 88.5% | 88.5% | 88.2% | 88.3% |
+
+![coverage, real against rungs](artifacts/phase7/plots/willow_coverage_sim2real.png)
+![coverage by run length](artifacts/phase7/plots/willow_coverage_by_rounds.png)
+
+- **Coverage on real data is lower than on the best synthetic model.** Against the `fit` rung (25 parameters
+  per patch, fitted to the same detection statistics): 0 points at d = 3, **-3.3 +- 0.3 points at d = 5**
+  (8 patch-and-basis units, every one between -4.6 and -2.4), **-6.3 points at d = 7** (one patch; X basis
+  -5.5, Z basis -7.2; over its 28 configurations with 10 or more rounds the gap is -6.3 with standard deviation
+  1.6, range -11.9 to -4.3).
+- The `syndrome` rung (error probabilities estimated edge by edge from the real pairwise correlations) is
+  closer: -1.9 points at d = 5 and -2.5 at d = 7, on rounds up to 70. It still overestimates coverage.
+- The generic SI1000 model at p = 1e-3 is far too optimistic (96.4% and 88.6% against 80.0% and 46.0%); the
+  `uniform` rung at 2e-3 is too pessimistic (72.6% and 28.0%).
+- The gap is not a firing-rate effect: the `fit` rung fires slightly *more* often than the hardware (detection
+  fraction 7.81% against 7.74% at d = 7, table T8) and still resolves more blocks.
+- **Accuracy penalty: no gap.** Real x1.079 / x1.051 / x1.004 against `fit` x1.122 / x1.084 / x1.007. The
+  penalty on real data is, if anything, slightly smaller. MWPM itself is worse on real data than on `fit`
+  (3.66 against 2.67 at d = 7), which is the benchmark's own sim-to-real finding and not about the predecoder.
+
+#### T5. Coverage law (C3), convention (i), SI1000 prior
+
+Effective p = the scale of the shipped SI1000 prior (p = 1e-3) at which its mean detection fraction equals the patch's measured one (30-round run). Law = exp(-80.9 d^3.32 p^1.95), fitted in phases 1 to 5 on the standard circuit with isolated d-round windows; indicative only.
+
+| d | patch | basis | detection fraction, real | effective p | law | measured, real | measured, `fit` | measured, `si1000` (law at p = 1e-3: see below) |
+|---|---|---|---|---|---|---|---|---|
+| 5 | q4_7 | X | 7.03% | 2.13e-03 | 90.1% | 82.4% | 84.9% | 96.4% |
+| 5 | q4_7 | Z | 6.95% | 2.11e-03 | 90.3% | 80.9% | 84.9% | 96.5% |
+| 5 | q6_5 | X | 7.59% | 2.32e-03 | 88.4% | 80.8% | 83.3% | 96.4% |
+| 5 | q6_5 | Z | 7.65% | 2.33e-03 | 88.3% | 80.0% | 83.4% | 96.5% |
+| 5 | q6_9 | X | 7.96% | 2.42e-03 | 87.5% | 79.6% | 82.0% | 96.4% |
+| 5 | q6_9 | Z | 8.52% | 2.61e-03 | 85.6% | 79.0% | 82.2% | 96.5% |
+| 5 | q8_7 | X | 8.06% | 2.45e-03 | 87.2% | 78.1% | 82.7% | 96.4% |
+| 5 | q8_7 | Z | 7.87% | 2.39e-03 | 87.7% | 79.4% | 82.8% | 96.5% |
+| 7 | q6_7 | X | 7.98% | 2.34e-03 | 68.2% | 46.7% | 52.1% | 88.5% |
+| 7 | q6_7 | Z | 7.95% | 2.33e-03 | 68.4% | 45.2% | 52.4% | 88.7% |
+
+Law at p = 1e-3: d = 5: 97.6%, d = 7: 93.0%.
+
+![coverage law](artifacts/phase7/plots/willow_coverage_law.png)
+
+- **Coverage law (C3), indicative only.** The law was fitted on the standard circuit with isolated d-round
+  windows. Transferred to Google's circuit it is already off on *simulated* data: at p = 1e-3 it gives 97.6%
+  and 93.0%, and the `si1000` rung measures 96.4% and 88.6%. At the effective p of each Willow patch (2.1e-3 to
+  2.6e-3) it gives 86 to 90% at d = 5 and 68% at d = 7; real data measure 78 to 82% and 45 to 47%, and the
+  `fit` rung 82 to 85% and 52%. So the law overestimates by about 8 points at d = 5 and 22 points at d = 7, of
+  which about 5 and 16 points are already present in simulation (different circuit, blocks cut from a
+  continuous stream instead of isolated windows, one effective p standing in for 25 parameters), and 3 and 6
+  points are the hardware gap above. The main comparison is real against `fit`.
+
+## Q3. What real forwarded blocks contain that `fit` ones do not (C4, C5)
+
+#### T6. Forwarded blocks, real Willow against the `fit` rung (C4, C5), convention (i) observable-connected detectors, SI1000 prior
+
+Mean over configurations (patch, basis, rounds >= 10; autocorrelation rounds >= 13) +- standard error. Difference = real minus `fit`, paired by configuration, averaged within each (patch, basis) first; z = difference / its standard error across (patch, basis) units (d = 7 has one patch, so its z is across the two bases x round counts and is weaker evidence).
+
+| quantity | d | real Willow | `fit` rung | real minus `fit` | z |
+|---|---|---|---|---|---|
+| forwarded share of blocks | 5 | 19.86% +- 0.17 | 16.51% +- 0.12 | +3.35% +- 0.28 | +11.9 |
+| forwarded share of blocks | 7 | 52.74% +- 0.81 | 46.43% +- 0.66 | +6.31% +- 0.32 | +20.0 |
+| residual flags per forwarded block (mean) | 5 | 1.226 +- 0.0023 | 1.2 +- 0.00075 | +0.0256 +- 0.0087 | +2.9 |
+| residual flags per forwarded block (mean) | 7 | 1.817 +- 0.0085 | 1.712 +- 0.0053 | +0.105 +- 0.0047 | +22.2 |
+| forwarded blocks with 3 or more residual flags | 5 | 1.652% +- 0.026 | 1.219% +- 0.012 | +0.432% +- 0.079 | +5.5 |
+| forwarded blocks with 3 or more residual flags | 7 | 18.27% +- 0.37 | 14.65% +- 0.24 | +3.61% +- 0.18 | +19.6 |
+| share of residual flags next to one data qubit (blocks with 3+ flags) | 5 | 62.65% +- 0.071 | 62.53% +- 0.056 | +0.127% +- 0.24 | +0.5 |
+| share of residual flags next to one data qubit (blocks with 3+ flags) | 7 | 48.48% +- 0.062 | 47.79% +- 0.042 | +0.691% +- 0.05 | +13.8 |
+| forwarded blocks with a burst (z > 5, empirical z) | 5 | 4.516% +- 0.084 | 3.662% +- 0.053 | +0.854% +- 0.27 | +3.2 |
+| forwarded blocks with a burst (z > 5, empirical z) | 7 | 7.27% +- 0.24 | 5.179% +- 0.15 | +2.09% +- 0.1 | +20.3 |
+| resolved blocks with a burst (empirical z) | 5 | 2.646% +- 0.052 | 2.113% +- 0.039 | +0.533% +- 0.17 | +3.2 |
+| resolved blocks with a burst (empirical z) | 7 | 4.803% +- 0.19 | 3.379% +- 0.13 | +1.42% +- 0.072 | +19.8 |
+| forwarded blocks with a burst (z > 5, binomial z) | 5 | 25.63% +- 0.32 | 22.9% +- 0.28 | +2.73% +- 0.15 | +18.0 |
+| forwarded blocks with a burst (z > 5, binomial z) | 7 | 41.65% +- 1.1 | 32.63% +- 0.87 | +9.02% +- 0.24 | +37.4 |
+| resolved blocks with a burst (binomial z) | 5 | 16.77% +- 0.25 | 14.64% +- 0.22 | +2.13% +- 0.18 | +11.6 |
+| resolved blocks with a burst (binomial z) | 7 | 31.38% +- 1 | 24.22% +- 0.81 | +7.16% +- 0.23 | +30.9 |
+| burst length, consecutive flagged rounds (mean, empirical z) | 5 | 1.937 +- 0.0097 | 1.737 +- 0.0062 | +0.2 +- 0.016 | +12.3 |
+| burst length, consecutive flagged rounds (mean, empirical z) | 7 | 1.914 +- 0.022 | 1.686 +- 0.012 | +0.228 +- 0.011 | +19.8 |
+| bursts lasting 5 or more flagged rounds (empirical z) | 5 | 4.428% +- 0.11 | 2.034% +- 0.047 | +2.39% +- 0.17 | +14.0 |
+| bursts lasting 5 or more flagged rounds (empirical z) | 7 | 4.355% +- 0.22 | 1.753% +- 0.071 | +2.6% +- 0.16 | +16.4 |
+| bursts of 8 or more flagged rounds per 10,000 runs (empirical z) | 5 | 22.48 +- 1.6 | 0.4875 +- 0.046 | +22 +- 1.2 | +17.7 |
+| bursts of 8 or more flagged rounds per 10,000 runs (empirical z) | 7 | 47.16 +- 7.4 | 0.6214 +- 0.12 | +46.5 +- 7.3 | +6.4 |
+| spread of residual rate across checks (sd / mean) | 5 | 1.07 +- 0.0023 | 1.039 +- 0.00071 | +0.0311 +- 0.0065 | +4.8 |
+| spread of residual rate across checks (sd / mean) | 7 | 0.7984 +- 0.0021 | 0.7592 +- 0.001 | +0.0391 +- 0.0021 | +18.4 |
+| spread of raw detection rate across checks (sd / mean) | 5 | 0.2974 +- 0.0038 | 0.2381 +- 0.0018 | +0.0594 +- 0.0097 | +6.1 |
+| spread of raw detection rate across checks (sd / mean) | 7 | 0.2721 +- 0.0035 | 0.2262 +- 0.00073 | +0.0459 +- 0.0039 | +11.7 |
+| same-detector autocorrelation, lag 1 | 5 | 0.1458 +- 0.00038 | 0.1452 +- 0.00058 | +0.000637 +- 0.0014 | +0.5 |
+| same-detector autocorrelation, lag 1 | 7 | 0.1476 +- 0.00032 | 0.1262 +- 1.7e-05 | +0.0214 +- 0.00032 | +66.0 |
+| lag 2 | 5 | 0.003134 +- 7e-05 | -5.254e-06 +- 1.5e-05 | +0.00314 +- 0.00013 | +23.6 |
+| lag 2 | 7 | 0.003815 +- 0.00015 | 9.283e-06 +- 1.4e-05 | +0.00381 +- 0.00015 | +25.3 |
+| lags 3 to 10 (mean) | 5 | 0.001461 +- 5.9e-05 | 1.539e-06 +- 7.6e-06 | +0.00146 +- 0.00012 | +12.5 |
+| lags 3 to 10 (mean) | 7 | 0.001765 +- 0.00011 | 6.521e-07 +- 8e-06 | +0.00176 +- 0.00011 | +15.9 |
+| C5: forwarded blocks resolved after masking the burst (empirical z) | 5 | 1.128% +- 0.024 | 0.9238% +- 0.012 | +0.204% +- 0.07 | +2.9 |
+| C5: forwarded blocks resolved after masking the burst (empirical z) | 7 | 0.601% +- 0.015 | 0.437% +- 0.0064 | +0.164% +- 0.012 | +14.2 |
+| C5: same, as a share of forwarded blocks that have a burst | 5 | 24.95% +- 0.19 | 25.34% +- 0.16 | -0.391% +- 0.41 | -1.0 |
+| C5: same, as a share of forwarded blocks that have a burst | 7 | 8.417% +- 0.21 | 8.593% +- 0.21 | -0.177% +- 0.12 | -1.5 |
+| C5 control: same masks applied to other shots, share of masked forwarded blocks resolved | 5 | 9.87% +- 0.099 | 10.5% +- 0.11 | -0.625% +- 0.25 | -2.6 |
+| C5 control: same masks applied to other shots, share of masked forwarded blocks resolved | 7 | 2.799% +- 0.099 | 3.326% +- 0.097 | -0.527% +- 0.067 | -7.9 |
+| C5: forwarded blocks resolved after masking (binomial z) | 5 | 7.766% +- 0.1 | 7.077% +- 0.1 | +0.689% +- 0.15 | +4.6 |
+| C5: forwarded blocks resolved after masking (binomial z) | 7 | 4.16% +- 0.071 | 3.192% +- 0.049 | +0.968% +- 0.044 | +22.0 |
+| C5: same, share of forwarded blocks with a burst (binomial z) | 5 | 30.3% +- 0.15 | 30.9% +- 0.22 | -0.593% +- 0.67 | -0.9 |
+| C5: same, share of forwarded blocks with a burst (binomial z) | 7 | 10.11% +- 0.21 | 9.912% +- 0.2 | +0.198% +- 0.084 | +2.3 |
+| C5 control (binomial z) | 5 | 13.78% +- 0.068 | 14.03% +- 0.11 | -0.255% +- 0.46 | -0.6 |
+| C5 control (binomial z) | 7 | 4.051% +- 0.084 | 4.092% +- 0.094 | -0.0414% +- 0.045 | -0.9 |
+
+#### T7. Patch-to-patch spread of the forwarded share, convention (i), SI1000 prior, all rounds pooled
+
+| d | source | lowest (patch, basis) | highest | sd across (patch, basis) | n |
+|---|---|---|---|---|---|
+| 5 | real Willow | 17.6% | 21.9% | 1.24 points | 8 |
+| 5 | `fit` | 15.1% | 18.0% | 1.05 points | 8 |
+| 7 | real Willow | 53.3% | 54.8% | 0.73 points | 2 |
+| 7 | `fit` | 47.6% | 47.9% | 0.13 points | 2 |
+
+#### T8. Detection fraction by round within 250-round runs (all detectors)
+
+| d | source | rounds 2 to 10 | rounds 120 to 130 | rounds 240 to 249 |
+|---|---|---|---|---|
+| 3 | real Willow | 6.31% | 6.31% | 6.35% |
+| 3 | `fit` | 6.47% | 6.48% | 6.48% |
+| 5 | real Willow | 7.37% | 7.36% | 7.39% |
+| 5 | `fit` | 7.51% | 7.50% | 7.50% |
+| 7 | real Willow | 7.74% | 7.76% | 7.78% |
+| 7 | `fit` | 7.81% | 7.83% | 7.81% |
+
+![forwarded content](artifacts/phase7/plots/willow_forwarded_content.png)
+
+The same table for convention (ii) is in `artifacts/phase7/tables.md` (T6b); it gives the same picture.
+
+**Note on the burst indicator.** The Google stability paper (arXiv:2611.21578, SM S6.3) defines it as: for
+each data qubit, the detection count on its up to four neighbouring checks over a trailing 7-round window
+exceeds its baseline by a "binomial z-score" of 5; the formula is not written out. Read literally (binomial
+variance from per-detector rates) it fires in 73% of d = 5 runs and 84% of d = 7 runs on real data, and 70%
+and 80% on the `fit` rung, because detections arrive in pairs and the count's variance is 1.7 to 1.8 times the
+binomial one. I therefore also report an "empirical" z, using the measured mean and standard deviation of the
+window count over the shots. Both are in the table. The `fit` rung is the control for how often the indicator
+fires by chance.
+
+What differs beyond statistical error (|z| > 3 at both distances):
+
+- **Long bursts exist on hardware and not in the model.** Bursts lasting 8 or more consecutive flagged rounds
+  (empirical z): 22 per 10,000 runs at d = 5 and 47 per 10,000 at d = 7 on real data, against 0.5 and 0.6 on
+  `fit` (a factor of about 45 to 75). The longest on real data fills the 40-round histogram cap; the longest
+  on `fit` is 11. This is the multi-round burst around one data qubit that the Google paper reports.
+- **They are rare.** Share of forwarded blocks containing any burst: 7.3% real against 5.2% `fit` at d = 7 and
+  4.5% against 3.7% at d = 5 (empirical z). Most flagged bursts are short and occur just as often in the
+  model. Resolved blocks contain bursts too (4.8% at d = 7).
+- **Time correlation beyond one round.** Same-detector autocorrelation at lag 2: 0.0031 to 0.0038 real,
+  0.0000 `fit`. Lags 3 to 10: 0.0015 to 0.0018 real, 0.0000 `fit`, decaying slowly. At lag 1 real and `fit`
+  agree at d = 5 (0.146 and 0.145) and differ at d = 7 (0.148 against 0.126; one patch).
+- **More flags left over.** Residual flags per forwarded block 1.82 against 1.71 at d = 7; blocks with three or
+  more residual flags 18.3% against 14.7% at d = 7 and 1.65% against 1.22% at d = 5.
+- **More uneven checks.** Spread of the raw detection rate across checks 0.27 to 0.30 real against 0.23 to
+  0.24 `fit`; patch-to-patch spread of the forwarded share 1.2 against 1.1 points at d = 5.
+
+What does not differ, or not usefully:
+
+- **Spatial concentration.** Share of residual flags sitting next to a single data qubit (blocks with 3+
+  flags): 62.7% against 62.5% at d = 5 (not resolved), 48.5% against 47.8% at d = 7 (resolved, but 0.7 points).
+  Forwarded blocks are not visibly more "one bad qubit" on hardware.
+- **Drift within a run.** The detection fraction is flat over 250 rounds on real data (7.74% to 7.78% at
+  d = 7). No build-up like the Rigetti leakage.
+
+**Burst-rule ceiling (C5).** Masking the checks around every burst-flagged data qubit over the flagged
+window, then re-running Pinball-G:
+
+- empirical z: 1.1% of forwarded blocks become resolved at d = 5 and **0.6% at d = 7**;
+- binomial z (fires in most runs): 7.8% at d = 5 and 4.2% at d = 7.
+- This is not specific to hardware. Among forwarded blocks that have a burst, masking resolves 25.0% on real
+  data and 25.3% on `fit` at d = 5 (8.4% and 8.6% at d = 7). The same masks applied to *other* shots resolve
+  9.9% (d = 5) and 2.8% (d = 7) of the blocks they touch, so part of the rescue is simply from deleting flags.
+- Masking is also unsafe as it stands: in the one configuration inspected by hand (d = 7, Z, 30 rounds), runs
+  that became fully resolved after masking were wrong in 4 of 27 (empirical z) and 45 of 179 (binomial z),
+  where MWPM was wrong in 3 of each.
+
+So a burst-aware rule could recover at most about 1 point of coverage at d = 5 and about 0.3 points at d = 7
+(0.6% of the 54% forwarded), against a hardware gap of 3.3 and 6.3 points. **The bursts are real but they are
+not where the coverage gap is.** The gap sits in ordinary forwarded blocks, which on hardware hold slightly
+more leftover flags; its cause was not isolated here. The lag-2-and-beyond correlation and the uneven checks
+are the two measured differences that could feed it.
+
+## Q4. Does predecoder + MWPM lose accuracy on real data?
+
+Yes, by a small and resolved amount, and by no more than in simulation. Real Willow, SI1000 prior, convention
+(i), rounds 10 / 13 / 30 pooled: x1.079 at d = 3 (99,549 shots where only Pinball-G + MWPM is wrong against
+75,818 where only MWPM is wrong), x1.051 at d = 5 (8,932 against 4,416), x1.004 at d = 7 (89 against 38,
+z = 4.5). `fit` rung: x1.122, x1.084, x1.007. Convention (ii) at d = 7: x1.001 (23 against 8). The penalty
+shrinks with distance because the predecoder decides fewer and fewer whole runs, not because it gets more
+accurate: its wrong-resolved rate stays 1.1 to 1.2 times MWPM's on the same runs at every distance.
+
+For comparison, the NVIDIA predecoder + MWPM on the leaderboard is x1.47, x3.22 and x7.35.
+
+## Willow verdict
+
+By the pre-registered rule: **"Hardware gap"**. Coverage at d = 7 is 6.3 points below the `fit` rung (more
+than 5), while the accuracy penalty is the same as in simulation (x1.004 against x1.007). The d = 7 result
+rests on one patch, and it clears the 5-point line by 1.3 points.
+
+## Q5. Where does the Rigetti leakage come from? (part D)
+
+Data: Rigetti Ankaa-2, stability-8 (4 check qubits 36, 38, 50, 52; 4 data qubits 37, 43, 45, 51), 100,000
+shots per run. `s8`: no reset, 4 to 26 rounds (12 runs). `s8r`: unconditional reset after each check
+readout, 4 to 24 rounds (6 runs). `s9`: 9 qubits, 28 rounds, no reset (1 run).
+
+**D1. Readout settings.** `docs/phase7_readout_settings.md`. Stated: readout pulse 964 ns (948 ns in a figure
+caption) plus 336 ns ring-down; resonator linewidth about 3 MHz (typical); median T1 13.2 us; no reset in
+the main runs, unconditional double-drive reset in the supplementary runs; checks 36, 38, 50, 52 read every
+round, data qubits only at the end. Not stated: resonator photon number, readout power or amplitude, and the
+dispersive shift of any qubit in the experiment (only 2 chi / 2 pi = -5 MHz for an unrelated qubit 76). The
+paper does say that readout pulses tuned for end-of-circuit fidelity "cause a large accumulation of leakage
+to the second-excited state of the repeatedly measured transmons", and that the published runs use
+amplitudes lowered below a measured per-qubit threshold to avoid this.
+
+**D2. Who is read how often.** From the stim circuits and the HDF5 shapes, identical in every run of R
+rounds: each check qubit is measured R times; each data qubit once, at the end (stability-9: the fifth
+check, 44, also R times). Soft values exist for every one of these readouts, including the data qubits'
+final one (complex64, shape shots x 1). Every qubit, check or data, takes part in exactly 2 CZ gates per
+round. So per round a check qubit sees 2 gates and 1 readout, and a data qubit sees 2 gates and no readout.
+
+**D3. Leakage against rounds.**
+
+#### R1. Leaked share at the final readout against run length (D3)
+
+Rigetti Ankaa-2, stability-8, 100,000 shots per run length. Check qubits: phase 8 classifier (off-axis cluster posterior > 0.5). All qubits: classifier-free off-axis tail (readouts more than 3 cluster widths off the axis on the side of the off-axis cluster; a pure two-cluster readout gives 0.135%).
+
+
+**no reset** (`s8`)
+
+| qubit | role | measure | 4 rounds | 6 rounds | 8 rounds | 10 rounds | 12 rounds | 14 rounds | 16 rounds | 18 rounds | 20 rounds | 22 rounds | 24 rounds | 26 rounds | slope per round |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| q36 | check | classifier | 0.12% | 0.13% | 0.24% | 0.20% | 0.18% | 0.24% | 0.25% | 0.29% | 0.35% | 0.34% | 0.31% | 0.24% | +0.008 +- 0.002 points |
+| q36 | check | off-axis tail | 0.24% | 0.23% | 0.26% | 0.25% | 0.24% | 0.25% | 0.24% | 0.26% | 0.26% | 0.25% | 0.28% | 0.27% | +0.0015 +- 0.0005 points |
+| q38 | check | classifier | 0.01% | 0.01% | 0.00% | 0.00% | 0.02% | 0.00% | 0.00% | 0.03% | 0.00% | 0.00% | 0.00% | 0.00% | -0.000 +- 0.000 points |
+| q38 | check | off-axis tail | 0.15% | 0.15% | 0.16% | 0.15% | 0.17% | 0.15% | 0.15% | 0.16% | 0.17% | 0.13% | 0.19% | 0.16% | +0.0004 +- 0.0006 points |
+| q50 | check | classifier | 1.63% | 2.12% | 2.35% | 2.79% | 3.28% | 3.84% | 3.91% | 4.35% | 4.06% | 4.60% | 4.15% | 4.02% | +0.122 +- 0.018 points |
+| q50 | check | off-axis tail | 0.63% | 0.77% | 0.78% | 0.74% | 0.81% | 0.78% | 0.82% | 0.81% | 0.84% | 0.80% | 0.75% | 0.71% | +0.0024 +- 0.0024 points |
+| q52 | check | classifier | 0.26% | 0.23% | 0.19% | 0.22% | 0.30% | 0.19% | 0.19% | 0.19% | 0.13% | 0.21% | 0.33% | 0.25% | +0.000 +- 0.002 points |
+| q52 | check | off-axis tail | 0.26% | 0.25% | 0.23% | 0.24% | 0.21% | 0.24% | 0.26% | 0.25% | 0.23% | 0.22% | 0.23% | 0.25% | -0.0003 +- 0.0007 points |
+| q37 | data | off-axis tail | 2.28% | 2.23% | 2.70% | 0.54% | 3.51% | 2.51% | 2.55% | 2.96% | 3.06% | 2.29% | 2.48% | 2.15% | +0.0155 +- 0.0311 points |
+| q43 | data | off-axis tail | 0.24% | 0.27% | 0.30% | 0.27% | 0.27% | 0.33% | 0.27% | 0.30% | 0.32% | 0.32% | 0.27% | 0.23% | +0.0004 +- 0.0013 points |
+| q45 | data | off-axis tail | 0.42% | 0.40% | 0.39% | 0.42% | 0.36% | 0.39% | 0.37% | 0.37% | 0.40% | 0.40% | 0.34% | 0.41% | -0.0010 +- 0.0010 points |
+| q51 | data | off-axis tail | 3.66% | 2.93% | 3.37% | 3.36% | 3.98% | 3.64% | 3.74% | 4.09% | 4.12% | 4.12% | 4.13% | 3.98% | +0.0415 +- 0.0106 points |
+
+**with unconditional reset** (`s8r`)
+
+| qubit | role | measure | 4 rounds | 8 rounds | 12 rounds | 16 rounds | 20 rounds | 24 rounds | slope per round |
+|---|---|---|---|---|---|---|---|---|---|
+| q36 | check | classifier | 0.26% | 0.19% | 0.12% | 0.13% | 0.23% | 0.16% | -0.003 +- 0.003 points |
+| q36 | check | off-axis tail | 0.28% | 0.23% | 0.20% | 0.22% | 0.22% | 0.21% | -0.0028 +- 0.0013 points |
+| q38 | check | classifier | 0.00% | 0.00% | 0.00% | 0.01% | no cluster | 0.00% | +0.000 +- 0.000 points |
+| q38 | check | off-axis tail | 0.20% | 0.17% | 0.17% | 0.20% | 0.18% | 0.14% | -0.0019 +- 0.0011 points |
+| q50 | check | classifier | 1.64% | 2.15% | 2.51% | 2.55% | 2.41% | 2.33% | +0.030 +- 0.017 points |
+| q50 | check | off-axis tail | 0.69% | 0.68% | 0.69% | 0.53% | 0.60% | 0.54% | -0.0080 +- 0.0028 points |
+| q52 | check | classifier | 0.21% | 0.14% | 0.08% | 0.12% | 0.08% | 0.16% | -0.003 +- 0.003 points |
+| q52 | check | off-axis tail | 0.21% | 0.21% | 0.19% | 0.19% | 0.16% | 0.17% | -0.0024 +- 0.0007 points |
+| q37 | data | off-axis tail | 2.35% | 2.20% | 2.13% | 2.07% | 1.92% | 1.97% | -0.0200 +- 0.0033 points |
+| q43 | data | off-axis tail | 0.21% | 0.23% | 0.22% | 0.24% | 0.22% | 0.24% | +0.0010 +- 0.0007 points |
+| q45 | data | off-axis tail | 0.37% | 0.32% | 0.35% | 0.34% | 0.36% | 0.37% | +0.0006 +- 0.0014 points |
+| q51 | data | off-axis tail | 3.40% | 3.81% | 3.47% | 3.40% | 3.42% | 3.52% | -0.0042 +- 0.0102 points |
+
+![leak vs rounds](artifacts/phase7/plots/rigetti_leak_vs_rounds.png)
+
+- **Only one check qubit shows clear, growing leakage: q50.** Without reset its leaked share at the final
+  readout grows from 1.63% (4-round run) to about 4.0 to 4.6% (18 to 26 rounds) and levels off after about 15
+  rounds. Within a run it is 0.85% at round 1, 2.5% at round 5, 4.1% at round 15. With reset it levels off
+  near 2.4%.
+- q36 and q52 hold 0.1 to 0.35%, reached within about 5 rounds and then flat. q38 has no usable cluster
+  (under 0.03% after thresholding).
+- **Data qubits: the classifier cannot be calibrated, so no check-to-data ratio is given.** A third mixture
+  component exists on every data qubit but it is not the same object as on the checks: it holds 2 to 20% of
+  readouts, sits less than 2 widths off the axis on q37 and q51, on the axis on q43, and passes the phase 8
+  criteria only on q45 (9 of 12 runs) where it sits between the two main clusters and reads as 1 only 94% of
+  the time. It may be decay during a longer end-of-circuit readout and not leakage.
+- What can be compared with one rule for all qubits is the classifier-free off-axis tail. On data qubits it
+  is **already at its full size in the 4-round run and does not grow with rounds** on three of four qubits
+  (q37 2.3% to 2.2%, q43 0.24% to 0.23%, q45 0.42% to 0.41%; slopes consistent with zero). The exception is
+  q51 without reset: 3.4% to 4.0%, +0.042 +- 0.011 points per round; with reset its slope is zero. q51 is a
+  gate partner of q50. (The q37 value in the 10-round run, 0.54%, is a fit artefact of that one run.)
+
+#### R2. Check qubits: leaked share by round, rates, onset, lifetime (D3, D4)
+
+Mean over run lengths (+- standard error over run lengths; s8 12 runs, s8r 6 runs). HMM = three-state hidden Markov fit (0, 1, leaked) with the fitted clusters as emissions. Raw = thresholded classifier: clearly not leaked at round r (posterior < 0.1), leaked at r+1 (posterior > 0.5); sustained = leaked at r+1 and r+2.
+
+| qubit | reset | leaked share, round 1 / 5 / 15 / last (classifier) | onset after 0 (HMM) | onset after 1 (HMM) | ratio HMM | ratio raw [95% CI] | ratio raw, sustained [95% CI] | stays leaked per round (HMM) | returns to 0 / to 1 | steady-state leaked share (HMM) | raw lifetimes: 1 / 2 / 3+ rounds |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| q36 | no | 0.08% / 0.19% / 0.24% / 0.24% | 0.085% | 1.108% | 13.5 +- 0.8 | 4.08 [3.98, 4.18] | 5.75 [4.84, 6.84] | 0.41 +- 0.016 | 0.02 / 0.57 | 0.79% | 30,172 / 781 / 33 |
+| q38 | no | 0.01% / 0.01% / 0.01% / 0.00% | 0.011% | 0.797% | 409.0 +- 2.7e+02 | 2.77 [2.40, 3.19] | 1.35 [0.08, 21.55] | 0.21 +- 0.013 | 0.00 / 0.79 | 0.40% | 824 / 2 / 0 |
+| q50 | no | 0.85% / 2.54% / 4.11% / 4.02% | 1.105% | 3.060% | 2.8 +- 0.046 | 2.42 [2.40, 2.43] | 2.90 [2.85, 2.95] | 0.66 +- 0.0041 | 0.07 / 0.27 | 5.32% | 304,502 / 56,821 / 18,995 |
+| q52 | no | 0.15% / 0.23% / 0.19% / 0.25% | 0.164% | 1.106% | 7.1 +- 0.61 | 2.73 [2.67, 2.80] | 3.30 [2.81, 3.88] | 0.35 +- 0.01 | 0.04 / 0.60 | 0.83% | 31,690 / 693 / 25 |
+| q36 | yes | 0.08% / 0.22% / 0.14% / 0.16% | 0.129% | 1.028% | 9.0 +- 1.1 | 4.83 [4.65, 5.02] | 9.64 [7.09, 13.10] | 0.31 +- 0.0074 | 0.22 / 0.47 | 0.55% | 11,843 / 278 / 10 |
+| q38 | yes | 0.00% / 0.00% / 0.00% / 0.00% | 0.037% | 0.437% | 64.8 +- 29 | 3.52 [2.35, 5.27] | n/a | 0.17 +- 0.018 | 0.14 / 0.69 | 0.18% | 93 / 0 / 0 |
+| q50 | yes | 0.74% / 2.08% / 2.44% / 2.33% | 1.320% | 2.723% | 2.1 +- 0.057 | 2.36 [2.33, 2.38] | 2.53 [2.45, 2.61] | 0.45 +- 0.0099 | 0.24 / 0.31 | 3.18% | 114,008 / 14,780 / 3,020 |
+| q52 | yes | 0.15% / 0.14% / 0.13% / 0.16% | 0.206% | 0.752% | 4.0 +- 0.43 | 2.69 [2.58, 2.80] | 2.38 [1.67, 3.40] | 0.21 +- 0.016 | 0.26 / 0.53 | 0.48% | 9,734 / 136 / 1 |
+
+- **Per-round rates on q50** (three-state hidden Markov fit, which separates real state changes from
+  classifier noise): it enters the leaked state with probability 1.9% per round on average and stays there
+  with probability 0.66 per round without reset (mean stay about 3 rounds, about 5 us) and 0.45 with reset.
+  It returns mostly to 1 (0.27 to 1 against 0.07 to 0), as a decay from the second excited state would.
+  These rates give a steady-state share of 5.3% without reset and 3.2% with reset.
+- On q36, q52, q38 the "leaked" readouts last a single round in 97% of cases. That is shorter than a real
+  second-excited state should live, so these three clusters may be mostly tails of the 1 cluster. I treat
+  q50 as the only qubit with established leakage.
+
+**D4. Tests.**
+
+![onset](artifacts/phase7/plots/rigetti_onset.png)
+
+- **Conditional onset.** On q50 without reset, the chance of entering the leaked state at round r+1 is
+  3.06% after a 1 at round r and 1.11% after a 0: **ratio 2.8 +- 0.05** (hidden Markov fit; raw thresholded
+  2.42 [2.40, 2.43]; requiring two consecutive leaked rounds 2.90 [2.85, 2.95]). With reset: 2.1 +- 0.06
+  (raw 2.36). In the 9-qubit run: 1.66 (raw 1.45). On q36 and q52 the ratios are larger (raw 2.7 to 4.8,
+  fit 4 to 14) but on clusters I do not trust as leakage.
+- How to read it. A gate cannot know the previous outcome: the check qubit passes through a pi/2 pulse
+  before the gates of round r+1, so gate-caused onset should give a ratio of 1. But the outcome at r also
+  predicts the state at r+1 (1 follows 1 more often than 1 follows 0, by a factor 1.39 on q50 without
+  reset, 2.52 with reset, 0.99 in the 9-qubit run), so anything that depends on being in 1 at round r+1
+  inherits part of the ratio. Without reset the onset ratio (2.8) exceeds that factor (1.39). In the 9-qubit
+  run, where the factor is 1.0, the ratio is still 1.5 to 1.7. With reset the ratio (2.1) does not exceed
+  the factor (2.5). So in the two no-reset datasets there is a part of the onset that depends on the qubit
+  having been in 1 during or just after the previous readout, which is what readout-induced transitions out
+  of 1 would do.
+- It is not all of it. Onset after a 0 on q50 is 1.1% per round, which is not small. If all of that were
+  state-independent, it would account for up to 58% of q50's onsets without reset (73% with reset, 76% in
+  the 9-qubit run).
+- **Reset against no reset.** Reset roughly halves q50's leaked population (2.4% against 4.2% late in the
+  run) by shortening its stay (0.45 against 0.66 per round), not by lowering onset (1.8% against 1.9% per
+  round). The reset pulse was not designed to empty the second excited state, and the data agree: it helps
+  only indirectly.
+- **Readouts against gates.** Check and data qubits have the same gate count per round and differ only in
+  the readout. The data-qubit off-axis population does not track the number of rounds (three of four
+  qubits), while q50's leaked population does. That is what readout exposure predicts and what gate exposure
+  does not. Two things weaken it: the data-qubit signal is not established to be leakage, and three of the
+  four check qubits, with the same number of readouts as q50, show almost no leakage either. Leakage here
+  is mostly a property of one qubit.
+- **Lifetime.** q50, runs not touching the first or last round: 304,502 single-round, 56,821 two-round,
+  18,995 of three or more (no reset). After removing classifier noise the stay probability is 0.66 per round.
+- **Neighbour effect.**
+
+#### R3. Neighbour effect: flag rate on each check while a check qubit is leaked, minus while it is clearly not, same round index (D4)
+
+Points (percentage points of flag rate) +- standard error, pooled over run lengths. Lag 0 = the detector closing in the same round; lag 1 = the next round.
+
+| leaked qubit | reset | on q36, lag 0 / 1 | on q38, lag 0 / 1 | on q50, lag 0 / 1 | on q52, lag 0 / 1 | leaked readouts |
+|---|---|---|---|---|---|---|
+| q36 | no | +6.8 +- 0.2 / +0.8 +- 0.3 | +8.1 +- 0.3 / +6.8 +- 0.3 | +5.5 +- 0.3 / +5.5 +- 0.3 | +4.8 +- 0.3 / +4.5 +- 0.3 | 34,796 |
+| q50 | no | +4.0 +- 0.1 / +5.1 +- 0.1 | +3.3 +- 0.1 / +4.3 +- 0.1 | +0.3 +- 0.1 / -4.0 +- 0.1 | +2.7 +- 0.1 / +3.2 +- 0.1 | 538,490 |
+| q52 | no | +4.5 +- 0.2 / +5.1 +- 0.3 | +7.4 +- 0.3 / +8.8 +- 0.3 | +7.2 +- 0.3 / +5.2 +- 0.3 | +12.4 +- 0.3 / +6.1 +- 0.3 | 35,918 |
+| q36 | yes | -0.4 +- 0.4 / +5.3 +- 0.4 | +9.9 +- 0.4 / +7.0 +- 0.4 | +8.7 +- 0.4 / +6.2 +- 0.4 | +4.5 +- 0.4 / +4.9 +- 0.4 | 13,546 |
+| q50 | yes | +7.5 +- 0.1 / +10.5 +- 0.1 | +5.1 +- 0.1 / +7.6 +- 0.1 | -1.6 +- 0.1 / -3.2 +- 0.1 | +4.8 +- 0.1 / +6.7 +- 0.1 | 169,917 |
+| q52 | yes | +6.9 +- 0.5 / +7.4 +- 0.5 | +7.9 +- 0.5 / +10.7 +- 0.5 | +8.1 +- 0.5 / +7.5 +- 0.5 | +6.7 +- 0.5 / +6.3 +- 0.5 | 10,813 |
+
+  While q50 is leaked, every other check flags 2.7 to 5.1 points more often without reset and 4.8 to 10.5
+  points more often with reset (standard errors 0.1), in the same round and the next. Its own detector flags
+  less in the next round (-4.0 points), because a stuck readout repeats. On q45, the one data qubit with a
+  usable cluster, the checks flag 1 to 3 points more in the last round when it is in the cluster (standard
+  error 0.5), adjacent checks no more than non-adjacent ones.
+
+**What this dataset cannot separate.** (a) Readout power is fixed and not reported, so the defining
+signature of measurement-induced transitions, dependence on photon number, cannot be tested. (b) A leak that
+happens during the gates of round r+1 and one that happens early in the readout of round r+1 look the same.
+(c) A leaked readout always reads as 1; if the classifier misses some leaked readouts they inflate "onset
+after 1". The hidden Markov fit corrects this only as far as its Gaussian clusters are right. (d) Gate and
+readout exposure cannot be varied independently: every round has both. (e) One device, one day, and in
+effect one qubit.
+
+**D5. Verdict for Q5: "mixed".**
+
+- Consistent with readout-induced: on q50, onset is 2.8 times more likely after a 1 than after a 0 without
+  reset, more than the 1.4 that state persistence alone explains, and 1.5 to 1.7 in the 9-qubit run where
+  state persistence explains nothing. Data qubits, with the same gates and no mid-circuit readout, show no
+  growth with rounds on three of four. The paper itself reports readout-induced leakage on this device at
+  higher readout power.
+- Consistent with gate-induced or other state-independent causes: onset after a 0 is 1.1% per round on q50,
+  up to 58 to 76% of its onsets. Three check qubits with identical readout counts barely leak. With reset
+  the onset ratio is no larger than state persistence predicts. q51, the one data qubit that does grow, is a
+  gate partner of q50.
+- The data do not determine the split. Stated at its strongest: at least a quarter to a half of q50's
+  leakage onset depends on its state at the previous readout, which gates cannot produce; the rest is
+  undetermined.
+
+## Assessment against the predictions
+
+| Quantity | Predicted | Measured | Verdict |
+|---|---|---|---|
+| Real per-block coverage, d = 3 (convention (i), SI1000 prior) | 96% (93 to 99) | 100.0% | wrong: I did not anticipate that every d = 3 check has a boundary rule |
+| Real per-block coverage, d = 5 | 86% (80 to 91) | 80.0% | inside the range, at its lower edge |
+| Real per-block coverage, d = 7 | 58% (48 to 68) | 46.0% | below the range |
+| Gap `fit` minus real, d = 3 / 5 / 7 | +1 / +2.5 / +5 points | 0 / +3.3 / +6.3 | direction and growth right; d = 5 and 7 somewhat larger |
+| LER ratio Pinball-G + MWPM over MWPM, real, d = 7 | 1.2 (1.0 to 1.6) | 1.004 | inside the range but far from the point value; I overestimated how many runs the predecoder decides |
+| Same on `fit`, d = 7 | 1.15 | 1.007 | too high |
+| Forwarded blocks with a burst, real, d = 7 | 5% | 7.3% (empirical z), 41.6% (binomial z) | close for the empirical z; the literal definition behaves very differently from what I assumed |
+| Same on `fit`, d = 7 | 2% (real 2.5 times `fit`) | 5.2% (real 1.4 times `fit`) | wrong: chance bursts are far more common than I assumed |
+| Real differs from `fit` in: excess bursts, autocorrelation beyond lag 2, patch spread | yes to all | long bursts and lag >= 2 correlation yes; patch spread barely | mostly right |
+| Leaked share, check qubits, 26 rounds, no reset | 3% | q50 4.0%; q36, q52 0.24 to 0.25%; q38 none | right for q50 only |
+| Leaked share, data qubits, 26 rounds; ratio check / data | 1%, ratio 3, or not calibratable (50%) | not calibratable | the "not calibratable" branch |
+| Onset ratio after 1 / after 0, no reset | about 3 | q50: 2.8 (raw 2.4) | right |
+| Same with reset | about 1.5 | q50: 2.1 (raw 2.4) | too low |
+| Q5 verdict | "mixed" or "consistent with readout-induced" | "mixed" | as predicted |
+
+## Limits
+
+- Willow: distance 7 at most, and d = 7 is a single patch. No analog readout, so nothing from phases 5, 6
+  or 8 on soft information can be tested there. Pinball-G is a software model of the rules, not the hardware.
+- The cause of the 3 to 6 point coverage gap was not identified, only that bursts are not it.
+- The `syndrome` rung covers rounds up to 70 only.
+- Rigetti: one device, 8 qubits, one of which carries almost all of the leakage signal; an observational
+  comparison with no control over readout power.

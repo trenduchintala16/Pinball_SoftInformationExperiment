@@ -48,9 +48,9 @@ def willow():
             ax.text(i, -0.13, f"x{L['ratio']:.3f}", ha="center", va="top", fontsize=8, transform=ax.get_xaxis_transform(), color=INK2)
         ax.set_xticks([0, 1]); ax.set_xticklabels(["real Willow", "fit rung"]); ax.grid(axis="x", visible=False); title(ax, f"d = {d}")
         if d == 3: ax.set_ylabel("logical errors per cycle (1e-3)")
-    axs[0].bar([np.nan], [np.nan], color=INK2, alpha=0.45, label="MWPM alone"); axs[0].bar([np.nan], [np.nan], color=INK2, label="Pinball-G + MWPM"); axs[0].legend(fontsize=7.5, loc="lower left")
+    axs[0].bar([np.nan], [np.nan], color=INK2, alpha=0.45, label="MWPM alone"); axs[0].bar([np.nan], [np.nan], color=INK2, label="Pinball-G + MWPM"); fig.legend(*axs[0].get_legend_handles_labels(), fontsize=7.5, loc="lower center", ncol=2)
     fig.suptitle("Accuracy: MWPM alone (light) against Pinball-G + MWPM (dark), same shots; ratio under each pair\n(rounds 10, 13, 30; all patches, both bases; SI1000 prior; observable-connected detectors)", fontsize=9, x=0.01, ha="left")
-    fig.tight_layout(rect=(0, 0.02, 1, 0.9)); fig.savefig(os.path.join(PLOTS, "willow_ler.png"), dpi=150); plt.close(fig)
+    fig.tight_layout(rect=(0, 0.07, 1, 0.9)); fig.savefig(os.path.join(PLOTS, "willow_ler.png"), dpi=150); plt.close(fig)
     # ---- 3. coverage by run length
     fig, axs = plt.subplots(1, 2, figsize=(8.2, 3.2), sharex=True)
     for ax, d in zip(axs, (5, 7)):
@@ -88,7 +88,7 @@ def willow():
     for s in ("real", "fit"):
         e = C[f"_duration_hist_empirical_{s}"]; h = np.array(e["hist"]) / max(e["shots"], 1) * 1e4; k = np.arange(1, 21)
         ax.plot(k, np.where(h[1:21] > 0, h[1:21], np.nan), "-o", color=COL[s], lw=2, ms=4, label=NAME[s])
-    ax.set_yscale("log"); ax.set_xlabel("consecutive flagged rounds (burst length)"); ax.set_ylabel("bursts per 10,000 runs"); ax.legend(fontsize=7.5); title(ax, "Burst length (z > 5, empirical), d = 7, runs >= 30 rounds")
+    ax.set_yscale("log"); ax.set_xlabel("consecutive flagged rounds (burst length)"); ax.set_ylabel("bursts per 10,000 runs"); ax.legend(fontsize=7.5); title(ax, "Burst length, d = 7 (z > 5, empirical)")
     fig.tight_layout(); fig.savefig(os.path.join(PLOTS, "willow_forwarded_content.png"), dpi=150); plt.close(fig)
     # ---- 6. detection fraction drift over a 250-round run
     fig, ax = plt.subplots(figsize=(6.4, 3.1))
@@ -102,38 +102,42 @@ def willow():
 
 def rigetti():
     S = json.load(open(os.path.join(ART, "summary_rigetti.json")))
-    fig, axs = plt.subplots(1, 3, figsize=(11, 3.4))
+    fig, axs = plt.subplots(1, 3, figsize=(12.6, 4.0))
     ax = axs[0]
     for i, (q, e) in enumerate(S["s8"]["checks"].items()):
         if "leaked_by_round_over_groups" not in e: continue
         v = [100 * x[0] for x in e["leaked_by_round_over_groups"]]
-        ax.plot(range(1, len(v) + 1), v, "-", color=QCOL[i], lw=2, label=f"check {q}"); ax.text(len(v) + 0.4, v[-1], f"q{q}", fontsize=7.5, va="center")
-    ax.set_xlabel("round"); ax.set_ylabel("readouts in the off-axis cluster (%)"); ax.legend(fontsize=7.5); title(ax, "Check qubits, no reset: leaked share by round\n(phase 8 classifier, mean over run lengths)")
-    for ax, grp, ttl in ((axs[1], "checks", "Check qubits: final readout"), (axs[2], "data", "Data qubits: final (only) readout")):
+        ax.plot(range(1, len(v) + 1), v, "-", color=QCOL[i], lw=2, label=f"check q{q}")
+    ax.text(26.5, 100 * S["s8"]["checks"]["50"]["leaked_by_round_over_groups"][-1][0], "q50", fontsize=7.5, va="center")
+    ax.set_xlim(0, 29); ax.set_xlabel("round"); ax.set_ylabel("readouts in the off-axis cluster (%)"); ax.legend(fontsize=7.5, loc="center right")
+    title(ax, "Check qubits, no reset: leaked share by round\n(phase 8 classifier, mean over run lengths)")
+    for ax, grp, ttl in ((axs[1], "checks", "Check qubits, final readout"), (axs[2], "data", "Data qubits, final (only) readout")):
         for i, (q, e) in enumerate(S["s8"][grp].items()):
             r = [int(k) for k in e["tail_final_below"]]; v = [100 * x for x in e["tail_final_below"].values()]
-            ax.plot(r, v, "-o", color=QCOL[i], lw=2, ms=4, label=f"q{q}, no reset"); ax.text(r[-1] + 0.5, v[-1], f"q{q}", fontsize=7.5, va="center")
+            ax.plot(r, v, "-o", color=QCOL[i], lw=2, ms=4, label=f"q{q}")
             if "s8r" in S:
                 er = S["s8r"][grp][q]; r2 = [int(k) for k in er["tail_final_below"]]; v2 = [100 * x for x in er["tail_final_below"].values()]
-                ax.plot(r2, v2, "--s", color=QCOL[i], lw=1.3, ms=3.5, alpha=0.8, label=f"q{q}, reset")
-        ax.axhline(0.135, color=INK2, lw=1, ls=":"); ax.text(4, 0.135, "two-cluster expectation", fontsize=7, color=INK2, va="bottom")
-        ax.set_xlabel("rounds in the run"); ax.set_ylabel("final readouts > 3 widths off the axis (%)"); ax.legend(fontsize=6.5, ncol=2); title(ax, ttl + "\n(classifier-free off-axis tail, same definition for all qubits)")
+                ax.plot(r2, v2, "--s", color=QCOL[i], lw=1.3, ms=3.5, alpha=0.8)
+        ax.plot([], [], "-o", color=INK2, lw=2, ms=4, label="no reset"); ax.plot([], [], "--s", color=INK2, lw=1.3, ms=3.5, label="with reset")
+        ax.axhline(0.135, color=INK2, lw=1, ls=":"); ax.text(27, 0.135, "two-cluster\nexpectation", fontsize=6.5, color=INK2, va="center")
+        ax.set_xlim(3, 31); ax.set_xlabel("rounds in the run"); ax.set_ylabel("final readouts > 3 widths off the axis (%)")
+        ax.legend(fontsize=7, ncol=6, loc="upper center", bbox_to_anchor=(0.5, -0.17), columnspacing=0.9, handlelength=1.6); title(ax, ttl + "\n(off-axis tail, no classifier, same rule for all qubits)")
     fig.tight_layout(); fig.savefig(os.path.join(PLOTS, "rigetti_leak_vs_rounds.png"), dpi=150); plt.close(fig)
-    # onset after 1 versus after 0
-    fig, ax = plt.subplots(figsize=(6.6, 3.3)); x = 0; ticks = []
+    # onset after 1 versus after 0 (q38 omitted: its cluster holds under 0.02% of readouts after thresholding)
+    fig, ax = plt.subplots(figsize=(6.8, 3.6)); x = 0; ticks = []
     for key, nm in (("s8", "no reset"), ("s8r", "reset")):
         if key not in S: continue
         for q, e in S[key]["checks"].items():
-            if "hmm" not in e: continue
+            if "hmm" not in e or q == "38": continue
             a, b = 100 * e["hmm"]["onset_after_0"]["mean"], 100 * e["hmm"]["onset_after_1"]["mean"]
             ax.plot([x, x], [a, b], color="#c8c8c8", lw=2, zorder=1)
             ax.scatter([x], [a], s=46, color=QCOL[0], zorder=3, edgecolor="white", linewidth=1, label="after outcome 0" if not ticks else None)
             ax.scatter([x], [b], s=46, color=QCOL[1], zorder=3, edgecolor="white", linewidth=1, label="after outcome 1" if not ticks else None)
-            ax.text(x + 0.12, b, f"x{e['hmm']['onset_ratio_1_over_0']['mean']:.1f}", fontsize=7.5, va="center")
+            ax.text(x + 0.12, np.sqrt(a * b), f"x{e['hmm']['onset_ratio_1_over_0']['mean']:.1f}", fontsize=7.5, va="center")
             ticks.append((x, f"q{q}\n{nm}")); x += 1
         x += 0.5
-    ax.set_yscale("log"); ax.set_xticks([t[0] for t in ticks]); ax.set_xticklabels([t[1] for t in ticks], fontsize=7.5); ax.grid(axis="x", visible=False)
-    ax.set_ylabel("probability of entering the leaked state\nin the next round (%)"); ax.legend(fontsize=7.5, loc="upper right")
+    ax.set_yscale("log"); ax.set_xticks([t[0] for t in ticks]); ax.set_xticklabels([t[1] for t in ticks], fontsize=7.5); ax.grid(axis="x", visible=False); ax.set_xlim(-0.5, x)
+    ax.set_ylabel("chance of entering the leaked state\nin the next round (%)"); ax.legend(fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2)
     title(ax, "Leakage onset on check qubits after a 1 outcome against after a 0 outcome\n(three-state hidden Markov fit, mean over run lengths; ratio beside each pair)")
     fig.tight_layout(); fig.savefig(os.path.join(PLOTS, "rigetti_onset.png"), dpi=150); plt.close(fig)
 
