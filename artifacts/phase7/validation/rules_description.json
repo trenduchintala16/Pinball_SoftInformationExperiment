@@ -1,0 +1,4766 @@
+{
+ "willow_d3_q4_5_X_r13_si1000": {
+  "label": "Willow d3 q4_5 X 13 rounds, si1000 prior",
+  "n_components": 2,
+  "n_components_with_observable": 1,
+  "n_obs_flag_ambiguous_edges": 0,
+  "data_qubits_per_check": {
+   "2": 4,
+   "4": 4
+  },
+  "obs": {
+   "convention": "obs",
+   "n_detectors": 104,
+   "n_detectors_used": 56,
+   "n_layers": 14,
+   "classes": {
+    "boundary": {
+     "n_primitives": 56,
+     "n_templates": 4,
+     "p_sum": 0.3978359399816411,
+     "n_obs_flipping": 28
+    },
+    "space": {
+     "n_primitives": 42,
+     "n_templates": 3,
+     "p_sum": 0.17891294301414395,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 52,
+     "n_templates": 4,
+     "p_sum": 0.4272937770262552,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 39,
+     "n_templates": 3,
+     "p_sum": 0.03897343183430412,
+     "n_obs_flipping": 0
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 26,
+     "n_templates": 2,
+     "p_sum": 0.01559815111110652,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 2,
+    "spacetime": 1,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 6,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(0.0, 2.0, 0)": 28,
+     "(2.0, 0.0, 0)": 14
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 52
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 26,
+     "(2.0, 0.0, 1)": 13
+    },
+    "longer_nonadjacent_dt1": {
+     "(2.0, 2.0, 1)": 26
+    }
+   },
+   "p_share_by_class": {
+    "boundary": 0.3758082253517095,
+    "space": 0.16900674084322234,
+    "time": 0.4036350161211587,
+    "spacetime": 0.036815518110785934,
+    "longer_nonadjacent_dt1": 0.014734499573123649
+   },
+   "boundary_primitives_by_layer": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "detectors_by_layer": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ]
+  },
+  "all": {
+   "convention": "all",
+   "n_detectors": 104,
+   "n_detectors_used": 104,
+   "n_layers": 14,
+   "classes": {
+    "boundary": {
+     "n_primitives": 104,
+     "n_templates": 8,
+     "p_sum": 0.8190317334122451,
+     "n_obs_flipping": 28
+    },
+    "space": {
+     "n_primitives": 78,
+     "n_templates": 6,
+     "p_sum": 0.3428992374226255,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 96,
+     "n_templates": 8,
+     "p_sum": 0.7950873546430637,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 72,
+     "n_templates": 6,
+     "p_sum": 0.0675568159988234,
+     "n_obs_flipping": 0
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 48,
+     "n_templates": 4,
+     "p_sum": 0.02879658666665819,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 2,
+    "spacetime": 1,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 6,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(0.0, 2.0, 0)": 40,
+     "(2.0, 0.0, 0)": 38
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 96
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 37,
+     "(2.0, 0.0, 1)": 13,
+     "(-2.0, 0.0, 1)": 22
+    },
+    "longer_nonadjacent_dt1": {
+     "(2.0, 2.0, 1)": 26,
+     "(-2.0, 2.0, 1)": 22
+    }
+   },
+   "p_share_by_class": {
+    "boundary": 0.3988716325381492,
+    "space": 0.16699325929293013,
+    "time": 0.38721062715807075,
+    "spacetime": 0.03290043155503354,
+    "longer_nonadjacent_dt1": 0.01402404945581627
+   },
+   "boundary_primitives_by_layer": [
+    4,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4
+   ],
+   "detectors_by_layer": [
+    4,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4
+   ]
+  }
+ },
+ "willow_d3_q4_5_X_r13_rl": {
+  "label": "Willow d3 q4_5 X 13 rounds, rl prior",
+  "n_components": 2,
+  "n_components_with_observable": 1,
+  "n_obs_flag_ambiguous_edges": 0,
+  "data_qubits_per_check": {
+   "2": 4,
+   "4": 4
+  },
+  "obs": {
+   "convention": "obs",
+   "n_detectors": 104,
+   "n_detectors_used": 56,
+   "n_layers": 14,
+   "classes": {
+    "boundary": {
+     "n_primitives": 56,
+     "n_templates": 4,
+     "p_sum": 0.8661268179072968,
+     "n_obs_flipping": 28
+    },
+    "space": {
+     "n_primitives": 42,
+     "n_templates": 3,
+     "p_sum": 0.6826579866503801,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 52,
+     "n_templates": 4,
+     "p_sum": 0.6873048216547508,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 39,
+     "n_templates": 3,
+     "p_sum": 0.13021014829304647,
+     "n_obs_flipping": 0
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 26,
+     "n_templates": 2,
+     "p_sum": 0.120407390110798,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 2,
+    "spacetime": 1,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 6,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(0.0, 2.0, 0)": 28,
+     "(2.0, 0.0, 0)": 14
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 52
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 26,
+     "(2.0, 0.0, 1)": 13
+    },
+    "longer_nonadjacent_dt1": {
+     "(2.0, 2.0, 1)": 26
+    }
+   },
+   "p_share_by_class": {
+    "boundary": 0.3483026993413397,
+    "space": 0.27452286958594185,
+    "time": 0.2763915395566128,
+    "spacetime": 0.052362477635415274,
+    "longer_nonadjacent_dt1": 0.04842041388069039
+   },
+   "boundary_primitives_by_layer": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "detectors_by_layer": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ]
+  },
+  "all": {
+   "convention": "all",
+   "n_detectors": 104,
+   "n_detectors_used": 104,
+   "n_layers": 14,
+   "classes": {
+    "boundary": {
+     "n_primitives": 104,
+     "n_templates": 8,
+     "p_sum": 2.0904530357235,
+     "n_obs_flipping": 28
+    },
+    "space": {
+     "n_primitives": 78,
+     "n_templates": 6,
+     "p_sum": 1.1382101237714128,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 96,
+     "n_templates": 8,
+     "p_sum": 1.2719239488995642,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 72,
+     "n_templates": 6,
+     "p_sum": 0.2313789028587706,
+     "n_obs_flipping": 0
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 48,
+     "n_templates": 4,
+     "p_sum": 0.2390476745483314,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 2,
+    "spacetime": 1,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 6,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(0.0, 2.0, 0)": 40,
+     "(2.0, 0.0, 0)": 38
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 96
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 37,
+     "(2.0, 0.0, 1)": 13,
+     "(-2.0, 0.0, 1)": 22
+    },
+    "longer_nonadjacent_dt1": {
+     "(2.0, 2.0, 1)": 26,
+     "(-2.0, 2.0, 1)": 22
+    }
+   },
+   "p_share_by_class": {
+    "boundary": 0.4205285215155091,
+    "space": 0.22896942066814602,
+    "time": 0.25586812455022756,
+    "spacetime": 0.04654561775189734,
+    "longer_nonadjacent_dt1": 0.048088315514219875
+   },
+   "boundary_primitives_by_layer": [
+    4,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4
+   ],
+   "detectors_by_layer": [
+    4,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4
+   ]
+  }
+ },
+ "willow_d3_q4_5_X_r13_shipped_vs_rebuilt": {
+  "edges_shipped": 398,
+  "edges_rebuilt": 398,
+  "only_shipped": 0,
+  "only_rebuilt": 0,
+  "p_sum_only_rebuilt": 0,
+  "p_sum_only_shipped": 0,
+  "obs_flag_differs": 0,
+  "max_abs_p_diff_common": 0.0023829029099358134
+ },
+ "willow_d3_q4_5_X_r13_rebuilt": {
+  "label": "rebuilt from noisy circuit",
+  "n_components": 2,
+  "n_components_with_observable": 1,
+  "n_obs_flag_ambiguous_edges": 0,
+  "data_qubits_per_check": {
+   "2": 4,
+   "4": 4
+  },
+  "obs": {
+   "convention": "obs",
+   "n_detectors": 104,
+   "n_detectors_used": 56,
+   "n_layers": 14,
+   "classes": {
+    "boundary": {
+     "n_primitives": 56,
+     "n_templates": 4,
+     "p_sum": 0.32523279800933386,
+     "n_obs_flipping": 28
+    },
+    "space": {
+     "n_primitives": 42,
+     "n_templates": 3,
+     "p_sum": 0.11822930520236757,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 52,
+     "n_templates": 4,
+     "p_sum": 0.39657831818232814,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 39,
+     "n_templates": 3,
+     "p_sum": 0.035514386535626156,
+     "n_obs_flipping": 0
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 26,
+     "n_templates": 2,
+     "p_sum": 0.008667591851190795,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 2,
+    "spacetime": 1,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 6,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(0.0, 2.0, 0)": 28,
+     "(2.0, 0.0, 0)": 14
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 52
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 26,
+     "(2.0, 0.0, 1)": 13
+    },
+    "longer_nonadjacent_dt1": {
+     "(2.0, 2.0, 1)": 26
+    }
+   },
+   "p_share_by_class": {
+    "boundary": 0.36781786809511097,
+    "space": 0.13370991871690943,
+    "time": 0.4485051705098396,
+    "spacetime": 0.04016454066808119,
+    "longer_nonadjacent_dt1": 0.009802502010058837
+   },
+   "boundary_primitives_by_layer": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "detectors_by_layer": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ]
+  },
+  "all": {
+   "convention": "all",
+   "n_detectors": 104,
+   "n_detectors_used": 104,
+   "n_layers": 14,
+   "classes": {
+    "boundary": {
+     "n_primitives": 104,
+     "n_templates": 8,
+     "p_sum": 0.6694967299722909,
+     "n_obs_flipping": 28
+    },
+    "space": {
+     "n_primitives": 78,
+     "n_templates": 6,
+     "p_sum": 0.21829188818706183,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 96,
+     "n_templates": 8,
+     "p_sum": 0.7383893838085549,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 72,
+     "n_templates": 6,
+     "p_sum": 0.06263491412162735,
+     "n_obs_flipping": 0
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 48,
+     "n_templates": 4,
+     "p_sum": 0.016001708032967625,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 2,
+    "spacetime": 1,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 6,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(0.0, 2.0, 0)": 40,
+     "(2.0, 0.0, 0)": 38
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 96
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 37,
+     "(2.0, 0.0, 1)": 13,
+     "(-2.0, 0.0, 1)": 22
+    },
+    "longer_nonadjacent_dt1": {
+     "(2.0, 2.0, 1)": 26,
+     "(-2.0, 2.0, 1)": 22
+    }
+   },
+   "p_share_by_class": {
+    "boundary": 0.39270940106868946,
+    "space": 0.12804435455815052,
+    "time": 0.4331200432942183,
+    "spacetime": 0.036740014565435006,
+    "longer_nonadjacent_dt1": 0.009386186513506698
+   },
+   "boundary_primitives_by_layer": [
+    4,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4
+   ],
+   "detectors_by_layer": [
+    4,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4
+   ]
+  }
+ },
+ "willow_d3_q4_5_Z_r13_si1000": {
+  "label": "Willow d3 q4_5 Z 13 rounds, si1000 prior",
+  "n_components": 2,
+  "n_components_with_observable": 1,
+  "n_obs_flag_ambiguous_edges": 0,
+  "data_qubits_per_check": {
+   "2": 4,
+   "4": 4
+  },
+  "obs": {
+   "convention": "obs",
+   "n_detectors": 104,
+   "n_detectors_used": 56,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 42,
+     "n_templates": 3,
+     "p_sum": 0.18409113168556454,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 52,
+     "n_templates": 4,
+     "p_sum": 0.4272937770262552,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 56,
+     "n_templates": 4,
+     "p_sum": 0.397660766977487,
+     "n_obs_flipping": 28
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 26,
+     "n_templates": 2,
+     "p_sum": 0.01559815111110652,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 39,
+     "n_templates": 3,
+     "p_sum": 0.03378036310352282,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 2,
+    "spacetime": 1,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 6,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(2.0, 0.0, 0)": 28,
+     "(0.0, 2.0, 0)": 14
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 52
+    },
+    "longer_nonadjacent_dt1": {
+     "(-2.0, 2.0, 1)": 26
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 13,
+     "(-2.0, 0.0, 1)": 26
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.17392944477419103,
+    "time": 0.40370749374599696,
+    "boundary": 0.3757102027435514,
+    "longer_nonadjacent_dt1": 0.014737145333500196,
+    "spacetime": 0.03191571340276035
+   },
+   "boundary_primitives_by_layer": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "detectors_by_layer": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ]
+  },
+  "all": {
+   "convention": "all",
+   "n_detectors": 104,
+   "n_detectors_used": 104,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 78,
+     "n_templates": 6,
+     "p_sum": 0.3432968393660433,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 96,
+     "n_templates": 8,
+     "p_sum": 0.7950873546430637,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 104,
+     "n_templates": 8,
+     "p_sum": 0.8198137108341201,
+     "n_obs_flipping": 28
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 48,
+     "n_templates": 4,
+     "p_sum": 0.02879658666665819,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 72,
+     "n_templates": 6,
+     "p_sum": 0.06675788234793396,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 2,
+    "spacetime": 1,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 6,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(2.0, 0.0, 0)": 40,
+     "(0.0, 2.0, 0)": 38
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 96
+    },
+    "longer_nonadjacent_dt1": {
+     "(-2.0, 2.0, 1)": 26,
+     "(2.0, 2.0, 1)": 22
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 35,
+     "(-2.0, 0.0, 1)": 26,
+     "(2.0, 0.0, 1)": 11
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.1671559062990569,
+    "time": 0.3871388609277914,
+    "boundary": 0.39917846049480726,
+    "longer_nonadjacent_dt1": 0.014021450216301379,
+    "spacetime": 0.0325053220620431
+   },
+   "boundary_primitives_by_layer": [
+    4,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4
+   ],
+   "detectors_by_layer": [
+    4,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4
+   ]
+  }
+ },
+ "willow_d3_q4_5_Z_r13_rl": {
+  "label": "Willow d3 q4_5 Z 13 rounds, rl prior",
+  "n_components": 2,
+  "n_components_with_observable": 1,
+  "n_obs_flag_ambiguous_edges": 0,
+  "data_qubits_per_check": {
+   "2": 4,
+   "4": 4
+  },
+  "obs": {
+   "convention": "obs",
+   "n_detectors": 104,
+   "n_detectors_used": 56,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 42,
+     "n_templates": 3,
+     "p_sum": 0.3928434902400318,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 52,
+     "n_templates": 4,
+     "p_sum": 0.8121875489187254,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 56,
+     "n_templates": 4,
+     "p_sum": 0.8320756132375279,
+     "n_obs_flipping": 28
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 26,
+     "n_templates": 2,
+     "p_sum": 0.20595176624404943,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 39,
+     "n_templates": 3,
+     "p_sum": 0.10297511359831472,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 2,
+    "spacetime": 1,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 6,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(2.0, 0.0, 0)": 28,
+     "(0.0, 2.0, 0)": 14
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 52
+    },
+    "longer_nonadjacent_dt1": {
+     "(-2.0, 2.0, 1)": 26
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 13,
+     "(-2.0, 0.0, 1)": 26
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.1674500747076577,
+    "time": 0.346196052936939,
+    "boundary": 0.354673367538587,
+    "longer_nonadjacent_dt1": 0.08778722188489976,
+    "spacetime": 0.04389328293191661
+   },
+   "boundary_primitives_by_layer": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "detectors_by_layer": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ]
+  },
+  "all": {
+   "convention": "all",
+   "n_detectors": 104,
+   "n_detectors_used": 104,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 78,
+     "n_templates": 6,
+     "p_sum": 0.9697025774460521,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 96,
+     "n_templates": 8,
+     "p_sum": 1.207120383010484,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 104,
+     "n_templates": 8,
+     "p_sum": 1.7945530616156404,
+     "n_obs_flipping": 28
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 48,
+     "n_templates": 4,
+     "p_sum": 0.288563044851088,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 72,
+     "n_templates": 6,
+     "p_sum": 0.197890608431916,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 2,
+    "spacetime": 1,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 6,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(2.0, 0.0, 0)": 40,
+     "(0.0, 2.0, 0)": 38
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 96
+    },
+    "longer_nonadjacent_dt1": {
+     "(-2.0, 2.0, 1)": 26,
+     "(2.0, 2.0, 1)": 22
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 35,
+     "(-2.0, 0.0, 1)": 26,
+     "(2.0, 0.0, 1)": 11
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.21752795599324695,
+    "time": 0.27078656452128935,
+    "boundary": 0.4025620520085613,
+    "longer_nonadjacent_dt1": 0.06473173401989535,
+    "spacetime": 0.04439169345700695
+   },
+   "boundary_primitives_by_layer": [
+    4,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4
+   ],
+   "detectors_by_layer": [
+    4,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4
+   ]
+  }
+ },
+ "willow_d3_q4_5_Z_r13_shipped_vs_rebuilt": {
+  "edges_shipped": 398,
+  "edges_rebuilt": 398,
+  "only_shipped": 0,
+  "only_rebuilt": 0,
+  "p_sum_only_rebuilt": 0,
+  "p_sum_only_shipped": 0,
+  "obs_flag_differs": 0,
+  "max_abs_p_diff_common": 0.0023581359061070842
+ },
+ "willow_d3_q4_5_Z_r13_rebuilt": {
+  "label": "rebuilt from noisy circuit",
+  "n_components": 2,
+  "n_components_with_observable": 1,
+  "n_obs_flag_ambiguous_edges": 0,
+  "data_qubits_per_check": {
+   "2": 4,
+   "4": 4
+  },
+  "obs": {
+   "convention": "obs",
+   "n_detectors": 104,
+   "n_detectors_used": 56,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 42,
+     "n_templates": 3,
+     "p_sum": 0.12169541191481692,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 52,
+     "n_templates": 4,
+     "p_sum": 0.3965783181823281,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 56,
+     "n_templates": 4,
+     "p_sum": 0.32511134405066067,
+     "n_obs_flipping": 28
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 26,
+     "n_templates": 2,
+     "p_sum": 0.008667591851190795,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 39,
+     "n_templates": 3,
+     "p_sum": 0.03205153260163772,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 2,
+    "spacetime": 1,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 6,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(2.0, 0.0, 0)": 28,
+     "(0.0, 2.0, 0)": 14
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 52
+    },
+    "longer_nonadjacent_dt1": {
+     "(-2.0, 2.0, 1)": 26
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 13,
+     "(-2.0, 0.0, 1)": 26
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.13764826827814777,
+    "time": 0.4485651338496467,
+    "boundary": 0.3677296687033599,
+    "longer_nonadjacent_dt1": 0.009803812565204323,
+    "spacetime": 0.036253116603641396
+   },
+   "boundary_primitives_by_layer": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "detectors_by_layer": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ]
+  },
+  "all": {
+   "convention": "all",
+   "n_detectors": 104,
+   "n_detectors_used": 104,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 78,
+     "n_templates": 6,
+     "p_sum": 0.21855755543749167,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 96,
+     "n_templates": 8,
+     "p_sum": 0.7383893838085548,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 104,
+     "n_templates": 8,
+     "p_sum": 0.6700163977879898,
+     "n_obs_flipping": 28
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 48,
+     "n_templates": 4,
+     "p_sum": 0.016001708032967625,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 72,
+     "n_templates": 6,
+     "p_sum": 0.0621021673625522,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 2,
+    "spacetime": 1,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 6,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(2.0, 0.0, 0)": 40,
+     "(0.0, 2.0, 0)": 38
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 96
+    },
+    "longer_nonadjacent_dt1": {
+     "(-2.0, 2.0, 1)": 26,
+     "(2.0, 2.0, 1)": 22
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 35,
+     "(-2.0, 0.0, 1)": 26,
+     "(2.0, 0.0, 1)": 11
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.1281811965207332,
+    "time": 0.4330558809798596,
+    "boundary": 0.3929560036717152,
+    "longer_nonadjacent_dt1": 0.009384796045762171,
+    "spacetime": 0.036422122781929876
+   },
+   "boundary_primitives_by_layer": [
+    4,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4
+   ],
+   "detectors_by_layer": [
+    4,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4
+   ]
+  }
+ },
+ "willow_d5_q6_5_X_r13_si1000": {
+  "label": "Willow d5 q6_5 X 13 rounds, si1000 prior",
+  "n_components": 2,
+  "n_components_with_observable": 1,
+  "n_obs_flag_ambiguous_edges": 0,
+  "data_qubits_per_check": {
+   "2": 8,
+   "4": 16
+  },
+  "obs": {
+   "convention": "obs",
+   "n_detectors": 312,
+   "n_detectors_used": 168,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 210,
+     "n_templates": 15,
+     "p_sum": 0.9272284215569382,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 156,
+     "n_templates": 12,
+     "p_sum": 1.2921174648791092,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 195,
+     "n_templates": 15,
+     "p_sum": 0.18967108941603977,
+     "n_obs_flipping": 0
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 104,
+     "n_templates": 8,
+     "p_sum": 0.06239260444442608,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 84,
+     "n_templates": 6,
+     "p_sum": 0.6807242807625273,
+     "n_obs_flipping": 42
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 4,
+    "spacetime": 2,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 9,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(0.0, 2.0, 0)": 112,
+     "(2.0, 0.0, 0)": 98
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 156
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 104,
+     "(2.0, 0.0, 1)": 91
+    },
+    "longer_nonadjacent_dt1": {
+     "(2.0, 2.0, 1)": 104
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.2941589610174144,
+    "time": 0.40991833527177335,
+    "spacetime": 0.060172282579495175,
+    "longer_nonadjacent_dt1": 0.019793767395228472,
+    "boundary": 0.21595665373608863
+   },
+   "boundary_primitives_by_layer": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "detectors_by_layer": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "all": {
+   "convention": "all",
+   "n_detectors": 312,
+   "n_detectors_used": 312,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 390,
+     "n_templates": 30,
+     "p_sum": 1.7581842029749584,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 168,
+     "n_templates": 18,
+     "p_sum": 1.5048521310819463,
+     "n_obs_flipping": 42
+    },
+    "time": {
+     "n_primitives": 288,
+     "n_templates": 24,
+     "p_sum": 2.4041570450726977,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 360,
+     "n_templates": 30,
+     "p_sum": 0.34576787614971993,
+     "n_obs_flipping": 0
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 192,
+     "n_templates": 16,
+     "p_sum": 0.11518634666663274,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 4,
+    "spacetime": 2,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 9,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(0.0, 2.0, 0)": 196,
+     "(2.0, 0.0, 0)": 194
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 288
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 181,
+     "(2.0, 0.0, 1)": 91,
+     "(-2.0, 0.0, 1)": 88
+    },
+    "longer_nonadjacent_dt1": {
+     "(2.0, 2.0, 1)": 104,
+     "(-2.0, 2.0, 1)": 88
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.2869030443092882,
+    "boundary": 0.24556394996166378,
+    "time": 0.3923138281312403,
+    "spacetime": 0.05642290274469295,
+    "longer_nonadjacent_dt1": 0.018796274853114837
+   },
+   "boundary_primitives_by_layer": [
+    6,
+    18,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    18,
+    6
+   ],
+   "detectors_by_layer": [
+    12,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    12
+   ]
+  }
+ },
+ "willow_d5_q6_5_X_r13_rl": {
+  "label": "Willow d5 q6_5 X 13 rounds, rl prior",
+  "n_components": 2,
+  "n_components_with_observable": 1,
+  "n_obs_flag_ambiguous_edges": 0,
+  "data_qubits_per_check": {
+   "2": 8,
+   "4": 16
+  },
+  "obs": {
+   "convention": "obs",
+   "n_detectors": 312,
+   "n_detectors_used": 168,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 210,
+     "n_templates": 15,
+     "p_sum": 2.561045312360309,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 156,
+     "n_templates": 12,
+     "p_sum": 2.2400950758301166,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 195,
+     "n_templates": 15,
+     "p_sum": 0.5435192929850974,
+     "n_obs_flipping": 0
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 104,
+     "n_templates": 8,
+     "p_sum": 0.3913092480787759,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 84,
+     "n_templates": 6,
+     "p_sum": 2.0919989475304273,
+     "n_obs_flipping": 42
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 4,
+    "spacetime": 2,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 9,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(0.0, 2.0, 0)": 112,
+     "(2.0, 0.0, 0)": 98
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 156
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 104,
+     "(2.0, 0.0, 1)": 91
+    },
+    "longer_nonadjacent_dt1": {
+     "(2.0, 2.0, 1)": 104
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.3271660477753823,
+    "time": 0.2861655938156733,
+    "spacetime": 0.06943299992287955,
+    "longer_nonadjacent_dt1": 0.0499886118898463,
+    "boundary": 0.2672467465962186
+   },
+   "boundary_primitives_by_layer": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "detectors_by_layer": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "all": {
+   "convention": "all",
+   "n_detectors": 312,
+   "n_detectors_used": 312,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 390,
+     "n_templates": 30,
+     "p_sum": 5.161181226725708,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 168,
+     "n_templates": 18,
+     "p_sum": 4.223831911988152,
+     "n_obs_flipping": 42
+    },
+    "time": {
+     "n_primitives": 288,
+     "n_templates": 24,
+     "p_sum": 3.7810836191859027,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 360,
+     "n_templates": 30,
+     "p_sum": 1.1523361747120395,
+     "n_obs_flipping": 0
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 192,
+     "n_templates": 16,
+     "p_sum": 0.7162394257998635,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 4,
+    "spacetime": 2,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 9,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(0.0, 2.0, 0)": 196,
+     "(2.0, 0.0, 0)": 194
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 288
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 181,
+     "(2.0, 0.0, 1)": 91,
+     "(-2.0, 0.0, 1)": 88
+    },
+    "longer_nonadjacent_dt1": {
+     "(2.0, 2.0, 1)": 104,
+     "(-2.0, 2.0, 1)": 88
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.34328524783834796,
+    "boundary": 0.2809394053489289,
+    "time": 0.25149092238584403,
+    "spacetime": 0.0766452468827713,
+    "longer_nonadjacent_dt1": 0.04763917754410782
+   },
+   "boundary_primitives_by_layer": [
+    6,
+    18,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    18,
+    6
+   ],
+   "detectors_by_layer": [
+    12,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    12
+   ]
+  }
+ },
+ "willow_d5_q6_5_X_r13_shipped_vs_rebuilt": {
+  "edges_shipped": 1398,
+  "edges_rebuilt": 1398,
+  "only_shipped": 0,
+  "only_rebuilt": 0,
+  "p_sum_only_rebuilt": 0,
+  "p_sum_only_shipped": 0,
+  "obs_flag_differs": 0,
+  "max_abs_p_diff_common": 0.0023829029099358134
+ },
+ "willow_d5_q6_5_X_r13_rebuilt": {
+  "label": "rebuilt from noisy circuit",
+  "n_components": 2,
+  "n_components_with_observable": 1,
+  "n_obs_flag_ambiguous_edges": 0,
+  "data_qubits_per_check": {
+   "2": 8,
+   "4": 16
+  },
+  "obs": {
+   "convention": "obs",
+   "n_detectors": 312,
+   "n_detectors_used": 168,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 210,
+     "n_templates": 15,
+     "p_sum": 0.6187409441948526,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 156,
+     "n_templates": 12,
+     "p_sum": 1.2272891441586897,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 195,
+     "n_templates": 15,
+     "p_sum": 0.17583767681114343,
+     "n_obs_flipping": 0
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 104,
+     "n_templates": 8,
+     "p_sum": 0.048531485924594636,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 84,
+     "n_templates": 6,
+     "p_sum": 0.5633418282516092,
+     "n_obs_flipping": 42
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 4,
+    "spacetime": 2,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 9,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(0.0, 2.0, 0)": 112,
+     "(2.0, 0.0, 0)": 98
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 156
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 104,
+     "(2.0, 0.0, 1)": 91
+    },
+    "longer_nonadjacent_dt1": {
+     "(2.0, 2.0, 1)": 104
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.2349285391218853,
+    "time": 0.46598701511912727,
+    "spacetime": 0.06676346364888226,
+    "longer_nonadjacent_dt1": 0.018426824984914596,
+    "boundary": 0.21389415712519055
+   },
+   "boundary_primitives_by_layer": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "detectors_by_layer": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "all": {
+   "convention": "all",
+   "n_detectors": 312,
+   "n_detectors_used": 312,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 390,
+     "n_templates": 30,
+     "p_sum": 1.131198066532503,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 168,
+     "n_templates": 18,
+     "p_sum": 1.2737349029112985,
+     "n_obs_flipping": 42
+    },
+    "time": {
+     "n_primitives": 288,
+     "n_templates": 24,
+     "p_sum": 2.284489803370939,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 360,
+     "n_templates": 30,
+     "p_sum": 0.32169329616873693,
+     "n_obs_flipping": 0
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 192,
+     "n_templates": 16,
+     "p_sum": 0.08959658939925143,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 4,
+    "spacetime": 2,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 9,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(0.0, 2.0, 0)": 196,
+     "(2.0, 0.0, 0)": 194
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 288
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 181,
+     "(2.0, 0.0, 1)": 91,
+     "(-2.0, 0.0, 1)": 88
+    },
+    "longer_nonadjacent_dt1": {
+     "(2.0, 2.0, 1)": 104,
+     "(-2.0, 2.0, 1)": 88
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.22177255263996176,
+    "boundary": 0.24971704705184447,
+    "time": 0.44787659222805093,
+    "spacetime": 0.0630683039241688,
+    "longer_nonadjacent_dt1": 0.017565504155974083
+   },
+   "boundary_primitives_by_layer": [
+    6,
+    18,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    18,
+    6
+   ],
+   "detectors_by_layer": [
+    12,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    12
+   ]
+  }
+ },
+ "willow_d5_q6_5_Z_r13_si1000": {
+  "label": "Willow d5 q6_5 Z 13 rounds, si1000 prior",
+  "n_components": 2,
+  "n_components_with_observable": 1,
+  "n_obs_flag_ambiguous_edges": 0,
+  "data_qubits_per_check": {
+   "2": 8,
+   "4": 16
+  },
+  "obs": {
+   "convention": "obs",
+   "n_detectors": 312,
+   "n_detectors_used": 168,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 210,
+     "n_templates": 15,
+     "p_sum": 0.9324066102283586,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 156,
+     "n_templates": 12,
+     "p_sum": 1.2921174648791092,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 84,
+     "n_templates": 6,
+     "p_sum": 0.680549107758373,
+     "n_obs_flipping": 42
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 104,
+     "n_templates": 8,
+     "p_sum": 0.06239260444442607,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 195,
+     "n_templates": 15,
+     "p_sum": 0.18447802068525837,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 4,
+    "spacetime": 2,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 9,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(2.0, 0.0, 0)": 112,
+     "(0.0, 2.0, 0)": 98
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 156
+    },
+    "longer_nonadjacent_dt1": {
+     "(-2.0, 2.0, 1)": 104
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 91,
+     "(-2.0, 0.0, 1)": 104
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.29581955359201706,
+    "time": 0.4099430521576556,
+    "boundary": 0.21591409911306994,
+    "longer_nonadjacent_dt1": 0.019794960901953568,
+    "spacetime": 0.05852833423530381
+   },
+   "boundary_primitives_by_layer": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "detectors_by_layer": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "all": {
+   "convention": "all",
+   "n_detectors": 312,
+   "n_detectors_used": 312,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 390,
+     "n_templates": 30,
+     "p_sum": 1.7585818049183761,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 288,
+     "n_templates": 24,
+     "p_sum": 2.4041570450726977,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 168,
+     "n_templates": 18,
+     "p_sum": 1.5056341085038218,
+     "n_obs_flipping": 42
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 192,
+     "n_templates": 16,
+     "p_sum": 0.11518634666663274,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 360,
+     "n_templates": 30,
+     "p_sum": 0.34496894249883053,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 4,
+    "spacetime": 2,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 9,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(2.0, 0.0, 0)": 196,
+     "(0.0, 2.0, 0)": 194
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 288
+    },
+    "longer_nonadjacent_dt1": {
+     "(-2.0, 2.0, 1)": 104,
+     "(2.0, 2.0, 1)": 88
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 179,
+     "(-2.0, 0.0, 1)": 104,
+     "(2.0, 0.0, 1)": 77
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.2869501018600569,
+    "time": 0.3922894613385382,
+    "boundary": 0.2456762941540844,
+    "longer_nonadjacent_dt1": 0.018795107407819575,
+    "spacetime": 0.05628903523950088
+   },
+   "boundary_primitives_by_layer": [
+    6,
+    18,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    18,
+    6
+   ],
+   "detectors_by_layer": [
+    12,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    12
+   ]
+  }
+ },
+ "willow_d5_q6_5_Z_r13_rl": {
+  "label": "Willow d5 q6_5 Z 13 rounds, rl prior",
+  "n_components": 2,
+  "n_components_with_observable": 1,
+  "n_obs_flag_ambiguous_edges": 0,
+  "data_qubits_per_check": {
+   "2": 8,
+   "4": 16
+  },
+  "obs": {
+   "convention": "obs",
+   "n_detectors": 312,
+   "n_detectors_used": 168,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 210,
+     "n_templates": 15,
+     "p_sum": 2.398184303013664,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 156,
+     "n_templates": 12,
+     "p_sum": 2.267856824842563,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 84,
+     "n_templates": 6,
+     "p_sum": 1.824141357584341,
+     "n_obs_flipping": 42
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 104,
+     "n_templates": 8,
+     "p_sum": 0.4735057263965123,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 195,
+     "n_templates": 15,
+     "p_sum": 0.6615062119144358,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 4,
+    "spacetime": 2,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 9,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(2.0, 0.0, 0)": 112,
+     "(0.0, 2.0, 0)": 98
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 156
+    },
+    "longer_nonadjacent_dt1": {
+     "(-2.0, 2.0, 1)": 104
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 91,
+     "(-2.0, 0.0, 1)": 104
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.3145079547799625,
+    "time": 0.2974162623025684,
+    "boundary": 0.2392255536334092,
+    "longer_nonadjacent_dt1": 0.06209752828355456,
+    "spacetime": 0.08675270100050533
+   },
+   "boundary_primitives_by_layer": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "detectors_by_layer": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "all": {
+   "convention": "all",
+   "n_detectors": 312,
+   "n_detectors_used": 312,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 390,
+     "n_templates": 30,
+     "p_sum": 4.983595200649962,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 288,
+     "n_templates": 24,
+     "p_sum": 3.7299096242168996,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 168,
+     "n_templates": 18,
+     "p_sum": 4.290516705571707,
+     "n_obs_flipping": 42
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 192,
+     "n_templates": 16,
+     "p_sum": 0.751594159867498,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 360,
+     "n_templates": 30,
+     "p_sum": 1.1602509939268029,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 4,
+    "spacetime": 2,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 9,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(2.0, 0.0, 0)": 196,
+     "(0.0, 2.0, 0)": 194
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 288
+    },
+    "longer_nonadjacent_dt1": {
+     "(-2.0, 2.0, 1)": 104,
+     "(2.0, 2.0, 1)": 88
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 179,
+     "(-2.0, 0.0, 1)": 104,
+     "(2.0, 0.0, 1)": 77
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.3341136861941771,
+    "time": 0.2500632181272899,
+    "boundary": 0.28764783142685824,
+    "longer_nonadjacent_dt1": 0.05038890302378382,
+    "spacetime": 0.07778636122789101
+   },
+   "boundary_primitives_by_layer": [
+    6,
+    18,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    18,
+    6
+   ],
+   "detectors_by_layer": [
+    12,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    12
+   ]
+  }
+ },
+ "willow_d5_q6_5_Z_r13_shipped_vs_rebuilt": {
+  "edges_shipped": 1398,
+  "edges_rebuilt": 1398,
+  "only_shipped": 0,
+  "only_rebuilt": 0,
+  "p_sum_only_rebuilt": 0,
+  "p_sum_only_shipped": 0,
+  "obs_flag_differs": 0,
+  "max_abs_p_diff_common": 0.0023581359061070877
+ },
+ "willow_d5_q6_5_Z_r13_rebuilt": {
+  "label": "rebuilt from noisy circuit",
+  "n_components": 2,
+  "n_components_with_observable": 1,
+  "n_obs_flag_ambiguous_edges": 0,
+  "data_qubits_per_check": {
+   "2": 8,
+   "4": 16
+  },
+  "obs": {
+   "convention": "obs",
+   "n_detectors": 312,
+   "n_detectors_used": 168,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 210,
+     "n_templates": 15,
+     "p_sum": 0.622207050907302,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 156,
+     "n_templates": 12,
+     "p_sum": 1.2272891441586902,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 84,
+     "n_templates": 6,
+     "p_sum": 0.5632203742929364,
+     "n_obs_flipping": 42
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 104,
+     "n_templates": 8,
+     "p_sum": 0.048531485924594636,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 195,
+     "n_templates": 15,
+     "p_sum": 0.17237482287715503,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 4,
+    "spacetime": 2,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 9,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(2.0, 0.0, 0)": 112,
+     "(0.0, 2.0, 0)": 98
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 156
+    },
+    "longer_nonadjacent_dt1": {
+     "(-2.0, 2.0, 1)": 104
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 91,
+     "(-2.0, 0.0, 1)": 104
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.2362551814335131,
+    "time": 0.46600792935692775,
+    "boundary": 0.21385764034913357,
+    "longer_nonadjacent_dt1": 0.01842765201010443,
+    "spacetime": 0.06545159685032109
+   },
+   "boundary_primitives_by_layer": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "detectors_by_layer": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "all": {
+   "convention": "all",
+   "n_detectors": 312,
+   "n_detectors_used": 312,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 390,
+     "n_templates": 30,
+     "p_sum": 1.131463733782933,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 288,
+     "n_templates": 24,
+     "p_sum": 2.2844898033709393,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 168,
+     "n_templates": 18,
+     "p_sum": 1.2742545707269977,
+     "n_obs_flipping": 42
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 192,
+     "n_templates": 16,
+     "p_sum": 0.08959658939925143,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 360,
+     "n_templates": 30,
+     "p_sum": 0.32116054940966177,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 4,
+    "spacetime": 2,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 9,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(2.0, 0.0, 0)": 196,
+     "(0.0, 2.0, 0)": 194
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 288
+    },
+    "longer_nonadjacent_dt1": {
+     "(-2.0, 2.0, 1)": 104,
+     "(2.0, 2.0, 1)": 88
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 179,
+     "(-2.0, 0.0, 1)": 104,
+     "(2.0, 0.0, 1)": 77
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.22181365272331238,
+    "time": 0.4478544143882248,
+    "boundary": 0.24980655799486412,
+    "longer_nonadjacent_dt1": 0.017564634351781593,
+    "spacetime": 0.06296074054181716
+   },
+   "boundary_primitives_by_layer": [
+    6,
+    18,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    18,
+    6
+   ],
+   "detectors_by_layer": [
+    12,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    12
+   ]
+  }
+ },
+ "stim_d5_r13": {
+  "label": "Stim rotated_memory_x d5 13 rounds SI1000 p=1e-3",
+  "n_components": 2,
+  "n_components_with_observable": 1,
+  "n_obs_flag_ambiguous_edges": 0,
+  "data_qubits_per_check": {
+   "2": 8,
+   "4": 16
+  },
+  "obs": {
+   "convention": "obs",
+   "n_detectors": 312,
+   "n_detectors_used": 168,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 210,
+     "n_templates": 15,
+     "p_sum": 0.6331603696462533,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 156,
+     "n_templates": 12,
+     "p_sum": 1.218710539923273,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 84,
+     "n_templates": 6,
+     "p_sum": 0.555208054222774,
+     "n_obs_flipping": 42
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 104,
+     "n_templates": 8,
+     "p_sum": 0.04160369975122718,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 195,
+     "n_templates": 15,
+     "p_sum": 0.14902044395083114,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 4,
+    "spacetime": 2,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 9,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(2.0, 2.0, 0)": 112,
+     "(2.0, -2.0, 0)": 98
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 156
+    },
+    "longer_nonadjacent_dt1": {
+     "(0.0, -4.0, 1)": 104
+    },
+    "spacetime": {
+     "(2.0, -2.0, 1)": 91,
+     "(-2.0, -2.0, 1)": 104
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.24373854264545833,
+    "time": 0.46914927899470116,
+    "boundary": 0.21373037304417197,
+    "longer_nonadjacent_dt1": 0.016015571460495523,
+    "spacetime": 0.05736623385517307
+   },
+   "boundary_primitives_by_layer": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "detectors_by_layer": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "all": {
+   "convention": "all",
+   "n_detectors": 312,
+   "n_detectors_used": 312,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 390,
+     "n_templates": 30,
+     "p_sum": 1.1114343084399478,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 288,
+     "n_templates": 24,
+     "p_sum": 2.2499271506275833,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 168,
+     "n_templates": 18,
+     "p_sum": 1.2402781025670122,
+     "n_obs_flipping": 42
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 192,
+     "n_templates": 16,
+     "p_sum": 0.076806830309958,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 360,
+     "n_templates": 30,
+     "p_sum": 0.27364878151975064,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 4,
+    "spacetime": 2,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 9,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(2.0, 2.0, 0)": 196,
+     "(2.0, -2.0, 0)": 194
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 288
+    },
+    "longer_nonadjacent_dt1": {
+     "(0.0, -4.0, 1)": 104,
+     "(-4.0, 0.0, 1)": 88
+    },
+    "spacetime": {
+     "(2.0, -2.0, 1)": 91,
+     "(-2.0, -2.0, 1)": 181,
+     "(-2.0, 2.0, 1)": 88
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.22443718658630724,
+    "time": 0.454338430869381,
+    "boundary": 0.2504552233190164,
+    "longer_nonadjacent_dt1": 0.01550996651306836,
+    "spacetime": 0.055259192712227075
+   },
+   "boundary_primitives_by_layer": [
+    6,
+    18,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    18,
+    6
+   ],
+   "detectors_by_layer": [
+    12,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    12
+   ]
+  }
+ },
+ "willow_d7_q6_7_X_r13_si1000": {
+  "label": "Willow d7 q6_7 X 13 rounds, si1000 prior",
+  "n_components": 2,
+  "n_components_with_observable": 1,
+  "n_obs_flag_ambiguous_edges": 0,
+  "data_qubits_per_check": {
+   "2": 12,
+   "4": 36
+  },
+  "obs": {
+   "convention": "obs",
+   "n_detectors": 624,
+   "n_detectors_used": 336,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 490,
+     "n_templates": 35,
+     "p_sum": 2.1892924385571724,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 312,
+     "n_templates": 24,
+     "p_sum": 2.6485539491828733,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 455,
+     "n_templates": 35,
+     "p_sum": 0.4442938971896535,
+     "n_obs_flipping": 0
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 234,
+     "n_templates": 18,
+     "p_sum": 0.14038335999995868,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 112,
+     "n_templates": 8,
+     "p_sum": 0.9636126215434135,
+     "n_obs_flipping": 56
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 4,
+    "spacetime": 2,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 9,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(0.0, 2.0, 0)": 252,
+     "(2.0, 0.0, 0)": 238
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 312
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 234,
+     "(2.0, 0.0, 1)": 221
+    },
+    "longer_nonadjacent_dt1": {
+     "(2.0, 2.0, 1)": 234
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.3428195621272379,
+    "time": 0.4147349568921137,
+    "spacetime": 0.06957162807849505,
+    "longer_nonadjacent_dt1": 0.02198251871588851,
+    "boundary": 0.15089133418626477
+   },
+   "boundary_primitives_by_layer": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "detectors_by_layer": [
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24
+   ]
+  },
+  "all": {
+   "convention": "all",
+   "n_detectors": 624,
+   "n_detectors_used": 624,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 910,
+     "n_templates": 70,
+     "p_sum": 4.145587686878886,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 240,
+     "n_templates": 32,
+     "p_sum": 2.272188416570171,
+     "n_obs_flipping": 56
+    },
+    "time": {
+     "n_primitives": 576,
+     "n_templates": 48,
+     "p_sum": 4.881291956913202,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 840,
+     "n_templates": 70,
+     "p_sum": 0.8158407520394747,
+     "n_obs_flipping": 0
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 432,
+     "n_templates": 36,
+     "p_sum": 0.2591692799999237,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 5,
+    "spacetime": 2,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 10,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(0.0, 2.0, 0)": 456,
+     "(2.0, 0.0, 0)": 454
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 576
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 421,
+     "(2.0, 0.0, 1)": 221,
+     "(-2.0, 0.0, 1)": 198
+    },
+    "longer_nonadjacent_dt1": {
+     "(2.0, 2.0, 1)": 234,
+     "(-2.0, 2.0, 1)": 198
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.3350219431235445,
+    "boundary": 0.1836248647861222,
+    "time": 0.3944772225019798,
+    "spacetime": 0.06593143715008913,
+    "longer_nonadjacent_dt1": 0.020944532438264423
+   },
+   "boundary_primitives_by_layer": [
+    8,
+    32,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    32,
+    8
+   ],
+   "detectors_by_layer": [
+    24,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    24
+   ]
+  }
+ },
+ "willow_d7_q6_7_X_r13_rl": {
+  "label": "Willow d7 q6_7 X 13 rounds, rl prior",
+  "n_components": 2,
+  "n_components_with_observable": 1,
+  "n_obs_flag_ambiguous_edges": 0,
+  "data_qubits_per_check": {
+   "2": 12,
+   "4": 36
+  },
+  "obs": {
+   "convention": "obs",
+   "n_detectors": 624,
+   "n_detectors_used": 336,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 490,
+     "n_templates": 35,
+     "p_sum": 6.202460640730576,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 312,
+     "n_templates": 24,
+     "p_sum": 4.349994726004287,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 455,
+     "n_templates": 35,
+     "p_sum": 1.5776808291216677,
+     "n_obs_flipping": 0
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 234,
+     "n_templates": 18,
+     "p_sum": 0.7562106272571975,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 112,
+     "n_templates": 8,
+     "p_sum": 2.4991183255712435,
+     "n_obs_flipping": 56
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 5,
+    "spacetime": 3,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 11,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(0.0, 2.0, 0)": 252,
+     "(2.0, 0.0, 0)": 238
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 312
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 234,
+     "(2.0, 0.0, 1)": 221
+    },
+    "longer_nonadjacent_dt1": {
+     "(2.0, 2.0, 1)": 234
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.40313767447328125,
+    "time": 0.282734040470404,
+    "spacetime": 0.10254358993211951,
+    "longer_nonadjacent_dt1": 0.049150975934051135,
+    "boundary": 0.16243371919014413
+   },
+   "boundary_primitives_by_layer": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "detectors_by_layer": [
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24
+   ]
+  },
+  "all": {
+   "convention": "all",
+   "n_detectors": 624,
+   "n_detectors_used": 624,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 910,
+     "n_templates": 70,
+     "p_sum": 12.0371827492836,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 240,
+     "n_templates": 32,
+     "p_sum": 6.1349717684615035,
+     "n_obs_flipping": 56
+    },
+    "time": {
+     "n_primitives": 576,
+     "n_templates": 48,
+     "p_sum": 8.303403589148617,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 840,
+     "n_templates": 70,
+     "p_sum": 2.9935482127066675,
+     "n_obs_flipping": 0
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 432,
+     "n_templates": 36,
+     "p_sum": 1.3323053220657646,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 5,
+    "spacetime": 3,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 11,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(0.0, 2.0, 0)": 456,
+     "(2.0, 0.0, 0)": 454
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 576
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 421,
+     "(2.0, 0.0, 1)": 221,
+     "(-2.0, 0.0, 1)": 198
+    },
+    "longer_nonadjacent_dt1": {
+     "(2.0, 2.0, 1)": 234,
+     "(-2.0, 2.0, 1)": 198
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.39079971039380806,
+    "boundary": 0.1991782662377237,
+    "time": 0.2695786701514781,
+    "spacetime": 0.0971886693873858,
+    "longer_nonadjacent_dt1": 0.043254683829604366
+   },
+   "boundary_primitives_by_layer": [
+    8,
+    32,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    32,
+    8
+   ],
+   "detectors_by_layer": [
+    24,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    24
+   ]
+  }
+ },
+ "willow_d7_q6_7_X_r13_shipped_vs_rebuilt": {
+  "edges_shipped": 2998,
+  "edges_rebuilt": 2998,
+  "only_shipped": 0,
+  "only_rebuilt": 0,
+  "p_sum_only_rebuilt": 0,
+  "p_sum_only_shipped": 0,
+  "obs_flag_differs": 0,
+  "max_abs_p_diff_common": 0.0012424153908713355
+ },
+ "willow_d7_q6_7_X_r13_rebuilt": {
+  "label": "rebuilt from noisy circuit",
+  "n_components": 2,
+  "n_components_with_observable": 1,
+  "n_obs_flag_ambiguous_edges": 0,
+  "data_qubits_per_check": {
+   "2": 12,
+   "4": 36
+  },
+  "obs": {
+   "convention": "obs",
+   "n_detectors": 624,
+   "n_detectors_used": 336,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 490,
+     "n_templates": 35,
+     "p_sum": 2.051168284329436,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 312,
+     "n_templates": 24,
+     "p_sum": 2.534901781986283,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 455,
+     "n_templates": 35,
+     "p_sum": 0.41317079527100015,
+     "n_obs_flipping": 0
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 234,
+     "n_templates": 18,
+     "p_sum": 0.11959168222021124,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 112,
+     "n_templates": 8,
+     "p_sum": 1.0327414957751915,
+     "n_obs_flipping": 56
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 4,
+    "spacetime": 2,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 9,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(0.0, 2.0, 0)": 252,
+     "(2.0, 0.0, 0)": 238
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 312
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 234,
+     "(2.0, 0.0, 1)": 221
+    },
+    "longer_nonadjacent_dt1": {
+     "(2.0, 2.0, 1)": 234
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.33343795768875645,
+    "time": 0.4120736848285548,
+    "spacetime": 0.06716505281615158,
+    "longer_nonadjacent_dt1": 0.01944082627482041,
+    "boundary": 0.16788247839171677
+   },
+   "boundary_primitives_by_layer": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "detectors_by_layer": [
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24
+   ]
+  },
+  "all": {
+   "convention": "all",
+   "n_detectors": 624,
+   "n_detectors_used": 624,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 910,
+     "n_templates": 70,
+     "p_sum": 3.8478447888448937,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 240,
+     "n_templates": 32,
+     "p_sum": 2.43128319142949,
+     "n_obs_flipping": 56
+    },
+    "time": {
+     "n_primitives": 576,
+     "n_templates": 48,
+     "p_sum": 4.675292733690105,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 840,
+     "n_templates": 70,
+     "p_sum": 0.7598467456330857,
+     "n_obs_flipping": 0
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 432,
+     "n_templates": 36,
+     "p_sum": 0.22078464409885215,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 5,
+    "spacetime": 2,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 10,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(0.0, 2.0, 0)": 456,
+     "(2.0, 0.0, 0)": 454
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 576
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 421,
+     "(2.0, 0.0, 1)": 221,
+     "(-2.0, 0.0, 1)": 198
+    },
+    "longer_nonadjacent_dt1": {
+     "(2.0, 2.0, 1)": 234,
+     "(-2.0, 2.0, 1)": 198
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.3223986586244706,
+    "boundary": 0.20370947443760995,
+    "time": 0.391727886319165,
+    "spacetime": 0.06366513853741386,
+    "longer_nonadjacent_dt1": 0.018498842081340602
+   },
+   "boundary_primitives_by_layer": [
+    8,
+    32,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    32,
+    8
+   ],
+   "detectors_by_layer": [
+    24,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    24
+   ]
+  }
+ },
+ "willow_d7_q6_7_Z_r13_si1000": {
+  "label": "Willow d7 q6_7 Z 13 rounds, si1000 prior",
+  "n_components": 2,
+  "n_components_with_observable": 1,
+  "n_obs_flag_ambiguous_edges": 0,
+  "data_qubits_per_check": {
+   "2": 12,
+   "4": 36
+  },
+  "obs": {
+   "convention": "obs",
+   "n_detectors": 624,
+   "n_detectors_used": 336,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 490,
+     "n_templates": 35,
+     "p_sum": 2.194470627228593,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 312,
+     "n_templates": 24,
+     "p_sum": 2.5944710635585597,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 112,
+     "n_templates": 8,
+     "p_sum": 0.9634374485392593,
+     "n_obs_flipping": 56
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 234,
+     "n_templates": 18,
+     "p_sum": 0.14038335999995866,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 455,
+     "n_templates": 35,
+     "p_sum": 0.43910082845887205,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 5,
+    "spacetime": 2,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 10,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(2.0, 0.0, 0)": 252,
+     "(0.0, 2.0, 0)": 238
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 312
+    },
+    "longer_nonadjacent_dt1": {
+     "(-2.0, 2.0, 1)": 234
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 221,
+     "(-2.0, 0.0, 1)": 234
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.34657580456591663,
+    "time": 0.40974843095137575,
+    "boundary": 0.15215701897915887,
+    "longer_nonadjacent_dt1": 0.022170939695418522,
+    "spacetime": 0.0693478058081302
+   },
+   "boundary_primitives_by_layer": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "detectors_by_layer": [
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24
+   ]
+  },
+  "all": {
+   "convention": "all",
+   "n_detectors": 624,
+   "n_detectors_used": 624,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 910,
+     "n_templates": 70,
+     "p_sum": 4.1459852888223026,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 576,
+     "n_templates": 48,
+     "p_sum": 4.8769648592747314,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 240,
+     "n_templates": 32,
+     "p_sum": 2.2772829370543746,
+     "n_obs_flipping": 56
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 432,
+     "n_templates": 36,
+     "p_sum": 0.2591692799999237,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 840,
+     "n_templates": 70,
+     "p_sum": 0.8150418183885852,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 5,
+    "spacetime": 2,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 10,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(2.0, 0.0, 0)": 456,
+     "(0.0, 2.0, 0)": 454
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 576
+    },
+    "longer_nonadjacent_dt1": {
+     "(-2.0, 2.0, 1)": 234,
+     "(2.0, 2.0, 1)": 198
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 419,
+     "(-2.0, 0.0, 1)": 234,
+     "(2.0, 0.0, 1)": 187
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.33504416257638114,
+    "time": 0.3941158719485689,
+    "boundary": 0.18403112925940884,
+    "longer_nonadjacent_dt1": 0.02094391280576967,
+    "spacetime": 0.06586492340987139
+   },
+   "boundary_primitives_by_layer": [
+    8,
+    32,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    32,
+    8
+   ],
+   "detectors_by_layer": [
+    24,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    24
+   ]
+  }
+ },
+ "willow_d7_q6_7_Z_r13_rl": {
+  "label": "Willow d7 q6_7 Z 13 rounds, rl prior",
+  "n_components": 2,
+  "n_components_with_observable": 1,
+  "n_obs_flag_ambiguous_edges": 0,
+  "data_qubits_per_check": {
+   "2": 12,
+   "4": 36
+  },
+  "obs": {
+   "convention": "obs",
+   "n_detectors": 624,
+   "n_detectors_used": 336,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 490,
+     "n_templates": 35,
+     "p_sum": 5.997340294361881,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 312,
+     "n_templates": 24,
+     "p_sum": 5.205563305127693,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 112,
+     "n_templates": 8,
+     "p_sum": 2.410509402740338,
+     "n_obs_flipping": 56
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 234,
+     "n_templates": 18,
+     "p_sum": 0.8160389645318002,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 455,
+     "n_templates": 35,
+     "p_sum": 1.5911286127804736,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 5,
+    "spacetime": 3,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 11,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(2.0, 0.0, 0)": 252,
+     "(0.0, 2.0, 0)": 238
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 312
+    },
+    "longer_nonadjacent_dt1": {
+     "(-2.0, 2.0, 1)": 234
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 221,
+     "(-2.0, 0.0, 1)": 234
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.3743522442638758,
+    "time": 0.32492975390511414,
+    "boundary": 0.15046329880319623,
+    "longer_nonadjacent_dt1": 0.05093691583024515,
+    "spacetime": 0.09931778719756877
+   },
+   "boundary_primitives_by_layer": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "detectors_by_layer": [
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24
+   ]
+  },
+  "all": {
+   "convention": "all",
+   "n_detectors": 624,
+   "n_detectors_used": 624,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 910,
+     "n_templates": 70,
+     "p_sum": 11.88437713479271,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 576,
+     "n_templates": 48,
+     "p_sum": 8.32198888446265,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 240,
+     "n_templates": 32,
+     "p_sum": 6.318838994972236,
+     "n_obs_flipping": 56
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 432,
+     "n_templates": 36,
+     "p_sum": 1.3614778006402908,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 840,
+     "n_templates": 70,
+     "p_sum": 3.013535230163548,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 5,
+    "spacetime": 3,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 11,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(2.0, 0.0, 0)": 456,
+     "(0.0, 2.0, 0)": 454
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 576
+    },
+    "longer_nonadjacent_dt1": {
+     "(-2.0, 2.0, 1)": 234,
+     "(2.0, 2.0, 1)": 198
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 419,
+     "(-2.0, 0.0, 1)": 234,
+     "(2.0, 0.0, 1)": 187
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.3846049603104223,
+    "time": 0.2693181281871496,
+    "boundary": 0.2044917283678607,
+    "longer_nonadjacent_dt1": 0.0440604593357945,
+    "spacetime": 0.09752472379877286
+   },
+   "boundary_primitives_by_layer": [
+    8,
+    32,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    32,
+    8
+   ],
+   "detectors_by_layer": [
+    24,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    24
+   ]
+  }
+ },
+ "willow_d7_q6_7_Z_r13_shipped_vs_rebuilt": {
+  "edges_shipped": 2998,
+  "edges_rebuilt": 2998,
+  "only_shipped": 0,
+  "only_rebuilt": 0,
+  "p_sum_only_rebuilt": 0,
+  "p_sum_only_shipped": 0,
+  "obs_flag_differs": 0,
+  "max_abs_p_diff_common": 0.0012424153908713424
+ },
+ "willow_d7_q6_7_Z_r13_rebuilt": {
+  "label": "rebuilt from noisy circuit",
+  "n_components": 2,
+  "n_components_with_observable": 1,
+  "n_obs_flag_ambiguous_edges": 0,
+  "data_qubits_per_check": {
+   "2": 12,
+   "4": 36
+  },
+  "obs": {
+   "convention": "obs",
+   "n_detectors": 624,
+   "n_detectors_used": 336,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 490,
+     "n_templates": 35,
+     "p_sum": 2.0546254293702457,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 312,
+     "n_templates": 24,
+     "p_sum": 2.485302165656454,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 112,
+     "n_templates": 8,
+     "p_sum": 1.0325807758524643,
+     "n_obs_flipping": 56
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 234,
+     "n_templates": 18,
+     "p_sum": 0.11959168222021123,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 455,
+     "n_templates": 35,
+     "p_sum": 0.4097079413370115,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 5,
+    "spacetime": 2,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 10,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(2.0, 0.0, 0)": 252,
+     "(0.0, 2.0, 0)": 238
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 312
+    },
+    "longer_nonadjacent_dt1": {
+     "(-2.0, 2.0, 1)": 234
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 221,
+     "(-2.0, 0.0, 1)": 234
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.33672403839053083,
+    "time": 0.4073058621186616,
+    "boundary": 0.16922537988641545,
+    "longer_nonadjacent_dt1": 0.019599384695364822,
+    "spacetime": 0.06714533490902733
+   },
+   "boundary_primitives_by_layer": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "detectors_by_layer": [
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24
+   ]
+  },
+  "all": {
+   "convention": "all",
+   "n_detectors": 624,
+   "n_detectors_used": 624,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 910,
+     "n_templates": 70,
+     "p_sum": 3.848110454516243,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 576,
+     "n_templates": 48,
+     "p_sum": 4.671159432329286,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 240,
+     "n_templates": 32,
+     "p_sum": 2.4359153639464712,
+     "n_obs_flipping": 56
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 432,
+     "n_templates": 36,
+     "p_sum": 0.22078464409885215,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 840,
+     "n_templates": 70,
+     "p_sum": 0.7593139988740106,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 5,
+    "spacetime": 2,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 10,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(2.0, 0.0, 0)": 456,
+     "(0.0, 2.0, 0)": 454
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 576
+    },
+    "longer_nonadjacent_dt1": {
+     "(-2.0, 2.0, 1)": 234,
+     "(2.0, 2.0, 1)": 198
+    },
+    "spacetime": {
+     "(0.0, 2.0, 1)": 419,
+     "(-2.0, 0.0, 1)": 234,
+     "(2.0, 0.0, 1)": 187
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.322414656305456,
+    "time": 0.3913739693087281,
+    "boundary": 0.20409362572590525,
+    "longer_nonadjacent_dt1": 0.01849848282320228,
+    "spacetime": 0.06361926583670838
+   },
+   "boundary_primitives_by_layer": [
+    8,
+    32,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    32,
+    8
+   ],
+   "detectors_by_layer": [
+    24,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    24
+   ]
+  }
+ },
+ "stim_d7_r13": {
+  "label": "Stim rotated_memory_x d7 13 rounds SI1000 p=1e-3",
+  "n_components": 2,
+  "n_components_with_observable": 1,
+  "n_obs_flag_ambiguous_edges": 0,
+  "data_qubits_per_check": {
+   "2": 12,
+   "4": 36
+  },
+  "obs": {
+   "convention": "obs",
+   "n_detectors": 624,
+   "n_detectors_used": 336,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 490,
+     "n_templates": 35,
+     "p_sum": 1.4974802137584846,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 312,
+     "n_templates": 24,
+     "p_sum": 2.468148390280294,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 112,
+     "n_templates": 8,
+     "p_sum": 0.7893946188427311,
+     "n_obs_flipping": 56
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 234,
+     "n_templates": 18,
+     "p_sum": 0.10400554962682661,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 455,
+     "n_templates": 35,
+     "p_sum": 0.3517529592595348,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 4,
+    "spacetime": 2,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 9,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(2.0, 2.0, 0)": 252,
+     "(2.0, -2.0, 0)": 238
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 312
+    },
+    "longer_nonadjacent_dt1": {
+     "(0.0, -4.0, 1)": 234
+    },
+    "spacetime": {
+     "(2.0, -2.0, 1)": 221,
+     "(-2.0, -2.0, 1)": 234
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.28738110533953065,
+    "time": 0.47366182606211776,
+    "boundary": 0.15149255130571584,
+    "longer_nonadjacent_dt1": 0.01995968263125473,
+    "spacetime": 0.06750483466138102
+   },
+   "boundary_primitives_by_layer": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "detectors_by_layer": [
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24
+   ]
+  },
+  "all": {
+   "convention": "all",
+   "n_detectors": 624,
+   "n_detectors_used": 624,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 910,
+     "n_templates": 70,
+     "p_sum": 2.629348803235836,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 576,
+     "n_templates": 48,
+     "p_sum": 4.556581643594392,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 240,
+     "n_templates": 32,
+     "p_sum": 1.9270788292392385,
+     "n_obs_flipping": 56
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 432,
+     "n_templates": 36,
+     "p_sum": 0.19201024546490952,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 840,
+     "n_templates": 70,
+     "p_sum": 0.6479241943973612,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 5,
+    "spacetime": 2,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 10,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(2.0, 2.0, 0)": 456,
+     "(2.0, -2.0, 0)": 454
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 576
+    },
+    "longer_nonadjacent_dt1": {
+     "(0.0, -4.0, 1)": 234,
+     "(-4.0, 0.0, 1)": 198
+    },
+    "spacetime": {
+     "(2.0, -2.0, 1)": 221,
+     "(-2.0, -2.0, 1)": 421,
+     "(-2.0, 2.0, 1)": 198
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.2641780038429255,
+    "time": 0.4578124596746834,
+    "boundary": 0.1936189819052781,
+    "longer_nonadjacent_dt1": 0.019291804610284045,
+    "spacetime": 0.0650987499668289
+   },
+   "boundary_primitives_by_layer": [
+    8,
+    32,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    32,
+    8
+   ],
+   "detectors_by_layer": [
+    24,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    24
+   ]
+  }
+ },
+ "stim_d3_r13": {
+  "label": "Stim rotated_memory_x d3 13 rounds SI1000 p=1e-3",
+  "n_components": 2,
+  "n_components_with_observable": 1,
+  "n_obs_flag_ambiguous_edges": 0,
+  "data_qubits_per_check": {
+   "2": 4,
+   "4": 4
+  },
+  "obs": {
+   "convention": "obs",
+   "n_detectors": 104,
+   "n_detectors_used": 56,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 42,
+     "n_templates": 3,
+     "p_sum": 0.12214733423065112,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 52,
+     "n_templates": 4,
+     "p_sum": 0.39371738466529677,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 56,
+     "n_templates": 4,
+     "p_sum": 0.32102148960281685,
+     "n_obs_flipping": 28
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 26,
+     "n_templates": 2,
+     "p_sum": 0.006935183208951756,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 39,
+     "n_templates": 3,
+     "p_sum": 0.02945834641987563,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 2,
+    "spacetime": 1,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 6,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(2.0, 2.0, 0)": 28,
+     "(2.0, -2.0, 0)": 14
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 52
+    },
+    "longer_nonadjacent_dt1": {
+     "(0.0, -4.0, 1)": 26
+    },
+    "spacetime": {
+     "(2.0, -2.0, 1)": 13,
+     "(-2.0, -2.0, 1)": 26
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.13987194354531626,
+    "time": 0.4508491007812344,
+    "boundary": 0.3676044176761988,
+    "longer_nonadjacent_dt1": 0.007941536836548564,
+    "spacetime": 0.033733001160702034
+   },
+   "boundary_primitives_by_layer": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "detectors_by_layer": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ]
+  },
+  "all": {
+   "convention": "all",
+   "n_detectors": 104,
+   "n_detectors_used": 104,
+   "n_layers": 14,
+   "classes": {
+    "space": {
+     "n_primitives": 78,
+     "n_templates": 6,
+     "p_sum": 0.2150510415802946,
+     "n_obs_flipping": 0
+    },
+    "time": {
+     "n_primitives": 96,
+     "n_templates": 8,
+     "p_sum": 0.7268628639974712,
+     "n_obs_flipping": 0
+    },
+    "boundary": {
+     "n_primitives": 104,
+     "n_templates": 8,
+     "p_sum": 0.6480618130214371,
+     "n_obs_flipping": 28
+    },
+    "longer_nonadjacent_dt1": {
+     "n_primitives": 48,
+     "n_templates": 4,
+     "p_sum": 0.012803415154987872,
+     "n_obs_flipping": 0
+    },
+    "spacetime": {
+     "n_primitives": 72,
+     "n_templates": 6,
+     "p_sum": 0.05291875530875639,
+     "n_obs_flipping": 0
+    }
+   },
+   "stages": {
+    "time": 1,
+    "space": 2,
+    "spacetime": 1,
+    "longer": 1,
+    "boundary": 1
+   },
+   "total_stages": 6,
+   "dropped": {},
+   "dem": {
+    "hyper_components_skipped": 0,
+    "detector_free_components": 0
+   },
+   "displacements": {
+    "space": {
+     "(2.0, 2.0, 0)": 40,
+     "(2.0, -2.0, 0)": 38
+    },
+    "time": {
+     "(0.0, 0.0, 1)": 96
+    },
+    "longer_nonadjacent_dt1": {
+     "(0.0, -4.0, 1)": 26,
+     "(-4.0, 0.0, 1)": 22
+    },
+    "spacetime": {
+     "(2.0, -2.0, 1)": 13,
+     "(-2.0, -2.0, 1)": 37,
+     "(-2.0, 2.0, 1)": 22
+    }
+   },
+   "p_share_by_class": {
+    "space": 0.1298854356225604,
+    "time": 0.43900694009391045,
+    "boundary": 0.3914130816390735,
+    "longer_nonadjacent_dt1": 0.00773294164325718,
+    "spacetime": 0.031961601001198416
+   },
+   "boundary_primitives_by_layer": [
+    4,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4
+   ],
+   "detectors_by_layer": [
+    4,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4
+   ]
+  }
+ }
+}

@@ -195,9 +195,11 @@ class PinballG:
             assert len(set(A.tolist()) | set(B.tolist())) == 2 * len(g), "conflict inside a stage"
             self.steps[t].append((A, B, np.array([p["obs"] for p in g], bool)))
         self.bnd = [None] * self.n_layers
-        for t in range(self.n_layers):
-            g = [p for p in prims if p["cls"] == "boundary" and self.layer[p["dets"][0]] == t]
-            if g: self.bnd[t] = (np.array([p["dets"][0] for p in g]), np.array([p["obs"] for p in g], bool))
+        bg = defaultdict(list)
+        for p in prims:
+            if p["cls"] == "boundary": bg[int(self.layer[p["dets"][0]])].append(p)
+        for t, g in bg.items():
+            self.bnd[t] = (np.array([p["dets"][0] for p in g]), np.array([p["obs"] for p in g], bool))
 
     # ------------------------------------------------------------------ description
     def summary(self):
