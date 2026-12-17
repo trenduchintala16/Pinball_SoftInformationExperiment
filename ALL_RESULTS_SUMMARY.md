@@ -1,164 +1,172 @@
-# Pinball_FalsePositive: consolidated results, phases 1-5
+# Pinball_FalsePositive: consolidated results, phases 1 to 8
 
-Written 2026-12-15. Reader: a computer architect, not a QEC specialist. Every number is labelled with its phase, experiment, code distance d, physical error rate p, and readout model:
-`[syn f=x]` = synthetic Gaussian soft readout, f_hard = fraction of misreads carrying no analog signal (f=0 is the optimistic extreme); `[cal]` = model calibrated to the one published device number (readout error 1.2%, f_hard = 0.5 placeholder); `[trace T1=x, Dk, FPR=y]` = physical time-resolved readout traces with qubit lifetime T1, discriminator Dk, soft veto at matched false-alarm rate y; `[device]` = trace model at device-calibrated 1.2% readout error. Where a number appears, it was checked against the JSON under `artifacts/` on its branch; no RESULTS.md/JSON disagreement was found. Phase 4b supersedes phase 4 (see "Claims withdrawn"). **Phase 5 finished: all seven experiments (D1-D7) ran to full shot targets; nothing is partial.** The one validation failure in the whole project (phase 4's trace pipeline, z = -3.5 at d = 11) was root-caused to a 2.5%-high readout library and fixed in phase 4b (z = -0.1); phase-4 absolute coverages are superseded by 4b's.
+Written 2026-12-17. Replaces the phase 1 to 5 summary. Readers: computer architects.
 
-Vocabulary. Pinball is a tiny cryogenic predecoder for surface-code quantum error correction: each *window* (d+1 measurement rounds of *syndromes*, the parity-check bits) it either resolves with local pattern-matching or *forwards* whole to the room-temperature decoder (MWPM, minimum-weight perfect matching — the reference exact decoder). *Coverage* = share of windows resolved locally; *traffic/bandwidth reduction* = total windows / forwarded windows. Fidelity is reported two ways, never merged: *wrong windows* = windows Pinball resolved itself and got wrong, per window; *LER* = end-to-end logical error rate with MWPM behind the predecoder, vs MWPM alone. A *misread* is a measurement whose recorded bit is flipped; *soft information/confidence* is an analog quality score per readout.
+**Labels.** Every number carries its phase, experiment, conditions, and a source tag: `[sim]` (simulation), `[real: Willow]` (Google Willow, public detection-event data), `[real: Ankaa-2]` (Rigetti Ankaa-2, public analog readout data, Zenodo 10.5281/zenodo.13961129). d is the code distance, p the gate error rate. Numbers were checked against the JSON under `artifacts/` on their branch; exceptions and brief-against-JSON differences are in section I.
 
-## Executive summary
+**Terms, one line each.**
+- *Surface code, distance d*: the error-correcting code; larger d tolerates more errors and needs about d² check qubits.
+- *Flag*: a parity check whose value changed between rounds; the raw sign of an error.
+- *Window* or *block*: d or d+1 consecutive rounds of flags, the unit a predecoder works on.
+- *Predecoder*: a small circuit beside the qubits that fixes easy windows itself and *forwards* the rest. Pinball is one (arXiv:2512.09807).
+- *MWPM*: minimum-weight perfect matching, the standard full software decoder.
+- *Coverage*: share of windows the predecoder resolves alone. *Wrong window*: one it resolved and got wrong.
+- *LER*: logical error rate, how often the protected qubit ends up wrong.
+- *Misread*: a readout whose recorded bit is wrong. *Soft information*: the analog value behind the bit, used as a confidence.
+- *FPR*: share of correct readouts the confidence test marks as suspicious. *f_hard*: share of misreads it fails to mark at that FPR (0 is ideal).
+- *SI1000*: the standard simulated noise model for superconducting qubits, with one parameter p.
+- *T1*: qubit lifetime. *Leakage*: the qubit leaves its two working states.
+- *Stage R (rescue)*: an added stage that resolves a forwarded window if it looks like a known pattern plus one misread and that readout has low confidence (the *veto*).
+- *Misread oracle*: an ideal fixer that knows every misread; the ceiling for any misread-based method.
+- *`fit`*: the Willow benchmark's best simulated noise model, 25 parameters fitted per patch to the real flag statistics.
+- *Pinball-G*: Pinball-style rules derived automatically from an error model, needed because Google's circuit differs from Pinball's.
 
-- **Q1 (conservative use):** gating Pinball's primitives on readout confidence removes 10-30% of wrong windows at d <= 7 and ~20-40% of its LER excess at d = 3-5, nothing at d >= 7 where Pinball is already accurate; a better readout discriminator alone is worth more (-8% to -34% MWPM LER) than any gate.
-- **Q2 (aggressive use):** rescuing forwarded windows on a misread hypothesis safely buys +3 to +4.4 pp of coverage at d = 15 at honest false-alarm rates (0 new wrong windows in 20 M at d = 11); every push beyond that (stage U, threshold-0 rescue, phase-4's 49%-FPR operating point, local decoding) bought coverage by silently accepting wrong local answers.
-- **Q3 (where fidelity goes):** Pinball's own mis-resolutions die out with distance (rate slope ~ d^-8; < 2.4e-7 by d = 11) and its LER excess shrinks from +17% (d = 3) to +5% (d = 7); the only large fidelity loss found is windowed operation itself (3.5x LER with a spliced frame), which hits even MWPM-without-predecoder 163x.
-- **Q4 (forwarded fraction):** coverage follows exp(-c · d^3.3 · p^2) (two faults landing close together anywhere in the d^3 spacetime volume); it predicts the paper's 1.08x at d = 21, p = 1e-3; forwarded windows are dominated by multi-cluster residue that no misread fix reaches, and the two aggressive remedies tried (partial forwarding, local decoding) are unsafe or weak.
-- **Q5 (the computation):** the datapath really is near-minimal — 3-gate leaf cells, ~4,000 gates and ~1 KB of flip-flops at d = 21, < 0.05 mm^2, <= 0.56 mW — so the remaining levers are architectural: pipeline-register count, activity-proportional clocking, and above all the forwarded-data energy, which at d = 21, p = 1e-3 we estimate at ~20x the predecoder's own low-power draw.
+## A. The trail of questions
 
----
-
-## Q1. Soft information used conservatively (stopping Pinball from acting)
-
-**Conclusion:** confidence gates buy a 10-30% wrong-window reduction only where wrong windows are already rare and harmless (d <= 7), recover at most ~40% of Pinball's LER excess at d = 3-5 and none at d >= 7, and backfire at d = 3; a better discriminator with no gate at all is the stronger conservative lever.
-
-| gate | best effect on wrong windows | coverage cost | at f_hard = 0.6 | calibrated |
+| # | Question | Short answer | Most important number | Phase, source |
 |---|---|---|---|---|
-| time-like (phase 1, t = 0.001) `[syn f=0]` | -21% at d = 5, p = 1e-3 (56->44); -7% at d = 3 | < 1.3 pp | not run | not run |
-| edge (phase 2A, z ~ 1-1.5) `[syn]` | -11% at d = 3-5, -13% at d = 5, p = 5e-4 | 0.3-1.0 pp | -6% | benefit gone at d = 7, survives at d = 5 `[cal]` |
-| bulk space-like (phase 2A, z = 0.5) `[syn]` | **-30%** at d = 5-7, p = 1e-3 (360->253 at d = 5) | ~0.1 pp | -13% | not run |
+| 1 | Does soft readout information make Pinball more accurate? | A little, and only where Pinball is already accurate. | A confidence gate removes 30% of wrong windows at d = 5 (360 → 253 per 1M, p = 1e-3, ideal confidence). Pinball's LER cost is already small: +17% / +19% / +5% over MWPM at d = 3 / 5 / 7. | 1, 2A `[sim]` |
+| 2 | Does it let Pinball resolve more windows, and how much, safely? | Yes, by a few points. Larger gains came from marking too many good readouts. | Stage R at d = 15, p = 1e-3: +3.1 points at FPR 1%, +4.1 to +4.4 at FPR 3% (93% of rescues true); 0 new wrong windows in 20M at d = 11. | 2, 3, 4b `[sim]` |
+| 3 | What is the ceiling for any misread-based method? | About 12 points of coverage at d = 15. Most forwarded windows are hard for other reasons. | Oracle coverage 52.0 to 52.2% against 39.3 to 39.7% (d = 15, p = 1e-3); never above 46.7% of forwarded windows for readout error 0.1% to 2%. | 3 D1, 6 A `[sim]` |
+| 4 | What decides how much Pinball forwards? | Two faults landing close together anywhere in the window. | −ln(coverage) = 80.9 · d^3.32 · p^1.95 on the standard circuit, d = 5 to 15. It overestimates on Willow (section B). | 1 to 5 `[sim]`; 7 `[real: Willow]` |
+| 5 | Where does Pinball lose accuracy, including in continuous operation? | Not in its rules; its wrong windows vanish with d. The loss is at the seams between windows. | Wrong-window rate at p = 1e-3: 3.7e-3 (d = 3), 2.0e-5 (d = 7), 6.7e-8 (d = 11). Stitching windows costs 3.5x LER; MWPM window by window with no predecoder costs 163x (d = 7). | 1, 2A, 3, 5 D7 `[sim]` |
+| 6 | What does Pinball's computation cost, and where is the energy? | The logic is near-minimal. The energy is in sending forwarded windows out. | About 1,042 three-gate cells, 4,000 gates at d = 21. Forwarding estimated at 0.5 mW per logical qubit, 20 times the predecoder's low-power draw (d = 21, p = 1e-3). An estimate, not a measurement. | 5 Q5 (RTL count, arithmetic) |
+| 7 | Does soft information help more when readout error is larger, or inside a belief-propagation (BP) predecoder? | No to both. | Best realistic stage-R gain over readout error 0.1% to 2%: +4.39 points. Soft priors made BP converge less often (second-stage calls 68.0% → 78.5%, surface code d = 7). | 6 A, B `[sim]` |
+| 8 | What does real analog readout look like, and how many real misreads carry a warning? | Two clusters 3.4 to 4.4 widths apart. Most misreads look confident. | f_hard = 0.855 at FPR 1%, 0.667 at FPR 3% (qubit 50, known states). Simulations assumed 0, 0.5 or 0.6. | 8 B2 `[real: Ankaa-2]` |
+| 9 | Can the analog signal identify the type of error? | Only partly: borderline against confident, and leakage on one qubit. Not noise against decay. | Misreads on qubit 50: 42% noise, 42% decay during readout, 16% inside the wrong cluster. About 4 flags in 5 come with no warning. | 8 B3, C4 `[real: Ankaa-2]` |
+| 10 | How does a Pinball-style predecoder behave on real Willow data? | It keeps its accuracy and covers far fewer blocks than simulation suggests. | Coverage 80.0% (d = 5), 46.0% (d = 7); standard simulation 96.4%, 88.6%; `fit` 83.3%, 52.3%. LER penalty x1.051, x1.004. | 7 `[real: Willow]` |
+| 11 | Where does the leakage on the Rigetti device come from? | Undetermined: part depends on the previous readout, part does not. In effect one qubit. | Qubit 50 leaks with 3.06% chance per round after reading 1, 1.11% after reading 0 (ratio 2.8; state persistence explains 1.4). | 7 D `[real: Ankaa-2]` |
 
-- LER recovery (phase 1 exp 3, paired, t = 0.001, `[syn f=0]`): the time-like gate closes 29-38% of Pinball's LER excess at d = 3 (all p), 19-25% at d = 5 (p >= 5e-4), 0% at d = 5, p = 2e-4 (where the excess is largest, +65%), and ~50%-within-noise at d = 7 while costing 1.3-4.7 pp of coverage there. No end-to-end LER run exists for the edge/bulk gates (wrong windows only) — a caveat, not an oversight: wrong windows at d >= 7 are at the 1e-5 level, so the LER effect is unmeasurable at feasible shots.
-- Readout-quality dependence: gate benefits shrink roughly linearly in (1 - f_hard); the bulk gate's -30% becomes -13% at f_hard = 0.6 and the edge gate's -11% becomes -6%. Under `[cal]` (f_hard = 0.5) the edge gate's accuracy benefit at d = 7 vanishes entirely (phase 2C: 31 vs 35 wrong in 2 M, gate costs 1.8 pp coverage).
-- Where it backfires and why: at d = 3 the bulk gate makes things *worse* (1444 -> 1486+ wrong at z = 0.5, `[syn f=0]`): every blocked pair falls through to the edge primitive (at d = 3 every ancilla is an edge ancilla), which "resolves" it with a wrong correction at 100% coverage. Fully disabling the time-like primitive is also strictly worse than stock Pinball (62 vs 56 wrong at d = 5): the primitive, false positives included, is a net win.
-- **Discriminator alone, no gate, no rescue** (phase 4b B3, `[trace, p = 1e-3]`): replacing boxcar integration (D0: average the readout signal, threshold it) with the exact Bayesian discriminator (D2) cuts the misread rate 0.50% -> 0.30% at T1 = 20 us, 0.50% -> 0.45% at T1 = 50 us, and with it MWPM-only LER by **-34% / -8% / -10%** at T1 = 20/50/100 us (d = 7) and upstream Pinball coverage at d = 15 from 38.4% -> 47.2% (T1 = 20) or 39.3% -> 41.1% (T1 = 50). This needs no change to Pinball at all, and D2cK8 (the Bayesian model on 8 partial sums) delivers nearly all of it at ~2x boxcar hardware cost (phase 4b B6).
+## B. Simulation against real hardware
 
-**One sentence:** conservative gating buys a real but small accuracy polish at d <= 5, nothing from d = 7 up — if you want fidelity from soft information, spend it on the discriminator, not on vetoing Pinball.
+"Standard" means SI1000 at p = 1e-3. For Willow there are three simulated models of the same circuits: `si1000` (standard), `uniform` (flat noise, 2e-3) and `fit`. Willow numbers use Pinball-G, the SI1000 prior, and the checks connected to the logical observable.
 
-## Q2. Soft information used aggressively (letting Pinball act more often)
+| Quantity | Simulated assumption or prediction | Real measurement | Simulation was |
+|---|---|---|---|
+| f_hard at FPR 1% and 3% | 0, 0.5 or 0.6 (phases 1 to 6). Pure noise at the real cluster separation: 0.34, 0.16. | 0.855, 0.667 on qubit 50; median of 8 qubits by model fit 0.845, 0.656 (phase 8 B2 `[real: Ankaa-2]`) | **Optimistic.** At FPR 10% the real value (0.43) is inside the simulated range, but phase 4b showed that FPR is unsafe. |
+| Readout error | 0.5% stock SI1000; 0.1% to 2% (phase 6); 1.2% calibrated model (phases 2C to 4b) | 3.3% (0 read as 1), 5.3% (1 read as 0) on qubit 50 (phase 8 `[real: Ankaa-2]`). Not available for Willow. | **Optimistic** for this device. |
+| Coverage, d = 5 | 97.6% upstream Pinball (phase 1); 96.4% `si1000`; 72.6% `uniform`; 83.3% `fit` | 80.0%, 8 patch-and-basis units (phase 7 `[real: Willow]`) | Standard **optimistic** by 16 points; `fit` by 3.3 ± 0.3. |
+| Coverage, d = 7 | 92.4% upstream (phase 1); 88.6% `si1000`; 28.0% `uniform`; 52.3% `fit` | 46.0%, one patch (phase 7 `[real: Willow]`) | Standard **optimistic** by 43 points; `fit` by 6.3. |
+| LER penalty, predecoder + MWPM over MWPM | d = 5: +19% (phase 1), x1.346 `si1000`, x1.084 `fit`. d = 7: +5% (phase 1), x1.078 `si1000`, x1.007 `fit`. | x1.051 (d = 5), x1.004 (d = 7) (phase 7, rounds 10, 13, 30 `[real: Willow]`) | **Pessimistic or about right.** No extra loss on hardware. |
+| Whole runs the predecoder decides alone, d = 7 | 75.7% `si1000` (85 / 81 / 61% at 10 / 13 / 30 rounds); 26.9% `fit`; 37.9% upstream Pinball over 40 rounds (phases 3 D4, 5 D7) | 22.0% (36.3 / 26.2 / 3.6% at 10 / 13 / 30 rounds) (phase 7 `[real: Willow]`) | Standard **optimistic**; `fit` slightly optimistic. |
+| Bursts (8 or more flagged rounds around one data qubit) per 10,000 runs | d = 7: 0.6 `fit`, 8.2 `si1000`. d = 5: 0.5 `fit`. | 47 (d = 7), 22 (d = 5) (phase 7 C4 `[real: Willow]`) | **Optimistic**, 45 to 75 times against `fit`. Little effect on coverage: masking bursts rescues 0.6% of forwarded d = 7 blocks. |
+| Gain from soft decoding at the full decoder | No like-for-like simulation. Nearest: BP+OSD on a [[72,12,6]] code, LER −13% with ideal confidence, +0.7% at f_hard = 0.5, +27% (worse) at 2% readout error (phase 6 B). Literature: −6.8%. | LER −7% to −11.5% with MWPM, 6 to 26 rounds (phase 8 C6, 8 qubits, no resets `[real: Ankaa-2]`) | **Pessimistic or inconclusive**: different code and decoder. |
 
-**Conclusion:** stage R (rescue a forwarded window when its leftover flags match a known pattern-plus-one-misread shape and the implicated readout looks suspicious) safely buys +3 to +4.4 pp of coverage at d = 15, p = 1e-3 at honest false-alarm rates (97-93% of rescues have a real misread behind them; 0 new wrong windows in 20 M at d = 11 `[trace T1=50, FPR=1e-2]`); every mechanism that gained more — stage U, threshold-0 R, phase-4's operating points, HeraldRescue's premise — paid in measured wrong windows or measured nothing.
+Reading: standard simulation overstates what a predecoder covers, how often it decides alone, and how useful soft information is. It does not understate the accuracy cost. A device-fitted simulation closes most of the coverage gap; the last 3 to 6 points are unexplained.
 
-**Stage R coverage gain over upstream, p = 1e-3, by readout model** (upstream coverage ~97.6 / 92.4 / 83.5 / 70.7 / 39.3-41.1% at d = 5/7/9/11/15):
+## C. What soft information is good for
 
-| d | `[syn f=0]` (phase 2) | `[syn f=0.6]` (phase 2) | `[cal]` (phases 2C, 3 D5) | `[trace T1=50, FPR=1e-2]` (phase 4b B4) |
+**1. A safety veto that makes the rescue stage trustworthy.** Evidence: simulation.
+- *Shown.* With the veto, 90% to 97% of rescues have a real misread behind them, and no new wrong windows appear in 10M to 30M windows at d = 11 (phases 3 D3, 4b B5, 6 `[sim]`). Without it (phase 2, d = 15, p = 1e-3 `[sim]`): coverage gain 13.8 points instead of 10.7, only 79% of rescues true, coverage above the oracle ceiling (53.1% against 52.2%), and new wrong windows at d = 7 go from 1 to 7 per 500k. Stage U, which accepts any consistent misread story, is 32% true and adds 21 wrong windows per 30M at d = 11 (phase 3 D3). On Willow, a rescue with no confidence signal (masking bursts) left 4 wrong in 27 rescued runs where MWPM had 3 (phase 7 C5, one configuration `[real: Willow]`).
+- *Size.* It buys safety, not coverage; it protects +3 to +4 points at d = 15.
+- *Not shown.* The veto on real hardware.
+- *Strongest objection.* At the real f_hard the veto also blocks most true rescues. Reading the simulated tables at 0.67 to 0.86 gives about +1 to +2 points or less (phase 8 Q6, a lookup). A safe stage that rescues almost nothing is not worth a pipeline stage.
+
+**2. A characterization result: usefulness is set by readout time relative to qubit lifetime.** Evidence: one real device, simulation in support.
+- *Shown.* On Ankaa-2 the lifetime (13.2 μs) is about 14 times the readout pulse (964 ns). T1 alone predicts that 6.6% of 1s decay during readout; the fit finds 8.1%. State changes are 58% of qubit-50 misreads and mostly look like a confident 0 (phase 8 B3 `[real: Ankaa-2]`). In simulation with time-resolved readout, the gain from a better discriminator also tracks T1: MWPM LER −34% at 20 μs, −8% at 50 μs (phase 4b B3, d = 7 `[sim]`).
+- *Size.* At FPR 1%, f_hard is 0.34 with noise alone and 0.855 as measured.
+- *Not shown.* The trend across devices or readout durations: there is one device and one ratio.
+- *Strongest objection.* Known states exist for one qubit on one day. A device whose lifetime is 100 times its readout could match the optimistic simulations.
+
+**3. Soft decoding at the full decoder, and sending confidence only for forwarded windows.** Evidence: real data for the first; none for the second.
+- *Shown.* Per-shot confidence weights in MWPM lower the logical error probability at all 12 run lengths, by 7% to 11.5% from 6 rounds on (0.2497 → 0.2273 at 10 rounds), within 0.004 of the published values (phase 8 C6 `[real: Ankaa-2]`). One readout carries 0.010 to 0.012 bits about its own flags beyond the hard bit (phase 8 D3).
+- *Not shown.* Keeping the predecoder hard-decision and sending confidence bits only with forwarded windows has not been tested in any phase: neither its bandwidth nor its gain.
+- *Size.* At most 11.5% in LER on real data; unknown for the forwarded-only idea.
+- *Strongest objection.* The gain is on an 8-qubit experiment with logical error near 20% to 30%. With resets the paper's weighting rule made decoding worse from 12 rounds on. Partial confidence made BP+OSD worse in simulation (+27%, phase 6 B). And Willow forwards 54% of d = 7 blocks, so "only forwarded windows" saves little.
+
+**4. A leakage flag from the second readout voltage.** Evidence: real data, one qubit.
+- *Shown.* The second voltage, useless for telling 0 from 1, shows a third cluster on qubit 50. It grows from 1.6% of final readouts (4 rounds) to 4.0% (26 rounds), reads as 1 in 99.9% of cases, persists (0.22 chance of staying against 0.02 of entering), and raises the other checks' flag rates by 2.7 to 5.1 points (phase 8 Q5, phase 7 D `[real: Ankaa-2]`). Hardware: one comparator and one stored bit.
+- *Not shown.* That any decoder does better with the flag; that the cluster is leakage, by independent calibration; a second device.
+- *Size.* One of four check qubits; two more show 0.1% to 0.35%, possibly noise.
+- *Strongest objection.* One qubit. The device's authors already lowered readout power to avoid leakage, so a better-tuned device may have nothing to flag.
+
+## D. Evidence map for a possible paper
+
+| Candidate claim | Supporting results | Strength | Main gap a reviewer would raise |
+|---|---|---|---|
+| On real hardware a rule-based predecoder keeps its accuracy but covers far fewer blocks than standard simulations suggest. | Coverage 80.0%, 46.0% against 96.4%, 88.6%; penalty x1.051, x1.004 against x1.084, x1.007 in `fit`; MWPM reproduced exactly on 84 of 84 leaderboard configurations (phase 7). | One real device | One d = 7 patch. Pinball-G, not Pinball. Standard simulation at 1e-3 is a weak baseline: Willow's flag rate matches p near 2.3e-3. The honest gap is 3 to 6 points against `fit`, cause not found. |
+| Coverage follows a simple law in code distance and error rate. | Fit over d = 5 to 15; agrees with the Pinball paper's d = 21 figure (phases 1 to 5). | Simulation only | On Willow it predicts 86 to 90% and 68% where real data give 78 to 82% and 45 to 47%. It is 5 and 16 points off even in simulation of Google's circuit. |
+| Predecoders are defined on isolated blocks; in continuous operation they rarely decide alone. | Whole d = 7 runs decided alone: 22% on Willow (3.6% at 30 rounds), 37.9% in standard simulation. Stitching costs 3.5x LER; sending the raw history costs 1.02x but forwards 61% of runs (phases 3 D4, 5 D7, 7). | Simulation and one real device | Overlapping windows, the standard fix, were never tested. "Decides the whole run" is stricter than a real system needs. |
+| Soft readout information is a weak lever for predecoding, in simulation and on real data. | Oracle below 50% of forwarded windows; realistic gain at most +4.39 points (phase 6). Real f_hard 0.67 to 0.86; 4 flags in 5 carry no warning; 0.010 to 0.012 bits per readout (phase 8). | Simulation and one real device | No predecoder was run on real soft data. The device is small with T1 = 13 μs. The step from f_hard to coverage is a lookup. |
+| Pinball's logic is near-minimal; the energy is in forwarding. | Gate and register counts from the RTL; forwarding about 20 times the predecoder's draw (phase 5 Q5). Low real coverage points the same way (phase 7). | Arithmetic on published constants | Nothing was synthesized or measured. One operating point, simulated coverage. |
+
+## E. Numbers safe to quote
+
+1. Upstream Pinball coverage at p = 1e-3: **97.6% (d = 5), 92.4% (d = 7), 39.3 to 39.7% (d = 15)**. Isolated windows, SI1000 (phases 1 to 4b `[sim]`).
+2. Coverage law **−ln(coverage) = 80.9 · d^3.32 · p^1.95**, d = 5 to 15, standard circuit, isolated windows (phases 1 to 5 `[sim]`). Does not transfer to Willow.
+3. Pinball LER over MWPM at p = 1e-3: **+17% (d = 3), +19% (d = 5), +5% (d = 7)**, paired shots (phase 1 `[sim]`).
+4. Pinball wrong-window rate at p = 1e-3: **3.7e-3 (d = 3), 2.0e-5 (d = 7, 492 in 25M), 6.7e-8 (d = 11, 2 in 30M)** (phases 1, 2A, 3 D3 `[sim]`).
+5. Stage R at d = 15, p = 1e-3: **+3.1 points at FPR 1% (97% true), +4.1 to +4.4 at FPR 3% (93% true)**; time-resolved readout model, T1 = 50 μs (phase 4b `[sim]`).
+6. Stage R at d = 11: **0 new wrong windows in 30M** (f_hard = 0.6), **20M** (FPR 1%), **10M** (FPR 3%, f_hard = 0.5, readout error 1%) (phases 3, 4b, 6 `[sim]`).
+7. Rescue without the veto, d = 15: **+13.8 points, 79% true, above the oracle ceiling** (phase 2 `[sim]`).
+8. Misread-oracle ceiling, d = 15, p = 1e-3: **52.0 to 52.2%** coverage (phase 3 D1); at most **46.7%** of forwarded windows over readout error 0.1% to 2% (phase 6) `[sim]`.
+9. Largest realistic stage-R gain in phase 6: **+4.39 points** (d = 15, p = 5e-4, readout error 1%, f_hard = 0.5, FPR 3%) `[sim]`.
+10. Soft priors in BP, surface code d = 7: second-stage calls **68.0% → 78.5%**; at 2% readout error **71.7% → 93.1%** (phase 6 B, f_hard = 0.5 `[sim]`).
+11. Windowing, d = 7, p = 1e-3, 5 windows: stitched Pinball **3.5x** continuous MWPM; windowed MWPM with no predecoder **163x** (phase 5 D7 `[sim]`).
+12. Real f_hard: **0.855 [0.838, 0.871] at FPR 1%; 0.667 [0.644, 0.689] at FPR 3%** (phase 8 B2, qubit 50, 20,000 shots per state `[real: Ankaa-2]`).
+13. Real readout error **3.3% and 5.3%** on qubit 50; T1 = 13.2 μs, readout pulse 964 ns (phase 8 `[real: Ankaa-2]`).
+14. Real misread types: **42% noise, 42% decay during readout, 16% inside the wrong cluster** (phase 8 B3, qubit 50 `[real: Ankaa-2]`).
+15. Flags are **1.5 to 1.7 times** more likely when a readout is marked at FPR 1%; the soft value adds **0.010 to 0.012 bits** per readout (phase 8 C2, D3, four check qubits, no resets `[real: Ankaa-2]`).
+16. Soft decoding with MWPM: logical error probability **−7% to −11.5%**, 6 to 26 rounds, no resets, 100,000 shots each (phase 8 C6 `[real: Ankaa-2]`).
+17. Coverage on Willow: **100% (d = 3, by construction), 80.0% (d = 5), 46.0% (d = 7)**; `fit` 83.3%, 52.3%; standard simulation 96.4%, 88.6% (phase 7, 15 run lengths, both bases).
+18. LER per round, Pinball-G + MWPM over MWPM on Willow: **x1.079, x1.051, x1.004** at d = 3, 5, 7 (phase 7, rounds 10, 13, 30 `[real: Willow]`).
+19. Whole d = 7 runs decided by the predecoder alone on Willow: **22%** (36% at 10 rounds, 3.6% at 30) (phase 7 `[real: Willow]`).
+20. Leakage on qubit 50: **1.6% → 4.0%** of final readouts from 4 to 26 rounds; onset **3.06% per round after a 1, 1.11% after a 0** (phase 7 D, no resets `[real: Ankaa-2]`).
+
+## F. Claims withdrawn or superseded
+
+**New in this version.**
+- *"The decisive unmeasured quantity is the real f_hard."* Now measured on one device: 0.855 and 0.667, above the most pessimistic simulated value (0.6).
+- *"Stage R safely buys +3 to +4.4 points at d = 15."* True only for the simulated readout models. At the measured f_hard the expected gain is about +1 to +2 points or less (a lookup, not a measurement). The earlier +10.7, +5.8 and +4.6 points (phase 2) are further out of reach.
+- *"Coverage is 97.6% and 92.4% at d = 5 and 7"* as a guide to hardware. Willow: 80.0% and 46.0%.
+- *"The coverage law predicts coverage"* in general. It holds for the standard circuit with isolated windows; on Willow it is about 8 points (d = 5) and 22 points (d = 7) too high.
+- *"Pinball costs +5% LER at d = 7"* as a deployment figure. On Willow it is x1.004, because the predecoder decides only 22% of runs, not because it is more accurate: on the runs it decides, its error rate is 1.1 to 1.2 times MWPM's.
+- *"Spend soft information on a better discriminator"* (phase 4b). Still simulation only. The public Rigetti data hold one integrated value per readout, so it cannot be tested; moving the threshold gains at most about 2% (phase 8 D2).
+- *A burst rule for the predecoder* (phase 7). Dropped: masking bursts rescues 0.6% to 1.1% of forwarded blocks and the rescued runs are often wrong.
+- *Wrong-window rate 1.2e-5 at d = 7* (old summary, 6 events). The 25M-shot census gives 2.0e-5.
+- *Pre-registered predictions that failed.* Phase 6: soft rescue "moderate" at high readout error (measured minor); soft priors help BP on the BB code (no change, 0.98x to 1.00x). Phase 8: f_hard 0.70 and 0.45; noise is the majority of misreads (42%). Phase 7: d = 7 coverage 58% (46.0%); LER ratio 1.2 at d = 7 (1.004); d = 3 coverage 96% (100% by construction).
+
+**Carried over from phases 1 to 5, still withdrawn.**
+- Phase 4: "the CUSUM discriminator is best" and "trace-aware readout triples stage R's gain" (both from comparing at FPR 7% against 49%); its +11.6 points at d = 15 (needs FPR 49%); its absolute coverages (pipeline failed validation; phase 4b replaced them).
+- HeraldRescue (act on a "decay happened" flag): no gain. Phase 8 agrees: real decays mostly look confident.
+- Stage U, partial forwarding, and local exact decoding: more coverage or less traffic, measurably unsafe. Partial forwarding gives 12,158 logical errors in 20M at d = 11 where MWPM gives 67, even with one ideal decode of what is left.
+- Phase 2's "LER unchanged at d ≤ 7 with R": d = 7 is the weak spot (1 to 6 new wrong windows at three d = 7 grid points in phase 6).
+- Every confidence number from phases 1 to 3 is an upper bound.
+
+## G. Open questions, ranked by how much they would change the conclusions
+
+| Rank | Question | Why it matters | Data needed | Public? |
 |---|---|---|---|---|
-| 5 | +0.32 pp | +0.13 pp | +0.15 pp | not run |
-| 7 | +1.42 pp | +0.62 pp | +0.79 pp | +0.43 pp (D2) |
-| 9 | +3.46 pp | +1.55 pp | not run | not run |
-| 11 | +6.10 pp | +2.79 pp | +3.40 pp | +1.88 pp (D2) |
-| 15 | +10.67 pp | +4.62 pp | +5.75 pp | +3.11 pp (D2); +4.1-4.4 pp at FPR 3% (B4x) |
+| 1 | What causes the 3 to 6 point coverage gap between Willow and `fit`? | Decides whether the shortfall is a modelling detail or a design requirement. Measured candidates: flag correlation beyond one round (0.003 to 0.004 real, 0 in `fit`), uneven checks. | Willow detection events; add one feature at a time to `fit`. | Yes |
+| 2 | Does hardware coverage keep falling at d ≥ 9? | At 46% for d = 7 the predecoder is already marginal. | Surface-code memory data at d ≥ 9. | No; none exists |
+| 3 | What is f_hard when lifetime is long compared with readout? | Decides whether "weak lever" is general or specific to Ankaa-2. | Analog readout with known states from a Willow-class device. | No |
+| 4 | How should a predecoder be used in continuous operation? | It decides 22% of d = 7 runs alone; overlapping windows were never tested. | Willow detection events (runs up to 250 rounds). | Yes |
+| 5 | Does confidence sent only with forwarded windows keep the soft-decoding gain at lower bandwidth? | The one constructive soft-information idea left, untested. | Analog readout from a memory experiment at d ≥ 5, or simulation with the measured readout model. | Real: no. Simulation: possible now |
+| 6 | Is stage R worth anything at the real f_hard? | Replaces the lookup in C.1 with a number. | Simulation at f_hard 0.67 to 0.86 with the measured misread mix. | No real data needed |
+| 7 | Is the Rigetti leakage caused by readout? | Decides whether a leakage flag is a lasting need. | Runs at several readout powers. | No |
+| 8 | Where is the energy, measured? | The forwarding claim rests on arithmetic. | Synthesis of the RTL and a link power model. | RTL yes; measurement no |
 
-- **Why +10.7 pp shrank to ~+3 pp.** The models differ almost entirely in how many *correct* readouts the veto lets through (the false-alarm rate, FPR). Computed from the model, `[syn f=0]` at threshold 0.001 passes 10.4% of correct readouts at p = 1e-3 (5.5% at 5e-4); phase 4's boxcar point sat at 6.7% FPR, its D2/D3K8 points at 29%/49%. Phase 4b's B4x sweep shows one curve through all of them at d = 15, T1 = 50: FPR 1e-2 -> +3.1 pp (97% true), 3e-2 -> +4.1-4.4 pp (93% true), 0.1 -> +5.6-6.0 pp (84%), 0.3 -> +8.5-8.8 pp (70%). The synthetic model sits slightly above the curve because its DEM-level confidence also "sees" reset and ancilla faults (the merged ~7.5p time-like channel), which real analog readout cannot. **The gain is set by the false-alarm rate, not by the discriminator** (identical for D0, D3K8, D2cK8, D2 at matched FPR).
-- **Largest safe gain between FPR 1% and 10%** (the question B4x answers): FPR 3% gives **+4.1 to +4.4 pp with 93% true rescues** `[trace T1=50, B4x, d=15]` and no resolved wrong-window increase at any measured point (at-scale safety was run at FPR 1e-2: 0 new wrong in 20 M at d = 11, 95% bound 1.5e-7 `[trace, B5]`; the 3e-2 point has no 20 M-shot run — mark accordingly).
-- **Traffic:** R lifts d = 15, p = 1e-3 bandwidth reduction from 1.6x to 2.0x `[syn f=0]`, ~1.9x `[syn f=0.6]`; at matched FPR 1e-2 the combined discriminator+rescue traffic gain over boxcar-no-rescue is 1.05-1.12x `[trace T1=50]`.
-- **Safety record of R:** end-to-end LER never worse at any paired point (worst +2 errors on 127; phase 2 `[syn]`); d = 11: 0 new wrong in 30 M `[syn f=0.6]` (bound 1.0e-7) and 0 in 20 M `[trace FPR=1e-2]` (bound 1.5e-7); d = 7 is the soft spot: +11 new wrong in 5 M `[syn f=0.6]` (~2e-6), and on `[device]`-grade readout (1.2% error) +8 to +24 per 1 M at the phase-4 setting — at FPR <= 0.3% the excess is statistically zero (<= 4 in 4 M) but the gain collapses to +0.3 pp. Wrong windows fall in step with rescues: **no threshold makes a d = 7 rescue safer, only rarer** (phase 4b B6).
-- **Stage U** (accept any locally consistent misread explanation, phase 3): +6.0-6.4 pp over R at d = 15 `[syn]`, but only 32-37% of its applied explanations are the true misreads, it exceeds the misread-oracle ceiling (impossible for a real misread fixer), it adds 1,103-1,201 wrong windows per 5.5 M at d = 7, 21 per 30 M at d = 11 (resolved nonzero, ~10x upstream's own count), 3 per 2 M `[cal]` at d = 11, and it is 13.4x worse than continuous MWPM under windowed operation. Rejected by its pre-registered rule.
-- **HeraldRescue** (phase 4: act on an explicit "a decay happened" flag): exactly +0.00 pp over R everywhere; the herald's precision for "this readout is misread" is 0.17-0.26 and it mostly fires on late decays already read correctly. Dead end, confirmed twice (phase 4 E2/E3, phase 4b: -0.06 pp and unreachable below FPR 1e-2).
-- **Misread-oracle ceiling at d = 15, p = 1e-3** (coverage if an oracle un-flipped up to 3 true misreads per forwarded window, correct class only): 52.0-52.2% against upstream 39.3-39.7% `[syn/DEM, phase 3 D1]`; 48.0-49.1% per discriminator `[trace T1=50, 4b]`. R(0.001) `[syn f=0]` reaches 50.0% (84% of the gap); R `[cal]` 45.3%; R at FPR 1e-2 `[trace]` sits 3.9-9.8 pp below its ceiling; U `[syn f=0]` and phase-4's D3K8 point (50.9% at FPR 49%) *exceed* theirs — the signature of accepting false explanations, since reset/ancilla faults aside, nothing legitimate lives above it.
+## H. Limits
 
-**One sentence:** about +3-4 pp of d = 15 coverage (and ~1.1x traffic) is buyable safely with one extra pipeline stage and a readout-confidence veto at FPR 1-3%; the next +6-13 pp all come from mechanisms that measurably mis-correct, and the honest ceiling for any misread-based method is ~48-52%.
+- The simulations use simplified noise: SI1000, isolated windows, and readout models that the real data showed to be optimistic.
+- The Willow data stop at distance 7, with one distance-7 patch, and have no analog readout.
+- The Rigetti data are one device with 8 qubits (4 check qubits), 4 to 28 rounds, known prepared states for one qubit. It is not a surface-code memory, so Pinball cannot run on it.
+- The predecoder run on Willow is Pinball-G, an automatically derived variant, validated against Pinball on the standard circuit (97.80% against 97.63% at d = 5; 92.78% against 92.28% at d = 7). It is a software model.
+- No experiment combines real soft readout with a predecoder. Every statement linking the two is an inference across two devices.
 
-## Q3. Where Pinball loses fidelity
+## I. Verification notes
 
-**Conclusion:** Pinball's own mistakes are a small-d phenomenon that dies out ~d^-8 (greedy space-like/edge mispairings, over half involving a misread), its LER excess over MWPM shrinks from +17% to +5% between d = 3 and 7 at p = 1e-3 — the one big fidelity loss in the whole project is cutting the syndrome stream into windows at all, which costs 3.5x LER even with no predecoder error and 163x if each window is decoded blind.
+**Not verifiable against JSON.**
+- The coverage-law coefficients are stored in no JSON. They reproduce the census JSON within 1.4 points at p = 5e-4 and 1e-3, d = 5 to 15.
+- The hardware inventory and energy estimate come from the Verilog, the Pinball paper's constants, and arithmetic.
+- The burst-masking count (4 wrong in 27) is one hand-inspected configuration recorded only in RESULTS.md.
+- The Pinball paper's d = 21 figure, the literature value (−6.8%), and the Rigetti readout settings come from papers.
+- The stage-R gain at real f_hard (+1 to +2 points) is arithmetic on simulated tables.
+- Taken from RESULTS.md without a separate JSON check: the threshold-shift gain, the law's predictions at Willow's effective p beyond the two d = 7 entries, and the leakage shares of qubits 36 and 52.
 
-**LER excess over MWPM-only** (phase 1 exp 3, paired, `[hard Pinball]`): +16-18% at d = 3 (all p); +65% / +24% / +19% at d = 5 for p = 2e-4 / 5e-4 / 1e-3; +11% / +5% at d = 7 for p = 5e-4 / 1e-3 (0 errors in 10 M at 2e-4). Later paired runs agree: +4% at d = 7, p = 1e-3 isolated (phase 3 D4: 1.24e-4 vs 1.19e-4).
-
-**Wrong-window rate, p = 1e-3** (phase 1 census): 3.7e-3 (d = 3) -> 3.8e-4 (d = 5) -> 1.2e-5 (d = 7) -> 5e-7 (d = 9) -> < 1.5e-6 / < 3e-6 at d = 11 / 15 (0 events in 2 M / 1 M); fitted slope d^-8.0, i.e. it falls *faster* than MWPM's own LER (slope ~ -3.9) — no crossover at large d. Later large runs sharpen d = 11 to 6.7e-8 (2 in 30 M, phase 3 D3).
-
-- **Which primitives** (phase 2A census of wrong windows): edge and bulk space-like dominate everywhere (e.g. d = 7, p = 1e-3: edge in 408, bulk in 443, spacetime in 270, time-like in 106 of 492 wrong windows); a misread is involved in **31-48%** of wrong windows at d = 3-5 rising to **60-62%** at d = 7 — it enters by deleting/displacing one flag of a real pattern so the greedy spatial pairing mis-consumes the leftovers.
-- **Why not the time-like primitive** (phase 1): 84-99% of its false positives are benign (the clear is correct anyway, by DEM construction); its FP *firings* do grow ~d^3.1, but dangerous coincidences almost always leave residual flags, so the window is forwarded — the forwarding filter, not accuracy of the primitive, is Pinball's protection, and only 8-27% of wrong windows contain any time-like FP.
-- **Continuous operation** (phase 3 D4 + phase 5 D7, d = 7, p = 1e-3, W = 5 windows): continuous MWPM 8.7-8.9e-5; Pinball with spliced frame 3.1-3.2e-4 (**3.5x**); Pinball with raw-history fallback 8.9-9.2e-5 (1.02-1.04x, but the fallback ships the full history in ~61% of runs); **MWPM window-by-window with no predecoder: 1.42e-2 (163x)**, open cuts 388x. **The penalty comes from windowing itself, not the predecoder** — the no-predecoder control is 46x worse than Pinball's spliced frame (phase 5 D7; overlapping/buffered windows, the standard fix, were not tested).
-
-**Ranked loss sources** (d = 7, p = 1e-3 where all are measurable): 1. windowing with a spliced frame, +260% LER (design issue, hits any predecoder); 2. greedy space-like/edge mispairing, ~+5-19% LER at d = 5-7 (over half misread-assisted; the bulk gate trims ~30% of it); 3. time-like false positives, a minority share of an already small term; 4. at d >= 9, nothing measurable (< 1e-6/window).
-
-**One sentence:** fix windowing (fallback or overlap) before worrying about any primitive — upstream Pinball's own error contribution is already negligible at the distances that matter.
-
-## Q4. The forwarded fraction: is there a pattern?
-
-**Conclusion:** coverage collapses as exp(-c · d^3.3 · p^2) — the chance that *no two* faults land near each other in the window's ~d^3 spacetime volume — so forwarding is driven by ordinary fault pairs, of which only the ~20% containing a misread are rescuable; the mechanisms aimed at the rest (partial forwarding, local decoding) failed their safety tests.
-
-**Upstream coverage, % (every (d, p) measured; phase 1 census, 0.5-2 M shots, confirmed by phase 2/3/5 reruns within 0.3 pp):**
-
-| d \ p | 1e-4 | 2e-4 | 5e-4 | 1e-3 | 2e-3 |
-|---|---|---|---|---|---|
-| 3 | 100.0 | 100.0 | 100.0 | 100.0 | — |
-| 5 | 99.97 | 99.90 | 99.38 | 97.61 | 91.50 |
-| 7 | 99.92 | 99.68 | 97.96 | 92.42 | 74.65 |
-| 9 | 99.80 | 99.23 | 95.38 | 83.41 | 51.35 |
-| 11 | 99.62 | 98.54 | 91.34 | 70.71 | 27.92 |
-| 15 | 98.98 | 96.07 | 78.42 | 39.50 | 3.30 |
-
-(forwarded fraction = 100 - coverage; `[trace]`/`[device]` upstream differs only via the misread rate: 41.1% at d = 15 with D2 `[trace T1=50]`, 51.95% at d = 11 `[device]`.)
-
-- **The law** (fit to the 25 points with d >= 5, coverage < 99.99%): free fit **-ln(coverage) = 80.9 · d^3.32 · p^1.95**, rms residual 3.4% of -ln(cov); forcing the exponents to (3, 2) gives c = 245 with point values 178-304 (x1.15 rms scatter) — drifting upward with d, which is what the free d^3.32 absorbs. So "two faults close together, anywhere in d^3 sites" is the right physics, with a mild extra d-dependence (window boundary effects and the growing pattern alphabet). It **breaks at d = 3** (coverage is exactly 100%: every pattern is resolvable when every ancilla is an edge ancilla) and is a few tenths of a pp off at d = 5.
-- **d = 21, p = 1e-3 prediction:** coverage 5.6% (free fit) to 10.3% (fixed d^3 p^2), i.e. bandwidth reduction 1.06-1.12x — **bracketing the paper's published 1.08x** (coverage ~7.4%). The project's d <= 15 data and the paper's d = 21 point are one consistent curve.
-- **What forwarded windows contain** (phase 3 D1, fractions of forwarded windows): at d = 15, p = 1e-3: multi-cluster 38.7%, collision 14.5%, other 14.2%, single-pattern+misread 11.0%, data chains 9.0%, misread-multi 12.5%. The mix shifts with d: multi-cluster grows 8.0% -> 15.4% -> 38.7% (d = 9 -> 11 -> 15, p = 1e-3) while every misread class shrinks — exactly why the misread-oracle ceiling falls from 87.7% to 52.2% of windows.
-- **Phase 5 structure:** 99.9% of residual flags sit in clusters of <= 4 flags (37% singletons, 60% pairs) at d = 15 — but *separation* fails: only 62.5% of clusters are > 3 hops from the next one, 28% touch the window's time edges. Structural ceiling for decoding every cluster locally: 59.7% of forwarded windows at (k = 4, g = 2), 33.9% at g = 3.
-- **Partial forwarding** (ship only the clusters + margin): data falls to **3.0%** of upstream traffic at d = 15 (33x) — and the logical error rate explodes (d = 11, 20 M shots: 3.8e-3 vs MWPM's 3.4e-6), for two measured reasons: keeping Pinball's corrections from a window that did not fully resolve is itself unsafe (the "joint residual" floor: 12,125 extra errors in 20 M even with one ideal decode of everything left), and clusters decoded independently send lone flags to the wrong boundary. **Not usable as specified.**
-- **Local exact decoding:** non-strict variants hit the structural ceiling exactly (+36.1 pp at d = 15, g = 2) and are wildly unsafe (b = 8.7e-3/window at d = 11); the strict path-locality test removes the second failure mode but bottoms out on the first at ~3e-6/window — the same size as MWPM's entire error rate at d = 11 and 10x the pre-registered 3e-7 bound. **Pre-registered verdict: WEAK lever** (best "safe" setting, 1.10x, passes vacuously by decoding nothing).
-- **Ceilings side by side, d = 15, p = 1e-3:** misread oracle 52.0-52.2% coverage `[syn/DEM]` (48-49% `[trace]`); structural local-decode ceiling 75.6% coverage equivalent (59.7% of forwarded windows, g = 2) but unreachable safely; partial-forward data ratio 3% of traffic but LER-broken. The only ceiling anything approaches safely is the misread oracle, via R.
-
-**One sentence:** the forwarded fraction is ordinary pair-density physics (exp(-c d^3.3 p^2)), the largest share of it is multi-cluster residue that only a real decoder can handle, and of the three mechanisms aimed at it only misread rescue survives its own safety test.
-
-## Q5. The computation Pinball does, and whether it can be optimized
-
-**Conclusion:** the claim "Pinball's computation is already near-minimal" is true for the datapath — 3-gate leaves, ~4 k gates total at d = 21 — but the *system* is not register- or energy-minimal: 5x more flip-flops than live state, a clock that never idles, and a forwarding stream whose transmission energy we estimate at ~20x the predecoder's own low-power draw at d = 21, p = 1e-3.
-
-**Inventory** (from `verilog/pinball.sv`, `verilog/leaf_decode.sv`, `src/predecoders.py`; paper figures from arXiv:2512.09807):
-
-- **Leaf primitive** (`leaf_decode.sv`): 2 syndrome bits in -> 1 AND (the match), 1-2 correction bits out, 2 XORs to clear the consumed flags. Three gates (four for the 2-correction hook variant). That is the entire arithmetic of predecoding.
-- **Nine pipeline stages**, one syndrome round traverses all nine, one stage per cycle: stage 1 time-like M (clear matching flags in consecutive rounds — pure AND masks, no leaf cells); stages 2-5 the four bulk space-like trials B(1)-B(4) (the four diagonal pairings must run *sequentially* because each consumes flags the next must not see — this serialization is why there are four stages, not one); stages 6-7 the two spacetime directions ST(1)-ST(2); stage 8 hook H (2 correction bits per leaf); stage 9 edge E (leaf vs. a constant '1' boundary flag), plus a final-round-only second edge pass. Complex detection is an OR-reduction over the S leftover flag bits after stage 9, accumulated across the d+1 rounds into one `blk_complex` bit.
-- **Instance counts** (exact, from the generate conditions; S = (d+1)(d-1)/2 ancillas/round):
-
-  | d | S | leaf cells (bulk+ST+hook+edge) | ~2-input gates (comb.) | pipeline reg bits (~15S + 10d^2) | raw-window buffer bits ((d+1)·S) |
-  |---|---|---|---|---|---|
-  | 7 | 24 | 104 | ~400 | ~850 | 192 |
-  | 11 | 60 | 272 | ~1,050 | ~2,100 | 720 |
-  | 15 | 112 | 520 | ~2,000 | ~3,900 | 1,792 |
-  | 21 | 220 | 1,042 | ~4,000 | ~7,700 | 4,840 |
-
-  (O(d^2), as the paper states; the raw-window buffer is *derived* — this RTL keeps 8 pipelined copies of the current round, 5 of the previous, and ~10 d^2-bit correction arrays, but the d+1 unmodified rounds that must be shipped on a complex flag are buffered outside this module.)
-- **Clock/latency** (paper, Secs. IV-E, V-C): latency is 9 cycles/round, constant in d. Low-power mode runs the first d-1 rounds at 12.5 MHz, 0.48 V with body bias (9 cycles = 720 ns inside the 800 ns budget of the 1 us round); the last round switches to high-performance 0.8 V, 100 MHz (90 ns within a 100 ns budget). Published: < 0.05 mm^2 at d = 21 (22 nm FDSOI at 4 K), HP power 0.04-0.56 mW, LP 22.2x lower; 2,668 logical qubits at d = 21 fit a 1.5 W 4 K budget.
-- **Where the cost sits.** The paper publishes no logic/buffer/transmission split. Estimated from its constants and our measured coverage **[estimated]**: at d = 21, p = 1e-3 a logical qubit emits 220 Mb/s of syndromes and forwards ~92.6% of windows, i.e. ~204 Mb/s x 2.46 pJ/bit ~ **0.50 mW of transmission** against ~0.025 mW of LP predecoder power — forwarding is ~95% of the combined energy, and the predecoder ~5%. At p = 1e-4 (coverage 95.75%, paper) transmission drops ~23x and the two terms are comparable; this is exactly where the paper's biggest energy savings (up to 37-67x) live.
-- **Cost of what this project added** (all measured/analytic): stage R = one more pipeline stage reusing the existing neighbor links plus one threshold comparator per readout (phase 2); discriminators per readout sample (phase 4 E5 / 4b B2): D0 boxcar 1 add; D3K8 CUSUM 1.39 ops, 243 state bits; **D2cK8 ~2x boxcar with one multiplier** (the knee of the quality/cost curve, phase 4b); D2 exact 107 MACs + 2,889 bits (not needed); local decoder (phase 5 D6): mean 2.8 add/compare ops per forwarded window at d = 15, 99th percentile 15 — negligible, but attached to an unsafe mechanism.
-- **Candid assessment of "near-minimal, little to optimize".** *Evidence for:* the arithmetic is 3 gates/leaf and ~4 k gates at d = 21 (less logic than a small multiplier); area and power are already noise at system level (< 0.05 mm^2, <= 0.56 mW vs a 1.5 W budget); latency is d-independent; streaming already cut the naive O(d^3) primitive set to O(d^2). *Evidence against (where change could matter):* (1) **pipeline registers**: ~15 S + 10 d^2 flip-flop bits vs ~3 S bits of live state — in LP mode the 720 ns round could absorb all nine combinational stages in 1-2 cycles, cutting register count and clock energy several-fold **[estimated from the RTL, not synthesized]**; (2) **activity-proportional energy**: at p = 1e-3 ~1% of ancilla bits are set per round, so fine-grained clock/data gating attacks most dynamic power **[speculation]**; (3) **the buffer** is small (<= 5 kb) but off-module and untracked **[measured gap]**; (4) **forwarded-data energy dominates** (our 20x estimate above), so the levers that matter are the ones this project measured: stage R (traffic 1.6x -> 2.0x `[syn f=0]`, ~1.9x `[syn f=0.6]`) and a better in-fridge discriminator (D2cK8 at ~2x boxcar cost) — while partial forwarding (33x data saving, LER-broken) and local decoding (WEAK) do not survive **[measured]**.
-
-**One sentence:** stop optimizing the AND gates — the predecoder's energy story is decided by its registers, its idle activity, and above all by every window it forwards.
-
----
-
-## Numbers safe to quote
-
-1. Upstream Pinball coverage at d = 15, p = 1e-3: **39.3-39.7%** (isolated d+1-round windows, SI1000 noise; phases 1-4b agree).
-2. Coverage law: **-ln(coverage) = 80.9 · d^3.32 · p^1.95** (fit over d = 5-15, p = 1e-4-2e-3, rms 3.4% in ln-ln; fixed-form c·d^3p^2 gives c ~ 245 +- 15%).
-3. Predicted d = 21, p = 1e-3 bandwidth reduction **1.06-1.12x**, matching the paper's 1.08x.
-4. Pinball wrong-window rate at p = 1e-3: **3.7e-3 (d=3) -> 1.2e-5 (d=7) -> 6.7e-8 (d=11)** (phase 1 census; phase 3 D3 30 M shots).
-5. Pinball LER excess over MWPM-only at p = 1e-3: **+17% (d=3), +19% (d=5), +5% (d=7)** [syn-free, hard Pinball, paired].
-6. Misreads are involved in **31-62%** of Pinball's wrong windows (growing with d), via the space-like/edge primitives (phase 2A).
-7. Bulk space-like confidence gate: **-30% wrong windows at d = 5-7 for ~0.1 pp coverage** `[syn f=0]`, -13% at f_hard = 0.6; backfires at d = 3.
-8. Stage R at d = 15, p = 1e-3: **+10.7 pp `[syn f=0]` / +4.6 pp `[syn f=0.6]` / +5.8 pp `[cal]` / +3.1 pp `[trace T1=50, FPR=1e-2]` / +4.1-4.4 pp at FPR 3e-2 (93% true)**.
-9. R safety: **0 new wrong windows in 30 M `[syn f=0.6]` and in 20 M `[trace T1=50, FPR=1e-2]` at d = 11** (bounds 1.0-1.5e-7); +11 in 5 M at d = 7 `[syn f=0.6]`; +8-24/M at d = 7 `[device]` at phase-4 settings.
-10. Misread-oracle coverage ceiling at d = 15, p = 1e-3: **52.0-52.2%** `[syn/DEM]`, 48.0-49.1% `[trace T1=50]`.
-11. Stage U: **+6 pp over R but 21 new wrong windows in 30 M at d = 11** `[syn f=0.6]` and >1,000 per 5 M at d = 7 — rejected.
-12. Windowing: spliced-frame windowed decoding costs **3.5x LER even for upstream Pinball, and 163x for MWPM-with-no-predecoder** (d = 7, p = 1e-3, W = 5; phase 5 D7) — the penalty is the windowing, not the predecoder.
-13. Residual flags at d = 15: **99.9% in clusters of <= 4 flags**; partial forwarding ships **3% of the data and breaks LER by orders of magnitude**; local decoding verdict **WEAK** (safe floor ~3e-6/window from Pinball's own kept corrections).
-14. Discriminator upgrade (boxcar -> Bayesian D2): misread rate **0.50% -> 0.45%** and MWPM LER **-8%** at T1 = 50 us (**-34%** at T1 = 20 us) `[trace]`; D2cK8 achieves it at **~2x boxcar hardware**.
-15. Pinball hardware: **~1,042 three-gate leaf cells, ~4 k gates, ~7.7 kb pipeline registers at d = 21**; < 0.05 mm^2, <= 0.56 mW HP / 22x lower LP (paper); estimated forwarding transmission at d = 21, p = 1e-3: **~0.5 mW/logical qubit, ~20x the LP predecoder power** [estimated].
-
-## Claims withdrawn or superseded
-
-- **Phase 4 (superseded by 4b):** "D3 (CUSUM) is the best discriminator" — artifact of comparing at false-alarm rates of 7% (D0) vs 49% (D3K8); at matched FPR all discriminators are nearly equal for rescue, and D2 is strictly best at hard decisions. "Trace-aware readout triples stage R's gain" (+11.6 vs +5.1 pp) — same artifact; at matched FPR the gain is discriminator-independent. "Boxcar-cost hardware suffices" — by the pre-registered rule D3K8 falls 0.92 pp short; the knee is D2cK8 at ~2x boxcar. Phase 4's absolute coverages carried an "UNVALIDATED PIPELINE" flag (library bias, z = -3.5 at d = 11); phase 4b's recalibrated pipeline passes (z = -0.1) and its numbers replace them.
-- **Phase 4's oracle-beating +11.6 pp at d = 15** reproduces only at a 49% false-alarm rate with 37% false rescues; retired as an operating point.
-- **HeraldRescue** (phase 4): no measurable benefit over R anywhere; retired.
-- **Phase 2's "LER unchanged at d <= 7"** for R: holds only at phase-2 sample sizes; phase 3's 5 M-shot run resolves +11 wrong windows at d = 7 `[syn f=0.6]` (~2e-6/window).
-- **Phase 3's hypothesis that the `other` cluster class was mostly edge-consumed flags**: wrong (15.7% non-R-shape vs 7.5% edge-consumed).
-- **Phase 5 pre-registration misses**: flags are *more* concentrated in tiny clusters than predicted (99.9% vs 85%); partial forwarding's outcome change was under-predicted by 10x; local decoding's wrong windows by 90x; open-cut windowed decoding is the worst arm, not a mild variant. The pre-registered local-decode selection rule was too lenient (a sign test passed a setting that 20 M shots later showed 176 wrong windows).
-- **Every phase-1-3 confidence number is an upper bound**: the synthetic model's effective FPR is ~10% and its DEM-level confidence sees reset/ancilla faults that physical readout cannot (phases 1, 2 and 3 said so; phase 4b quantified it).
-
-## Open questions, ranked by how much they would change the conclusions
-
-1. **The real SNR-vs-decay split of readout error (f_hard / T1) on target hardware.** Every soft-information gain in this project moves by 2-3x across the plausible range; it is a measurement, not a simulation, away (phases 2C, 3 D5, 4b).
-2. **Overlapping or buffered windows** for continuous operation. The 3.5x windowing penalty (and the raw-fallback's 61% full-history shipping) dominates every fidelity number in deployment; the standard fix was never tested here (phase 5 D7 limitation).
-3. **Safety of R at FPR 3e-2 at scale** (20 M+ shots at d = 11, and device-grade d = 9): would confirm or kill the +4.4 pp operating point that currently rests on 300 k-shot zeros.
-4. **Why Pinball's kept corrections set a ~3e-6 floor** — a variant that discards its corrections for *partially* resolved windows (rather than all-or-nothing) was never tried and would reopen the local-decoding question (phase 5 Q3, cause 1).
-5. **Hardware-validated energy split** (logic vs buffer vs transmission): our 95%-transmission estimate at d = 21, p = 1e-3 is arithmetic on paper constants, not a measurement; it decides whether traffic reduction or logic optimization matters at all (Q5).
-6. **d^3.32 vs d^3**: a d = 17-21 coverage run would pin the law's exponent and sharpen every extrapolation (Q4; cheap).
+**Brief or old summary differs from JSON; JSON used.**
+- Phase 6 brief: oracle share in the mild regime 15% to 28%; JSON maximum 29.8%.
+- Phase 8 brief: 7% to 8% of 1s decay during readout; JSON has 6.6% predicted, 8.1% fitted. The brief's soft-decoding gain "8% to 11%" is 7.1% to 11.5% over 6 to 26 rounds in the JSON.
+- Old summary: d = 7 wrong-window rate 1.2e-5; JSON (25M shots) 2.0e-5.
+- Old summary: 12,125 extra errors for partial forwarding; JSON has 12,158 errors against 67.
+- Old summary's wrong-window counts for stage R and stage U at d = 7 were not located in the JSON in this pass and are not quoted.
