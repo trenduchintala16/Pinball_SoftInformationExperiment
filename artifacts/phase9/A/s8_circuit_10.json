@@ -301,6 +301,144 @@
     0.23522940917636706,
     0.0018968591428154052
    ]
+  },
+  "full_g2": {
+   "01": [
+    0.22006880275211008,
+    0.0018528107870097684
+   ]
+  },
+  "mi_1_g2": {
+   "01": [
+    0.22262890515620626,
+    0.0018604956255422935
+   ]
+  },
+  "comp_0.75_g2": {
+   "01": [
+    0.22742909716388657,
+    0.0018746313312881682
+   ]
+  },
+  "full_tail": {
+   "01": [
+    0.21592863714548582,
+    0.0018401643036169762
+   ]
+  },
+  "mi_1_tail": {
+   "01": [
+    0.22054882195287812,
+    0.0018542595052726657
+   ]
+  },
+  "comp_0.75_tail": {
+   "01": [
+    0.22792911716468658,
+    0.0018760835487375122
+   ]
+  },
+  "full_leak": {
+   "01": [
+    0.2237089483579343,
+    0.0018637070670606205
+   ]
+  },
+  "mi_1_leak": {
+   "01": [
+    0.22578903156126245,
+    0.001869841369749775
+   ]
+  },
+  "comp_0.75_leak": {
+   "01": [
+    0.22940917636705468,
+    0.0018803599531619004
+   ]
+  },
+  "full_only36": {
+   "01": [
+    0.24026961078443138,
+    0.0019107455446238878
+   ]
+  },
+  "mi_1_only36": {
+   "01": [
+    0.2421496859874395,
+    0.0019158317065226757
+   ]
+  },
+  "full_only38": {
+   "01": [
+    0.23704948197927916,
+    0.0019019161897571631
+   ]
+  },
+  "mi_1_only38": {
+   "01": [
+    0.24008960358414336,
+    0.0019102559199767547
+   ]
+  },
+  "full_only50": {
+   "01": [
+    0.24284971398855953,
+    0.0019177126252265238
+   ]
+  },
+  "mi_1_only50": {
+   "01": [
+    0.24264970598823954,
+    0.0019171759298465668
+   ]
+  },
+  "full_only52": {
+   "01": [
+    0.2404496179847194,
+    0.0019112347047493417
+   ]
+  },
+  "mi_1_only52": {
+   "01": [
+    0.2419096763870555,
+    0.0019151852167672693
+   ]
+  },
+  "k0_g2": {
+   "01": [
+    0.24474978999159966,
+    0.0019227830063719966
+   ]
+  },
+  "mi_2_g2": {
+   "01": [
+    0.2200288011520461,
+    0.001852689897070467
+   ]
+  },
+  "k0_tail": {
+   "01": [
+    0.2436697467898716,
+    0.0019199071507558197
+   ]
+  },
+  "mi_2_tail": {
+   "01": [
+    0.21532861314452578,
+    0.001838308789426801
+   ]
+  },
+  "k0_leak": {
+   "01": [
+    0.24676987079483179,
+    0.0019281179265813147
+   ]
+  },
+  "mi_2_leak": {
+   "01": [
+    0.22394895795831835,
+    0.0018644182701243498
+   ]
   }
  },
  "quantizers": {
@@ -8119,6 +8257,3366 @@
      "full_precision": 0.10312438364134591
     }
    }
+  },
+  "mi_1_g2": {
+   "36": {
+    "edges_widths": [
+     [
+      0.7150654049172167
+     ],
+     [
+      0.8211010663451768
+     ]
+    ],
+    "level_p": [
+     [
+      0.11104685289085987,
+      0.0023041430778887578
+     ],
+     [
+      0.30531624218014347,
+      0.006439647607824562
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.5125778229103946,
+     "entropy_joint_hard_and_level": 1.481701742479331,
+     "suspicious_fraction": 0.11459125031667933,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.9791825006333585,
+       "extra_bits_per_readout": 0.9791825006333587
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.7812895849167298,
+       "extra_bits_per_readout": 0.78128958491673
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.812547501900076,
+       "extra_bits_per_readout": 0.812547501900076
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.06317586036774804,
+       0.5398982625971706
+      ],
+      "1": [
+       0.0,
+       0.051415389948931293,
+       0.3455104870861501
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.06527793372542667,
+     "hard_bit_only": 0.006507478933371114,
+     "full_precision": 0.0791959049915229
+    }
+   },
+   "38": {
+    "edges_widths": [
+     [
+      0.7201635399778644
+     ],
+     [
+      0.8875472123956902
+     ]
+    ],
+    "level_p": [
+     [
+      0.10956211582620323,
+      0.0038649718749656516
+     ],
+     [
+      0.33333114976208833,
+      0.011084094966133636
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.658789159408302,
+     "entropy_joint_hard_and_level": 1.642055553229838,
+     "suspicious_fraction": 0.17092517034014693,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 2.0918503406802937,
+       "extra_bits_per_readout": 1.0918503406802937
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 2.0629591850340683,
+       "extra_bits_per_readout": 1.062959185034068
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 2.1505510220408817,
+       "extra_bits_per_readout": 1.1505510220408817
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.09141198981292585,
+       0.484594383775351
+      ],
+      "1": [
+       0.0,
+       0.07951318052722109,
+       0.34448044588450205
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.08552334386316945,
+     "hard_bit_only": 0.011173069304160649,
+     "full_precision": 0.10374123775868352
+    }
+   },
+   "50": {
+    "edges_widths": [
+     [
+      0.6712407061064799
+     ],
+     [
+      0.8898185923752844
+     ]
+    ],
+    "level_p": [
+     [
+      0.07591139720557459,
+      0.0012996159726472313
+     ],
+     [
+      0.3201021321815911,
+      0.003982691883916644
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.4534614326501079,
+     "entropy_joint_hard_and_level": 1.448660430351694,
+     "suspicious_fraction": 0.09516213981892609,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.9403242796378521,
+       "extra_bits_per_readout": 0.9403242796378521
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.6841440324279637,
+       "extra_bits_per_readout": 0.6841440324279638
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.6959728389135567,
+       "extra_bits_per_readout": 0.6959728389135565
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.05096870541488326,
+       0.48979959198367934
+      ],
+      "1": [
+       0.0,
+       0.04419343440404283,
+       0.4150382681973946
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.0607099157127646,
+     "hard_bit_only": 0.006343273578514774,
+     "full_precision": 0.0718121662129717
+    }
+   },
+   "52": {
+    "edges_widths": [
+     [
+      0.787538575646678
+     ],
+     [
+      0.7721868574038706
+     ]
+    ],
+    "level_p": [
+     [
+      0.20262632314203632,
+      0.008268591079152834
+     ],
+     [
+      0.2628352073942822,
+      0.012261438255700675
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.6946686423787956,
+     "entropy_joint_hard_and_level": 1.673148169887456,
+     "suspicious_fraction": 0.187315825966372,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 2.124631651932744,
+       "extra_bits_per_readout": 1.124631651932744
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 2.144912463165193,
+       "extra_bits_per_readout": 1.1449124631651932
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 2.248894955798232,
+       "extra_bits_per_readout": 1.248894955798232
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.10208408336333454,
+       0.48406269584116696
+      ],
+      "1": [
+       0.0,
+       0.08523174260303745,
+       0.328621478192461
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.08120516501566868,
+     "hard_bit_only": 0.0016913742957395672,
+     "full_precision": 0.1039621897846103
+    }
+   }
+  },
+  "comp_0.75_g2": {
+   "36": {
+    "edges_widths": [
+     [],
+     [
+      0.75
+     ]
+    ],
+    "level_p": [
+     [
+      0.013885035048953163
+     ],
+     [
+      0.32987668829239675,
+      0.007836449732877959
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.2053973839291257,
+     "entropy_joint_hard_and_level": 1.174521303498062,
+     "suspicious_fraction": 0.046005173540274946,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.8420103470805498,
+       "extra_bits_per_readout": 0.8420103470805499
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.4383592010347082,
+       "extra_bits_per_readout": 0.4383592010347081
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.4010310412416496,
+       "extra_bits_per_readout": 0.4010310412416496
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.6030741229649186
+      ],
+      "1": [
+       0.0,
+       0.046005173540274946,
+       0.3509207034948065
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.04650647453872572,
+     "hard_bit_only": 0.006507478933371114,
+     "full_precision": 0.0791959049915229
+    }
+   },
+   "38": {
+    "edges_widths": [
+     [],
+     [
+      0.75
+     ]
+    ],
+    "level_p": [
+     [
+      0.02054527262016772
+     ],
+     [
+      0.37666882539173285,
+      0.015603106788061948
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.264018693662503,
+     "entropy_joint_hard_and_level": 1.2472850874840393,
+     "suspicious_fraction": 0.06580263210528421,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.8816052642105685,
+       "extra_bits_per_readout": 0.8816052642105684
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.5373464938597543,
+       "extra_bits_per_readout": 0.5373464938597544
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.5198157926317053,
+       "extra_bits_per_readout": 0.5198157926317053
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.5760063735882769
+      ],
+      "1": [
+       0.0,
+       0.06580263210528421,
+       0.3581909943064389
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.06411698109464736,
+     "hard_bit_only": 0.011173069304160649,
+     "full_precision": 0.10374123775868352
+    }
+   },
+   "50": {
+    "edges_widths": [
+     [],
+     [
+      0.75
+     ]
+    ],
+    "level_p": [
+     [
+      0.008284773785003677
+     ],
+     [
+      0.3705153583350743,
+      0.005973836914694653
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.181788124148613,
+     "entropy_joint_hard_and_level": 1.176987121850199,
+     "suspicious_fraction": 0.0359181033908023,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.8218362067816045,
+       "extra_bits_per_readout": 0.8218362067816046
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.3879238502873448,
+       "extra_bits_per_readout": 0.38792385028734483
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.3405086203448138,
+       "extra_bits_per_readout": 0.34050862034481383
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.5407682973985626
+      ],
+      "1": [
+       0.0,
+       0.0359181033908023,
+       0.4233135992106351
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.049144773280073745,
+     "hard_bit_only": 0.006343273578514774,
+     "full_precision": 0.0718121662129717
+    }
+   },
+   "52": {
+    "edges_widths": [
+     [],
+     [
+      0.75
+     ]
+    ],
+    "level_p": [
+     [
+      0.0422546456224416
+     ],
+     [
+      0.26891659684680225,
+      0.012948539025301076
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.2979122252642274,
+     "entropy_joint_hard_and_level": 1.2763917527728879,
+     "suspicious_fraction": 0.08234162699841327,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.9146832539968266,
+       "extra_bits_per_readout": 0.9146832539968266
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.6200414683253999,
+       "extra_bits_per_readout": 0.6200414683253997
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.6190497619904796,
+       "extra_bits_per_readout": 0.6190497619904797
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.5861467792045015
+      ],
+      "1": [
+       0.0,
+       0.08234162699841327,
+       0.3315115937970852
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.0413568944462947,
+     "hard_bit_only": 0.0016913742957395672,
+     "full_precision": 0.1039621897846103
+    }
+   }
+  },
+  "mi_1_tail": {
+   "36": {
+    "edges_widths": [
+     [
+      0.845077296720347
+     ],
+     [
+      0.8076403931264033
+     ]
+    ],
+    "level_p": [
+     [
+      0.1827373504993437,
+      0.027653725986820414
+     ],
+     [
+      0.26996268870005574,
+      0.005198172315303852
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.5595323294791914,
+     "entropy_joint_hard_and_level": 1.5286562490481281,
+     "suspicious_fraction": 0.13078856487592838,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 2.0115771297518568,
+       "extra_bits_per_readout": 1.0115771297518568
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.8622761577129752,
+       "extra_bits_per_readout": 0.8622761577129753
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.9097313892555703,
+       "extra_bits_per_readout": 0.9097313892555703
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.08043321732869314,
+       0.5226409056362255
+      ],
+      "1": [
+       0.0,
+       0.050355347547235224,
+       0.34657052948784617
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.0535691410954352,
+     "hard_bit_only": 0.00038164821488234635,
+     "full_precision": 0.06823833744020541
+    }
+   },
+   "38": {
+    "edges_widths": [
+     [
+      0.7323697016724044
+     ],
+     [
+      0.8744950475075184
+     ]
+    ],
+    "level_p": [
+     [
+      0.15286060874380064,
+      0.021098841230009022
+     ],
+     [
+      0.3207072422716145,
+      0.010246976818365632
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.6611567723721217,
+     "entropy_joint_hard_and_level": 1.6444231661936577,
+     "suspicious_fraction": 0.171778537808179,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 2.093557075616358,
+       "extra_bits_per_readout": 1.093557075616358
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 2.0672260223742285,
+       "extra_bits_per_readout": 1.0672260223742285
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 2.155671226849074,
+       "extra_bits_per_readout": 1.155671226849074
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.09355540888302198,
+       0.4824509647052549
+      ],
+      "1": [
+       0.0,
+       0.07822312892515701,
+       0.34577049748656613
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.0710663322163787,
+     "hard_bit_only": 0.0021328259259706384,
+     "full_precision": 0.08856119870100909
+    }
+   },
+   "50": {
+    "edges_widths": [
+     [
+      0.8906847831028292
+     ],
+     [
+      0.8467628540345448
+     ]
+    ],
+    "level_p": [
+     [
+      0.15253717996485425,
+      0.025989275234669984
+     ],
+     [
+      0.28945852787735277,
+      0.0033098073183272783
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.5226366763519925,
+     "entropy_joint_hard_and_level": 1.5178356740535786,
+     "suspicious_fraction": 0.11939310905769564,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.9887862181153912,
+       "extra_bits_per_readout": 0.9887862181153912
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.8052988786218114,
+       "extra_bits_per_readout": 0.8052988786218115
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.8413586543461737,
+       "extra_bits_per_readout": 0.8413586543461739
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.07786311452458099,
+       0.46290518287398164
+      ],
+      "1": [
+       0.0,
+       0.04152999453311466,
+       0.41770170806832274
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.05177908803581158,
+     "hard_bit_only": 0.0011470521331593542,
+     "full_precision": 0.06424586777667657
+    }
+   },
+   "52": {
+    "edges_widths": [
+     [
+      0.775037963334826
+     ],
+     [
+      0.7721868574038706
+     ]
+    ],
+    "level_p": [
+     [
+      0.2464275919235009,
+      0.02823569215681712
+     ],
+     [
+      0.24605352106448666,
+      0.011170929118721987
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.6899074890316537,
+     "entropy_joint_hard_and_level": 1.668387016540314,
+     "suspicious_fraction": 0.18521240849633985,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 2.1204248169926796,
+       "extra_bits_per_readout": 1.1204248169926796
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 2.134395375815033,
+       "extra_bits_per_readout": 1.1343953758150327
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 2.2362744509780392,
+       "extra_bits_per_readout": 1.2362744509780392
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.0999806658933024,
+       0.48616611331119913
+      ],
+      "1": [
+       0.0,
+       0.08523174260303745,
+       0.328621478192461
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.07084576183896296,
+     "hard_bit_only": 0.0001042784540341013,
+     "full_precision": 0.09124825998066624
+    }
+   }
+  },
+  "comp_0.75_tail": {
+   "36": {
+    "edges_widths": [
+     [],
+     [
+      0.75
+     ]
+    ],
+    "level_p": [
+     [
+      0.04868263336340406
+     ],
+     [
+      0.28817596609170587,
+      0.0061308825615063985
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.2053973839291257,
+     "entropy_joint_hard_and_level": 1.174521303498062,
+     "suspicious_fraction": 0.046005173540274946,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.8420103470805498,
+       "extra_bits_per_readout": 0.8420103470805499
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.4383592010347082,
+       "extra_bits_per_readout": 0.4383592010347081
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.4010310412416496,
+       "extra_bits_per_readout": 0.4010310412416496
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.6030741229649186
+      ],
+      "1": [
+       0.0,
+       0.046005173540274946,
+       0.3509207034948065
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.03556678737812233,
+     "hard_bit_only": 0.00038164821488234635,
+     "full_precision": 0.06823833744020541
+    }
+   },
+   "38": {
+    "edges_widths": [
+     [],
+     [
+      0.75
+     ]
+    ],
+    "level_p": [
+     [
+      0.04234471814791465
+     ],
+     [
+      0.35933159752052424,
+      0.014048043563246859
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.264018693662503,
+     "entropy_joint_hard_and_level": 1.2472850874840393,
+     "suspicious_fraction": 0.06580263210528421,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.8816052642105685,
+       "extra_bits_per_readout": 0.8816052642105684
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.5373464938597543,
+       "extra_bits_per_readout": 0.5373464938597544
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.5198157926317053,
+       "extra_bits_per_readout": 0.5198157926317053
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.5760063735882769
+      ],
+      "1": [
+       0.0,
+       0.06580263210528421,
+       0.3581909943064389
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.05302196243430099,
+     "hard_bit_only": 0.0021328259259706384,
+     "full_precision": 0.08856119870100909
+    }
+   },
+   "50": {
+    "edges_widths": [
+     [],
+     [
+      0.75
+     ]
+    ],
+    "level_p": [
+     [
+      0.043992474822332234
+     ],
+     [
+      0.32202129195978235,
+      0.004426193322994963
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.181788124148613,
+     "entropy_joint_hard_and_level": 1.176987121850199,
+     "suspicious_fraction": 0.0359181033908023,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.8218362067816045,
+       "extra_bits_per_readout": 0.8218362067816046
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.3879238502873448,
+       "extra_bits_per_readout": 0.38792385028734483
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.3405086203448138,
+       "extra_bits_per_readout": 0.34050862034481383
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.5407682973985626
+      ],
+      "1": [
+       0.0,
+       0.0359181033908023,
+       0.4233135992106351
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.03869580088929836,
+     "hard_bit_only": 0.0011470521331593542,
+     "full_precision": 0.06424586777667657
+    }
+   },
+   "52": {
+    "edges_widths": [
+     [],
+     [
+      0.75
+     ]
+    ],
+    "level_p": [
+     [
+      0.06564748224958093
+     ],
+     [
+      0.2517870340160516,
+      0.01180680813498737
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.2979122252642274,
+     "entropy_joint_hard_and_level": 1.2763917527728879,
+     "suspicious_fraction": 0.08234162699841327,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.9146832539968266,
+       "extra_bits_per_readout": 0.9146832539968266
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.6200414683253999,
+       "extra_bits_per_readout": 0.6200414683253997
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.6190497619904796,
+       "extra_bits_per_readout": 0.6190497619904797
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.5861467792045015
+      ],
+      "1": [
+       0.0,
+       0.08234162699841327,
+       0.3315115937970852
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.03725884153273573,
+     "hard_bit_only": 0.0001042784540341013,
+     "full_precision": 0.09124825998066624
+    }
+   }
+  },
+  "mi_1_leak": {
+   "36": {
+    "edges_widths": [
+     [
+      0.7280665940975297
+     ],
+     [
+      0.7000596127059976
+     ]
+    ],
+    "level_p": [
+     [
+      0.19024515904862524,
+      0.0037071891195969604
+     ],
+     [
+      0.21946884488449486,
+      0.0033750286927052738
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.506910126946409,
+     "entropy_joint_hard_and_level": 1.4760340465153454,
+     "suspicious_fraction": 0.10894102430763897,
+     "sparse_level_bits": 1,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 2.0768230729229167,
+       "extra_bits_per_readout": 1.076823072922917
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.8619794791791673,
+       "extra_bits_per_readout": 0.8619794791791672
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.887587170153473,
+       "extra_bits_per_readout": 0.8875871701534729
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.06482092617038016,
+       0.5382531967945384
+      ],
+      "1": [
+       0.0016633998693281065,
+       0.04245669826793072,
+       0.35280577889782255
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.06232750382405469,
+     "hard_bit_only": 0.00015740866414012955,
+     "full_precision": 0.07716149927861657
+    }
+   },
+   "38": {
+    "edges_widths": [
+     [
+      0.7445758633669446
+     ],
+     [
+      0.7309212337376273
+     ]
+    ],
+    "level_p": [
+     [
+      0.21309903285987164,
+      0.007797975508912038
+     ],
+     [
+      0.2377295401028324,
+      0.006129738667255692
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.6330605689731446,
+     "entropy_joint_hard_and_level": 1.6163269627946804,
+     "suspicious_fraction": 0.15960638425537022,
+     "sparse_level_bits": 1,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 2.2288191527661105,
+       "extra_bits_per_readout": 1.2288191527661105
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 2.165971638865555,
+       "extra_bits_per_readout": 1.1659716388655548
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 2.242244689787592,
+       "extra_bits_per_readout": 1.2422446897875916
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.09565715961971812,
+       0.48034921396855873
+      ],
+      "1": [
+       0.0,
+       0.0639492246356521,
+       0.36004440177607105
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.0762223765375446,
+     "hard_bit_only": 3.6292174540875077e-06,
+     "full_precision": 0.09682036471742042
+    }
+   },
+   "50": {
+    "edges_widths": [
+     [
+      0.6841492654107519
+     ],
+     [
+      0.6808379272208313
+     ]
+    ],
+    "level_p": [
+     [
+      0.18714094090429934,
+      0.00310172503487268
+     ],
+     [
+      0.21706847516474742,
+      0.0018371998436427087
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.5545588507176777,
+     "entropy_joint_hard_and_level": 1.5497578484192638,
+     "suspicious_fraction": 0.10973605610891102,
+     "sparse_level_bits": 1,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 2.079208168326733,
+       "extra_bits_per_readout": 1.079208168326733
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.8667496699867994,
+       "extra_bits_per_readout": 0.8667496699867995
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.893152392762377,
+       "extra_bits_per_readout": 0.8931523927623771
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       8.333666680000533e-06,
+       0.05251210048401936,
+       0.48824786324786323
+      ],
+      "1": [
+       0.025416016640665628,
+       0.03179960531754603,
+       0.40201608064322575
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.09410584280582553,
+     "hard_bit_only": 0.003194546333673276,
+     "full_precision": 0.10615621350759714
+    }
+   },
+   "52": {
+    "edges_widths": [
+     [
+      0.7750413645075909
+     ],
+     [
+      0.747891597740143
+     ]
+    ],
+    "level_p": [
+     [
+      0.22346025791564963,
+      0.008699724836356367
+     ],
+     [
+      0.23872757844927983,
+      0.010221297058429477
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.6982932880994195,
+     "entropy_joint_hard_and_level": 1.67677281560808,
+     "suspicious_fraction": 0.18339066896009174,
+     "sparse_level_bits": 1,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 2.3001720068802753,
+       "extra_bits_per_readout": 1.3001720068802753
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 2.3086773470938837,
+       "extra_bits_per_readout": 1.3086773470938837
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 2.4087346827206426,
+       "extra_bits_per_readout": 1.4087346827206424
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       4.666853340800299e-05,
+       0.0999339973598944,
+       0.48616611331119913
+      ],
+      "1": [
+       0.0015950638025521021,
+       0.08181493926423723,
+       0.33044321772870916
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.08226663387058794,
+     "hard_bit_only": 0.00051833990065564,
+     "full_precision": 0.10493369009447509
+    }
+   }
+  },
+  "comp_0.75_leak": {
+   "36": {
+    "edges_widths": [
+     [],
+     [
+      0.75
+     ]
+    ],
+    "level_p": [
+     [
+      0.024098460827082942
+     ],
+     [
+      0.20696658111615904,
+      0.0029261765670625848
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.2204832053635846,
+     "entropy_joint_hard_and_level": 1.1896071249325209,
+     "suspicious_fraction": 0.047616904676187045,
+     "sparse_level_bits": 1,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.892850714028561,
+       "extra_bits_per_readout": 0.8928507140285611
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.4940347613904557,
+       "extra_bits_per_readout": 0.49403476139045566
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.4583183327333094,
+       "extra_bits_per_readout": 0.45831833273330935
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.6030741229649186
+      ],
+      "1": [
+       0.0016633998693281065,
+       0.04595350480685894,
+       0.34930897235889435
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.028971643629758848,
+     "hard_bit_only": 0.00015740866414012955,
+     "full_precision": 0.07716149927861657
+    }
+   },
+   "38": {
+    "edges_widths": [
+     [],
+     [
+      0.75
+     ]
+    ],
+    "level_p": [
+     [
+      0.04160992775235316
+     ],
+     [
+      0.23323807825260967,
+      0.00584475052264076
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.264018693662503,
+     "entropy_joint_hard_and_level": 1.2472850874840393,
+     "suspicious_fraction": 0.06580263210528421,
+     "sparse_level_bits": 1,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.9474078963158528,
+       "extra_bits_per_readout": 0.9474078963158526
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.6031491259650386,
+       "extra_bits_per_readout": 0.6031491259650387
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.5856184247369893,
+       "extra_bits_per_readout": 0.5856184247369894
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.5760063735882769
+      ],
+      "1": [
+       0.0,
+       0.06580263210528421,
+       0.3581909943064389
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.03470827737198401,
+     "hard_bit_only": 3.6292174540875077e-06,
+     "full_precision": 0.09682036471742042
+    }
+   },
+   "50": {
+    "edges_widths": [
+     [],
+     [
+      0.75
+     ]
+    ],
+    "level_p": [
+     [
+      0.02081446725576981
+     ],
+     [
+      0.1995540949736743,
+      0.0014755915683653613
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.3191581660663378,
+     "entropy_joint_hard_and_level": 1.3143571637679239,
+     "suspicious_fraction": 0.060924103630811896,
+     "sparse_level_bits": 1,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.9327723108924357,
+       "extra_bits_per_readout": 0.9327723108924357
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.5738779551182045,
+       "extra_bits_per_readout": 0.5738779551182046
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.5514687254156834,
+       "extra_bits_per_readout": 0.5514687254156833
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       8.333666680000533e-06,
+       0.5407599637318826
+      ],
+      "1": [
+       0.025416016640665628,
+       0.03549975332346627,
+       0.39831593263730547
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.06608594596358702,
+     "hard_bit_only": 0.003194546333673276,
+     "full_precision": 0.10615621350759714
+    }
+   },
+   "52": {
+    "edges_widths": [
+     [],
+     [
+      0.75
+     ]
+    ],
+    "level_p": [
+     [
+      0.04549773538447053
+     ],
+     [
+      0.23825282231940653,
+      0.010173172343117376
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.31265006654598,
+     "entropy_joint_hard_and_level": 1.2911295940546403,
+     "suspicious_fraction": 0.08371334853394136,
+     "sparse_level_bits": 1,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 2.001140045601824,
+       "extra_bits_per_readout": 1.001140045601824
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.7106134245369815,
+       "extra_bits_per_readout": 0.7106134245369815
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.7109934397375897,
+       "extra_bits_per_readout": 0.7109934397375895
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       4.666853340800299e-05,
+       0.5861001106710935
+      ],
+      "1": [
+       0.0015950638025521021,
+       0.08207161619798126,
+       0.3301865407949651
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.03802155568556895,
+     "hard_bit_only": 0.00051833990065564,
+     "full_precision": 0.10493369009447509
+    }
+   }
+  },
+  "mi_1_only36": {
+   "36": {
+    "edges_widths": [
+     [
+      0.7280665940975297
+     ],
+     [
+      0.6999550073762163
+     ]
+    ],
+    "level_p": [
+     [
+      0.19024515904862524,
+      0.0037071891195969604
+     ],
+     [
+      0.2194140852729229,
+      0.003373027516062965
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.491756092204483,
+     "entropy_joint_hard_and_level": 1.4608800117734195,
+     "suspicious_fraction": 0.10731262583836687,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.9646252516767337,
+       "extra_bits_per_readout": 0.9646252516767337
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.7448964625251677,
+       "extra_bits_per_readout": 0.7448964625251677
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.768875755030201,
+       "extra_bits_per_readout": 0.7688757550302011
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.06482092617038016,
+       0.5382531967945384
+      ],
+      "1": [
+       0.0,
+       0.04249169966798672,
+       0.3544341773670947
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.05959053589099325,
+     "hard_bit_only": 5.27898190613163e-05,
+     "full_precision": 0.07443897000342688
+    }
+   }
+  },
+  "mi_1_only38": {
+   "38": {
+    "edges_widths": [
+     [
+      0.7445758633669446
+     ],
+     [
+      0.7309212337376273
+     ]
+    ],
+    "level_p": [
+     [
+      0.21309903285987164,
+      0.007797975508912038
+     ],
+     [
+      0.2377295401028324,
+      0.006129738667255692
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.6330605689731446,
+     "entropy_joint_hard_and_level": 1.6163269627946804,
+     "suspicious_fraction": 0.15960638425537022,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 2.0692127685107407,
+       "extra_bits_per_readout": 1.0692127685107404
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 2.0063652546101842,
+       "extra_bits_per_readout": 1.0063652546101844
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 2.082638305532221,
+       "extra_bits_per_readout": 1.0826383055322213
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.09565715961971812,
+       0.48034921396855873
+      ],
+      "1": [
+       0.0,
+       0.0639492246356521,
+       0.36004440177607105
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.0762223765375446,
+     "hard_bit_only": 3.6292174540875077e-06,
+     "full_precision": 0.09682036471742042
+    }
+   }
+  },
+  "mi_1_only50": {
+   "50": {
+    "edges_widths": [
+     [
+      0.6841491812239122
+     ],
+     [
+      0.688891813451833
+     ]
+    ],
+    "level_p": [
+     [
+      0.1871954899915015,
+      0.00310172503487268
+     ],
+     [
+      0.2144076039894112,
+      0.0017306864122823213
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.4181500601772525,
+     "entropy_joint_hard_and_level": 1.4133490578788384,
+     "suspicious_fraction": 0.08505840233609345,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.9201168046721868,
+       "extra_bits_per_readout": 0.9201168046721869
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.6336253450138005,
+       "extra_bits_per_readout": 0.6336253450138005
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.6353504140165607,
+       "extra_bits_per_readout": 0.6353504140165607
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.05252043415069936,
+       0.48824786324786323
+      ],
+      "1": [
+       0.0,
+       0.03253796818539408,
+       0.4266937344160433
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.052356995827582714,
+     "hard_bit_only": 0.0001669311200699075,
+     "full_precision": 0.0645211105205251
+    }
+   }
+  },
+  "mi_1_only52": {
+   "52": {
+    "edges_widths": [
+     [
+      0.775037963334826
+     ],
+     [
+      0.7476729889148589
+     ]
+    ],
+    "level_p": [
+     [
+      0.22356266934309316,
+      0.008699724836356367
+     ],
+     [
+      0.23863317877655024,
+      0.01023600231278353
+     ]
+    ],
+    "bits": {
+     "fixed": 2,
+     "entropy": 1.6836373256316068,
+     "entropy_joint_hard_and_level": 1.6621168531402672,
+     "suspicious_fraction": 0.18204728189127564,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 2.114094563782551,
+       "extra_bits_per_readout": 1.1140945637825512
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 2.1185697427897114,
+       "extra_bits_per_readout": 1.1185697427897117
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 2.217283691347654,
+       "extra_bits_per_readout": 1.217283691347654
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.0999806658933024,
+       0.48616611331119913
+      ],
+      "1": [
+       0.0,
+       0.08206661599797326,
+       0.33178660479752525
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.08041826394463836,
+     "hard_bit_only": 0.0003842250441077333,
+     "full_precision": 0.10312438364134591
+    }
+   }
+  },
+  "k0_g2": {
+   "36": {
+    "edges_widths": [
+     [],
+     []
+    ],
+    "level_p": [
+     [
+      0.013885035048953163
+     ],
+     [
+      0.044883468352378594
+     ]
+    ],
+    "bits": {
+     "fixed": 1,
+     "entropy": 1.0,
+     "entropy_joint_hard_and_level": 0.9691239195689364,
+     "suspicious_fraction": 0.0,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.75,
+       "extra_bits_per_readout": 0.75
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.2083333333333333,
+       "extra_bits_per_readout": 0.20833333333333334
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.125,
+       "extra_bits_per_readout": 0.125
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.6030741229649186
+      ],
+      "1": [
+       0.0,
+       0.3969258770350814
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.006507478933371114,
+     "hard_bit_only": 0.006507478933371114,
+     "full_precision": 0.0791959049915229
+    }
+   },
+   "38": {
+    "edges_widths": [
+     [],
+     []
+    ],
+    "level_p": [
+     [
+      0.02054527262016772
+     ],
+     [
+      0.07113455152377719
+     ]
+    ],
+    "bits": {
+     "fixed": 1,
+     "entropy": 1.0,
+     "entropy_joint_hard_and_level": 0.983266393821536,
+     "suspicious_fraction": 0.0,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.75,
+       "extra_bits_per_readout": 0.75
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.2083333333333333,
+       "extra_bits_per_readout": 0.20833333333333334
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.125,
+       "extra_bits_per_readout": 0.125
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.5760063735882769
+      ],
+      "1": [
+       0.0,
+       0.4239936264117231
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.011173069304160649,
+     "hard_bit_only": 0.011173069304160649,
+     "full_precision": 0.10374123775868352
+    }
+   },
+   "50": {
+    "edges_widths": [
+     [],
+     []
+    ],
+    "level_p": [
+     [
+      0.008284773785003677
+     ],
+     [
+      0.03468691794670715
+     ]
+    ],
+    "bits": {
+     "fixed": 1,
+     "entropy": 1.0,
+     "entropy_joint_hard_and_level": 0.995198997701586,
+     "suspicious_fraction": 0.0,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.75,
+       "extra_bits_per_readout": 0.75
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.2083333333333333,
+       "extra_bits_per_readout": 0.20833333333333334
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.125,
+       "extra_bits_per_readout": 0.125
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.5407682973985626
+      ],
+      "1": [
+       0.0,
+       0.45923170260143736
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.006343273578514774,
+     "hard_bit_only": 0.006343273578514774,
+     "full_precision": 0.0718121662129717
+    }
+   },
+   "52": {
+    "edges_widths": [
+     [],
+     []
+    ],
+    "level_p": [
+     [
+      0.0422546456224416
+     ],
+     [
+      0.06393456244366359
+     ]
+    ],
+    "bits": {
+     "fixed": 1,
+     "entropy": 1.0,
+     "entropy_joint_hard_and_level": 0.9784795275086602,
+     "suspicious_fraction": 0.0,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.75,
+       "extra_bits_per_readout": 0.75
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.2083333333333333,
+       "extra_bits_per_readout": 0.20833333333333334
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.125,
+       "extra_bits_per_readout": 0.125
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.5861467792045015
+      ],
+      "1": [
+       0.0,
+       0.41385322079549847
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.0016913742957395672,
+     "hard_bit_only": 0.0016913742957395672,
+     "full_precision": 0.1039621897846103
+    }
+   }
+  },
+  "mi_2_g2": {
+   "36": {
+    "edges_widths": [
+     [
+      0.31202854032751276,
+      0.7020642157369037,
+      1.28711772885099
+     ],
+     [
+      0.44420221621952183,
+      0.8480224127827235,
+      1.4402920344087526
+     ]
+    ],
+    "level_p": [
+     [
+      0.2021827537735786,
+      0.0633947630094155,
+      0.011383184426889457,
+      0.0004458367903213286
+     ],
+     [
+      0.4409086711897591,
+      0.1601328958484035,
+      0.029433181716905156,
+      0.0010567475935865237
+     ]
+    ],
+    "bits": {
+     "fixed": 3,
+     "entropy": 2.2169979448456827,
+     "entropy_joint_hard_and_level": 2.186121864414619,
+     "suspicious_fraction": 0.2701041374988333,
+     "sparse_level_bits": 2,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 2.8304165499953333,
+       "extra_bits_per_readout": 1.830416549995333
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 3.099062295825166,
+       "extra_bits_per_readout": 2.099062295825166
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 3.285833099990666,
+       "extra_bits_per_readout": 2.285833099990666
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.022027547768577408,
+       0.03952324759657053,
+       0.09583216661999813,
+       0.4456911609797725
+      ],
+      "1": [
+       0.0,
+       0.025997706574929665,
+       0.02750110004400176,
+       0.05922236889475579,
+       0.2842047015213942
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.07613552119972065,
+     "hard_bit_only": 0.006507478933371114,
+     "full_precision": 0.0791959049915229
+    }
+   },
+   "38": {
+    "edges_widths": [
+     [
+      0.31736020405804194,
+      0.7079573782833244,
+      1.293853139621248
+     ],
+     [
+      0.5090344306387047,
+      0.926703707060206,
+      1.5271032919161143
+     ]
+    ],
+    "level_p": [
+     [
+      0.18776590038258456,
+      0.06526207873783078,
+      0.013922823986517913,
+      0.000846460681947299
+     ],
+     [
+      0.45220406114771833,
+      0.1769275057407662,
+      0.03788145348283262,
+      0.002002258769120796
+     ]
+    ],
+    "bits": {
+     "fixed": 3,
+     "entropy": 2.4814876786014297,
+     "entropy_joint_hard_and_level": 2.4647540724229655,
+     "suspicious_fraction": 0.3672230222542235,
+     "sparse_level_bits": 2,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 3.2188920890168937,
+       "extra_bits_per_readout": 2.2188920890168937
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 3.7788944891128984,
+       "extra_bits_per_readout": 2.7788944891128984
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 4.062784178033787,
+       "extra_bits_per_readout": 3.062784178033788
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.03375135005400216,
+       0.05552888782217955,
+       0.11779137832179953,
+       0.36893475739029563
+      ],
+      "1": [
+       0.0,
+       0.04360341080309879,
+       0.04017660706428257,
+       0.07637138818886088,
+       0.2638422203554809
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.09971992447219333,
+     "hard_bit_only": 0.011173069304160649,
+     "full_precision": 0.10374123775868352
+    }
+   },
+   "50": {
+    "edges_widths": [
+     [
+      0.28398645258351074,
+      0.6454237558716153,
+      1.2133966610386369
+     ],
+     [
+      0.5166688600888748,
+      0.9185224179357774,
+      1.5069508419258848
+     ]
+    ],
+    "level_p": [
+     [
+      0.14427466062770472,
+      0.04362801222896718,
+      0.0074786456874303955,
+      0.0002475856492062112
+     ],
+     [
+      0.45395931733853057,
+      0.1538788684612802,
+      0.024680495930694178,
+      0.0005991322090379062
+     ]
+    ],
+    "bits": {
+     "fixed": 3,
+     "entropy": 2.083796796330592,
+     "entropy_joint_hard_and_level": 2.078995794032178,
+     "suspicious_fraction": 0.2268074056295585,
+     "sparse_level_bits": 2,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 2.657229622518234,
+       "extra_bits_per_readout": 1.657229622518234
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 2.7959851727402425,
+       "extra_bits_per_readout": 1.7959851727402427
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 2.939459245036468,
+       "extra_bits_per_readout": 1.939459245036468
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.016959011693801086,
+       0.031262917183354,
+       0.0796698534608051,
+       0.4128765150606024
+      ],
+      "1": [
+       0.0,
+       0.023990959638385535,
+       0.021987546168513408,
+       0.05293711748469939,
+       0.36031607930983905
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.06952624639052928,
+     "hard_bit_only": 0.006343273578514774,
+     "full_precision": 0.0718121662129717
+    }
+   },
+   "52": {
+    "edges_widths": [
+     [
+      0.3625177570437089,
+      0.787538575646678,
+      1.4000685789274274
+     ],
+     [
+      0.35545109309067063,
+      0.7721868574038706,
+      1.360519701140153
+     ]
+    ],
+    "level_p": [
+     [
+      0.32422926618763714,
+      0.12103413544205113,
+      0.02736050237962494,
+      0.0018654466117946514
+     ],
+     [
+      0.3962981823832014,
+      0.16271079797411164,
+      0.03920839819465108,
+      0.002769266106811217
+     ]
+    ],
+    "bits": {
+     "fixed": 3,
+     "entropy": 2.5451096460234766,
+     "entropy_joint_hard_and_level": 2.5235891735321365,
+     "suspicious_fraction": 0.3955674893662413,
+     "sparse_level_bits": 2,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 3.3322699574649652,
+       "extra_bits_per_readout": 2.3322699574649652
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 3.9773057588970224,
+       "extra_bits_per_readout": 2.9773057588970224
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 4.2895399149299305,
+       "extra_bits_per_readout": 3.2895399149299305
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.040853300798698616,
+       0.06123078256463592,
+       0.12266824006293585,
+       0.36139445577823115
+      ],
+      "1": [
+       0.0,
+       0.03685147405896236,
+       0.048380268544075095,
+       0.08558342333693347,
+       0.24303805485552754
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.09846248153583781,
+     "hard_bit_only": 0.0016913742957395672,
+     "full_precision": 0.1039621897846103
+    }
+   }
+  },
+  "k0_tail": {
+   "36": {
+    "edges_widths": [
+     [],
+     []
+    ],
+    "level_p": [
+     [
+      0.04868263336340406
+     ],
+     [
+      0.03857691945372997
+     ]
+    ],
+    "bits": {
+     "fixed": 1,
+     "entropy": 1.0,
+     "entropy_joint_hard_and_level": 0.9691239195689364,
+     "suspicious_fraction": 0.0,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.75,
+       "extra_bits_per_readout": 0.75
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.2083333333333333,
+       "extra_bits_per_readout": 0.20833333333333334
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.125,
+       "extra_bits_per_readout": 0.125
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.6030741229649186
+      ],
+      "1": [
+       0.0,
+       0.3969258770350814
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.00038164821488234635,
+     "hard_bit_only": 0.00038164821488234635,
+     "full_precision": 0.06823833744020541
+    }
+   },
+   "38": {
+    "edges_widths": [
+     [],
+     []
+    ],
+    "level_p": [
+     [
+      0.04234471814791465
+     ],
+     [
+      0.06715221160468533
+     ]
+    ],
+    "bits": {
+     "fixed": 1,
+     "entropy": 1.0,
+     "entropy_joint_hard_and_level": 0.983266393821536,
+     "suspicious_fraction": 0.0,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.75,
+       "extra_bits_per_readout": 0.75
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.2083333333333333,
+       "extra_bits_per_readout": 0.20833333333333334
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.125,
+       "extra_bits_per_readout": 0.125
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.5760063735882769
+      ],
+      "1": [
+       0.0,
+       0.4239936264117231
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.0021328259259706384,
+     "hard_bit_only": 0.0021328259259706384,
+     "full_precision": 0.08856119870100909
+    }
+   },
+   "50": {
+    "edges_widths": [
+     [],
+     []
+    ],
+    "level_p": [
+     [
+      0.043992474822332234
+     ],
+     [
+      0.029441543472954097
+     ]
+    ],
+    "bits": {
+     "fixed": 1,
+     "entropy": 1.0,
+     "entropy_joint_hard_and_level": 0.995198997701586,
+     "suspicious_fraction": 0.0,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.75,
+       "extra_bits_per_readout": 0.75
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.2083333333333333,
+       "extra_bits_per_readout": 0.20833333333333334
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.125,
+       "extra_bits_per_readout": 0.125
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.5407682973985626
+      ],
+      "1": [
+       0.0,
+       0.45923170260143736
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.0011470521331593542,
+     "hard_bit_only": 0.0011470521331593542,
+     "full_precision": 0.06424586777667657
+    }
+   },
+   "52": {
+    "edges_widths": [
+     [],
+     []
+    ],
+    "level_p": [
+     [
+      0.06564748224958093
+     ],
+     [
+      0.05960823117523298
+     ]
+    ],
+    "bits": {
+     "fixed": 1,
+     "entropy": 1.0,
+     "entropy_joint_hard_and_level": 0.9784795275086602,
+     "suspicious_fraction": 0.0,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.75,
+       "extra_bits_per_readout": 0.75
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.2083333333333333,
+       "extra_bits_per_readout": 0.20833333333333334
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.125,
+       "extra_bits_per_readout": 0.125
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.5861467792045015
+      ],
+      "1": [
+       0.0,
+       0.41385322079549847
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.0001042784540341013,
+     "hard_bit_only": 0.0001042784540341013,
+     "full_precision": 0.09124825998066624
+    }
+   }
+  },
+  "mi_2_tail": {
+   "36": {
+    "edges_widths": [
+     [
+      0.39003567540939094,
+      0.9100832426219122,
+      1.7421593501619463
+     ],
+     [
+      0.3903595233444283,
+      0.7941797199076299,
+      1.3864493415336592
+     ]
+    ],
+    "level_p": [
+     [
+      0.28699738857391455,
+      0.11799599400528642,
+      0.045306323101661154,
+      0.01752823234211658
+     ],
+     [
+      0.41295033644534584,
+      0.15343868786526008,
+      0.028247135687752774,
+      0.0009075550970502209
+     ]
+    ],
+    "bits": {
+     "fixed": 3,
+     "entropy": 2.4037466856004093,
+     "entropy_joint_hard_and_level": 2.372870605169346,
+     "suspicious_fraction": 0.36460458418336733,
+     "sparse_level_bits": 2,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 3.2084183367334695,
+       "extra_bits_per_readout": 2.2084183367334695
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 3.7605654226169043,
+       "extra_bits_per_readout": 2.7605654226169043
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 4.041836673466939,
+       "extra_bits_per_readout": 3.0418366734669386
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.028687814179233835,
+       0.061359121031507924,
+       0.1685100737362828,
+       0.34451711401789403
+      ],
+      "1": [
+       0.0,
+       0.022759243703081456,
+       0.0265393949091297,
+       0.056748936624131635,
+       0.29087830179873864
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.06468668083192677,
+     "hard_bit_only": 0.00038164821488234635,
+     "full_precision": 0.06823833744020541
+    }
+   },
+   "38": {
+    "edges_widths": [
+     [
+      0.329566365752582,
+      0.7445758633669446,
+      1.4281209182611887
+     ],
+     [
+      0.469877935974189,
+      0.8875472123956902,
+      1.4879467972515985
+     ]
+    ],
+    "level_p": [
+     [
+      0.23409121234514216,
+      0.10276563228041917,
+      0.03851347046855195,
+      0.013525289240442552
+     ],
+     [
+      0.4474907648739409,
+      0.1805213243431791,
+      0.03882537458804049,
+      0.0019448701933113812
+     ]
+    ],
+    "bits": {
+     "fixed": 3,
+     "entropy": 2.520963641574862,
+     "entropy_joint_hard_and_level": 2.504230035396398,
+     "suspicious_fraction": 0.3927057082283291,
+     "sparse_level_bits": 2,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 3.3208228329133167,
+       "extra_bits_per_readout": 2.3208228329133167
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 3.957273290931637,
+       "extra_bits_per_readout": 2.957273290931637
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 4.266645665826633,
+       "extra_bits_per_readout": 3.266645665826633
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.035284744723122256,
+       0.060372414896595866,
+       0.14260737096150514,
+       0.3377418430070536
+      ],
+      "1": [
+       0.0,
+       0.04029661186447458,
+       0.03921656866274651,
+       0.07492799711988479,
+       0.26955244876461726
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.08455434749135646,
+     "hard_bit_only": 0.0021328259259706384,
+     "full_precision": 0.08856119870100909
+    }
+   },
+   "50": {
+    "edges_widths": [
+     [
+      0.38725425352296916,
+      0.929410208455126,
+      1.768461091088226
+     ],
+     [
+      0.43055738340739563,
+      0.8467628540345448,
+      1.4495431908048986
+     ]
+    ],
+    "level_p": [
+     [
+      0.24939123931852783,
+      0.10439679152908185,
+      0.04211881923891923,
+      0.016949676757304966
+     ],
+     [
+      0.43523928165289305,
+      0.1534355069454384,
+      0.02376479475331024,
+      0.0004870766056600285
+     ]
+    ],
+    "bits": {
+     "fixed": 3,
+     "entropy": 2.297086700983545,
+     "entropy_joint_hard_and_level": 2.2922856986851317,
+     "suspicious_fraction": 0.33152659439710924,
+     "sparse_level_bits": 2,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 3.076106377588437,
+       "extra_bits_per_readout": 2.076106377588437
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 3.529019494113098,
+       "extra_bits_per_readout": 2.529019494113098
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 3.777212755176874,
+       "extra_bits_per_readout": 2.777212755176874
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.024447644572449564,
+       0.05884902062749177,
+       0.15584623384935398,
+       0.3016253983492673
+      ],
+      "1": [
+       0.0,
+       0.019932463965225276,
+       0.02159753056788938,
+       0.050853700814699254,
+       0.3668480072536235
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.06136427133557382,
+     "hard_bit_only": 0.0011470521331593542,
+     "full_precision": 0.06424586777667657
+    }
+   },
+   "52": {
+    "edges_widths": [
+     [
+      0.3625177570437089,
+      0.787538575646678,
+      1.4375704158629836
+     ],
+     [
+      0.35545109309067063,
+      0.7721868574038706,
+      1.360519701140153
+     ]
+    ],
+    "level_p": [
+     [
+      0.3641099904014606,
+      0.16283071115454809,
+      0.05750718169047972,
+      0.017052997246423132
+     ],
+     [
+      0.37262429343760783,
+      0.1510996671228851,
+      0.03590186901976547,
+      0.0024593587049760285
+     ]
+    ],
+    "bits": {
+     "fixed": 3,
+     "entropy": 2.5580204438951397,
+     "entropy_joint_hard_and_level": 2.5364999714038,
+     "suspicious_fraction": 0.40422283558008987,
+     "sparse_level_bits": 2,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 3.3668913423203595,
+       "extra_bits_per_readout": 2.3668913423203595
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 4.037893182393962,
+       "extra_bits_per_readout": 3.037893182393962
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 4.358782684640719,
+       "extra_bits_per_readout": 3.358782684640719
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.040853300798698616,
+       0.06123078256463592,
+       0.1313235862767844,
+       0.3527391095643826
+      ],
+      "1": [
+       0.0,
+       0.03685147405896236,
+       0.048380268544075095,
+       0.08558342333693347,
+       0.24303805485552754
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.08618547817143024,
+     "hard_bit_only": 0.0001042784540341013,
+     "full_precision": 0.09124825998066624
+    }
+   }
+  },
+  "k0_leak": {
+   "36": {
+    "edges_widths": [
+     [],
+     []
+    ],
+    "level_p": [
+     [
+      0.024098460827082942
+     ],
+     [
+      0.026462219034943966
+     ]
+    ],
+    "bits": {
+     "fixed": 1,
+     "entropy": 1.015533258200475,
+     "entropy_joint_hard_and_level": 0.9846571777694115,
+     "suspicious_fraction": 0.0016633998693281065,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.7533267997386561,
+       "extra_bits_per_readout": 0.7533267997386562
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.2166503326799738,
+       "extra_bits_per_readout": 0.21665033267997388
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.1349803992159686,
+       "extra_bits_per_readout": 0.13498039921596863
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.6030741229649186
+      ],
+      "1": [
+       0.0016633998693281065,
+       0.3952624771657533
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.002836062119106919,
+     "hard_bit_only": 0.00015740866414012955,
+     "full_precision": 0.07716149927861657
+    }
+   },
+   "38": {
+    "edges_widths": [
+     [],
+     []
+    ],
+    "level_p": [
+     [
+      0.04160992775235316
+     ],
+     [
+      0.04081755287270364
+     ]
+    ],
+    "bits": {
+     "fixed": 1,
+     "entropy": 1.0,
+     "entropy_joint_hard_and_level": 0.983266393821536,
+     "suspicious_fraction": 0.0,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.75,
+       "extra_bits_per_readout": 0.75
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.2083333333333333,
+       "extra_bits_per_readout": 0.20833333333333334
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.125,
+       "extra_bits_per_readout": 0.125
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.5760063735882769
+      ],
+      "1": [
+       0.0,
+       0.4239936264117231
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 3.6292174540875077e-06,
+     "hard_bit_only": 3.6292174540875077e-06,
+     "full_precision": 0.09682036471742042
+    }
+   },
+   "50": {
+    "edges_widths": [
+     [],
+     []
+    ],
+    "level_p": [
+     [
+      0.02081446725576981
+     ],
+     [
+      0.017812167737568243
+     ]
+    ],
+    "bits": {
+     "fixed": 1,
+     "entropy": 1.1419012229805856,
+     "entropy_joint_hard_and_level": 1.1371002206821716,
+     "suspicious_fraction": 0.025424350307345626,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.8008487006146914,
+       "extra_bits_per_readout": 0.8008487006146913
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.3354550848700615,
+       "extra_bits_per_readout": 0.3354550848700614
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.2775461018440737,
+       "extra_bits_per_readout": 0.27754610184407374
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       8.333666680000533e-06,
+       0.5407599637318826
+      ],
+      "1": [
+       0.025416016640665628,
+       0.43381568596077175
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.0425177075590536,
+     "hard_bit_only": 0.003194546333673276,
+     "full_precision": 0.10615621350759714
+    }
+   },
+   "52": {
+    "edges_widths": [
+     [],
+     []
+    ],
+    "level_p": [
+     [
+      0.04549773538447053
+     ],
+     [
+      0.055635836802896396
+     ]
+    ],
+    "bits": {
+     "fixed": 1,
+     "entropy": 1.0157909321648646,
+     "entropy_joint_hard_and_level": 0.994270459673525,
+     "suspicious_fraction": 0.0016417323359601051,
+     "sparse_level_bits": 0,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 1.7532834646719202,
+       "extra_bits_per_readout": 0.7532834646719202
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 1.216541995013134,
+       "extra_bits_per_readout": 0.21654199501313387
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 1.1348503940157606,
+       "extra_bits_per_readout": 0.13485039401576063
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       4.666853340800299e-05,
+       0.5861001106710935
+      ],
+      "1": [
+       0.0015950638025521021,
+       0.4122581569929464
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.0023550424190567076,
+     "hard_bit_only": 0.00051833990065564,
+     "full_precision": 0.10493369009447509
+    }
+   }
+  },
+  "mi_2_leak": {
+   "36": {
+    "edges_widths": [
+     [
+      0.32502972950782577,
+      0.7020642157369037,
+      1.261115350490364
+     ],
+     [
+      0.2961790669140759,
+      0.6731342429865361,
+      1.265492376814688
+     ]
+    ],
+    "level_p": [
+     [
+      0.3385503800177888,
+      0.1124476656605047,
+      0.020367309019268937,
+      0.0007077580045023136
+     ],
+     [
+      0.35932739138834896,
+      0.12792657737875185,
+      0.021630355445862823,
+      0.0005954640436357571
+     ]
+    ],
+    "bits": {
+     "fixed": 3,
+     "entropy": 2.1542357744555978,
+     "entropy_joint_hard_and_level": 2.123359694024534,
+     "suspicious_fraction": 0.24578149792658374,
+     "sparse_level_bits": 2,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 2.733125991706335,
+       "extra_bits_per_readout": 1.733125991706335
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 2.9288038188194196,
+       "extra_bits_per_readout": 1.9288038188194194
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 3.0912519834126697,
+       "extra_bits_per_readout": 2.0912519834126697
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.02310759097030548,
+       0.03844320439484246,
+       0.09058529007826979,
+       0.45093803752150086
+      ],
+      "1": [
+       0.0016633998693281065,
+       0.01735236076109711,
+       0.023232595970505487,
+       0.05139705588223529,
+       0.30328046455191543
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.0737320171168733,
+     "hard_bit_only": 0.00015740866414012955,
+     "full_precision": 0.07716149927861657
+    }
+   },
+   "38": {
+    "edges_widths": [
+     [
+      0.3417725274471221,
+      0.7323697016724044,
+      1.293853139621248
+     ],
+     [
+      0.3263041222042979,
+      0.7309212337376273,
+      1.3443729834817073
+     ]
+    ],
+    "level_p": [
+     [
+      0.3494169971289569,
+      0.13041234459509338,
+      0.02883453063556488,
+      0.0016938291681048337
+     ],
+     [
+      0.363310055740314,
+      0.1369525034815832,
+      0.026776497971489913,
+      0.0011482815207064664
+     ]
+    ],
+    "bits": {
+     "fixed": 3,
+     "entropy": 2.418248959567748,
+     "entropy_joint_hard_and_level": 2.401515353389284,
+     "suspicious_fraction": 0.34138365534621384,
+     "sparse_level_bits": 2,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 3.1155346213848554,
+       "extra_bits_per_readout": 2.1155346213848554
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 3.5980189207568305,
+       "extra_bits_per_readout": 2.5980189207568305
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 3.856069242769711,
+       "extra_bits_per_readout": 2.856069242769711
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       0.0,
+       0.036756470258810355,
+       0.056798938624211634,
+       0.11351620731495926,
+       0.36893475739029563
+      ],
+      "1": [
+       0.0,
+       0.02830613224528981,
+       0.03564309239036228,
+       0.0703628145125805,
+       0.2896815872634905
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.09192091777907424,
+     "hard_bit_only": 3.6292174540875077e-06,
+     "full_precision": 0.09682036471742042
+    }
+   },
+   "50": {
+    "edges_widths": [
+     [
+      0.2968949642348546,
+      0.6583323119990255,
+      1.2004883336452818
+     ],
+     [
+      0.2836824696753464,
+      0.6524696802532967,
+      1.248202866571524
+     ]
+    ],
+    "level_p": [
+     [
+      0.34214342559431515,
+      0.11237964510652147,
+      0.019011316285645032,
+      0.0005510901438475151
+     ],
+     [
+      0.35733927542871413,
+      0.12039575720729428,
+      0.0177423251702231,
+      0.00028962818129134294
+     ]
+    ],
+    "bits": {
+     "fixed": 3,
+     "entropy": 2.110506182223845,
+     "entropy_joint_hard_and_level": 2.1057051799254314,
+     "suspicious_fraction": 0.2215855300878702,
+     "sparse_level_bits": 2,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 2.6363421203514807,
+       "extra_bits_per_readout": 1.6363421203514807
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 2.759432043948425,
+       "extra_bits_per_readout": 1.7594320439484246
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 2.8976842407029615,
+       "extra_bits_per_readout": 1.8976842407029615
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       8.333666680000533e-06,
+       0.01782237956184914,
+       0.03173960291745003,
+       0.07603304132165287,
+       0.41516493993093057
+      ],
+      "1": [
+       0.025416016640665628,
+       0.013395535821432858,
+       0.016945677827113086,
+       0.040224942331026574,
+       0.36324952998119925
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.10341914597410021,
+     "hard_bit_only": 0.003194546333673276,
+     "full_precision": 0.10615621350759714
+    }
+   },
+   "52": {
+    "edges_widths": [
+     [
+      0.3625193479148409,
+      0.7750413645075909,
+      1.3750733886425
+     ],
+     [
+      0.33103398588498134,
+      0.735631079744403,
+      1.3241359435399254
+     ]
+    ],
+    "level_p": [
+     [
+      0.35369585148143445,
+      0.1332561420073571,
+      0.029934782443137745,
+      0.0018926680425446966
+     ],
+     [
+      0.3685333256618552,
+      0.1491751917857189,
+      0.034935157036684504,
+      0.0022941870663821915
+     ]
+    ],
+    "bits": {
+     "fixed": 3,
+     "entropy": 2.5328532061277356,
+     "entropy_joint_hard_and_level": 2.511332733636396,
+     "suspicious_fraction": 0.3848520607490966,
+     "sparse_level_bits": 2,
+     "sparse": {
+      "4": {
+       "count_bits": 3,
+       "address_bits": 2,
+       "bits_per_readout": 3.2894082429963865,
+       "extra_bits_per_readout": 2.2894082429963865
+      },
+      "24": {
+       "count_bits": 5,
+       "address_bits": 5,
+       "bits_per_readout": 3.9022977585770096,
+       "extra_bits_per_readout": 2.9022977585770096
+      },
+      "48": {
+       "count_bits": 6,
+       "address_bits": 6,
+       "bits_per_readout": 4.203816485992773,
+       "extra_bits_per_readout": 3.203816485992773
+      }
+     },
+     "cell_fractions": {
+      "0": [
+       4.666853340800299e-05,
+       0.040816632665306614,
+       0.05911736469458778,
+       0.11904142832379962,
+       0.3671246849873995
+      ],
+      "1": [
+       0.0015950638025521021,
+       0.034141365654626186,
+       0.04608184327373095,
+       0.08401169380108538,
+       0.24802325426350388
+      ]
+     }
+    },
+    "model_info_bits": {
+     "levels": 0.09944898352763995,
+     "hard_bit_only": 0.00051833990065564,
+     "full_precision": 0.10493369009447509
+    }
+   }
   }
  },
  "key": "s8",
@@ -8265,9 +11763,10 @@
    "leak_fraction_half1": 0.0016417323359601051
   }
  },
- "stage_done": 1,
+ "stage_done": 2,
  "runtime_s": {
-  "1": 120.2
+  "1": 120.2,
+  "2": 38.0
  },
- "procs": 22
+ "procs": 4
 }

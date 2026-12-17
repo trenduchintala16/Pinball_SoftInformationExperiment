@@ -68,6 +68,8 @@ def point(r):
     out["retained_forwarded_only"] = {f"{pre}|{v}": ratio(f"{pre}|hard", f"{pre}|soft|{v}", "hard_all", f"soft_all|{v}") for pre in ("up", "R") for v in VAR}
     out["retained_vs_full_precision"] = {**{f"all|{v}": ratio("hard_all", f"soft_all|{v}", "hard_all", "soft_all|full") for v in VAR[1:]},
                                          **{f"{pre}|{v}": ratio(f"{pre}|hard", f"{pre}|soft|{v}", f"{pre}|hard", f"{pre}|soft|full") for pre in ("up", "R") for v in VAR[1:]}}
+    out["forwarded_scheme_vs_full_everywhere"] = {f"{pre}|{v}": ratio(f"{pre}|hard", f"{pre}|soft|{v}", "hard_all", "soft_all|full") for pre in ("up", "R") for v in VAR}
+    out["end_to_end_vs_hard_all"] = {f"{pre}|{v}": paired("hard_all", f"{pre}|soft|{v}") for pre in ("up", "R") for v in VAR}
     # traffic
     T = out["traffic"] = {"ns": ns, "unit": "bits per logical qubit per round, one basis", "hard_all": float(ns)}
     cb = int(np.ceil(np.log2(ns + 1))); ab = int(np.ceil(np.log2(ns)))

@@ -165,6 +165,7 @@ def variant_list(key, stage, best):
     else:
         for mdl in ("g2", "tail", "leak"):
             V.append((f"full_{mdl}", dict(kind="full", model=mdl, rule=rule)))
+            V.append((f"k0_{mdl}", dict(kind="k0", k=0, model=mdl, rule=rule)))   # zero extra bits: one weight per hard-bit value
             for b in best:                                   # e.g. "mi:1", "comp:0.5", "oneside:1"
                 kind, arg = b.split(":")
                 sp = dict(kind=kind, model=mdl, rule=rule, k=1 if kind == "comp" else int(arg))

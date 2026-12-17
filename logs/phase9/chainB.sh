@@ -7,4 +7,4 @@ while pgrep -f "partA.py s8r --procs 22" >/dev/null; do sleep 10; done
 nice $PY -W ignore partB.py -d 5 --workers 22 --deadline 700 --qkind mi
 while pgrep -f "partA.py s8 --procs 22" >/dev/null; do sleep 10; done
 nice $PY -W ignore partB.py -d 7 --workers 44 --deadline 660 --qkind mi
-nice $PY -W ignore partB.py -d 9 --workers 44 --deadline 930 --qkind mi
+nice $PY -W ignore partB.py -d 9 --workers 44 --deadline 780 --qkind mi
