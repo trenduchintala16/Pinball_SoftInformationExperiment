@@ -49,7 +49,7 @@ cannot be calibrated on data qubits (so no check/data ratio).
 | 18 | 4.35% | 0.2–0.3% | 4.09% | 2.96% |
 | 26 | 4.02% | 0.24–0.25% | 3.98% | 2.15% |
 
-Onset on q50:** 3.06% per round after reading 1, 1.11% after reading 0, ratio 2.8 (with reset 2.1). State
+**Onset on q50:** 3.06% per round after reading 1, 1.11% after reading 0, ratio 2.8 (with reset 2.1). State
 persistence alone explains 1.4. **Q5 verdict: "mixed".** Part of q50's onset depends on its previous readout
 state, which gates cannot cause; but onset after 0 could account for up to 58% of onsets, three other checks
 with the same readouts barely leak, and the only growing data qubit (q51) is q50's gate partner.
