@@ -126,3 +126,5 @@ class Feat:
             q = s[0][0]; t = max(c for _, c in s)
             self.D[q][:, t] = det[:, k]; self.didx[q][t] = k
             for qc in s: self.contains.setdefault(qc, []).append(k)
+        # ancillas that enter at least one detector (qubit 44 in the 9-qubit run does not)
+        self.det_anc = [q for q in G.ancillas if (self.didx[q] >= 0).any()]

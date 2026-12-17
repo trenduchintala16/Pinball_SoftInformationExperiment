@@ -1,0 +1,770 @@
+{
+ "circuit_2": {
+  "rounds": 4,
+  "label_in_paper_files_(rounds-1)": 3,
+  "shots": 100000,
+  "n_detectors": 12,
+  "n_graph_edges": 44,
+  "n_edges_with_conflicting_observable": 4,
+  "observable_mean": 0.32588,
+  "no_correction": [
+   0.32588,
+   0.0014821680930312865
+  ],
+  "hard_circuit": [
+   0.31753,
+   0.0014720893284716114
+  ],
+  "hard_circuit_stim_dem_direct": [
+   0.31753,
+   0.0014720893284716114
+  ],
+  "hard_pairwise": [
+   0.30571,
+   0.0014568850191418676
+  ],
+  "fpga_register_values": {
+   "0": 39852,
+   "1": 19293,
+   "2": 40855
+  },
+  "fpga": [
+   0.31083,
+   0.001463607567280246
+  ],
+  "n_measurement_edges": 12,
+  "n_readouts_without_matching_edge": 4,
+  "mean_soft_P(wrong)": 0.03290621091740881,
+  "mean_pairwise_prob_on_measurement_edges": 0.0478838037717774,
+  "soft_replace": [
+   0.30546,
+   0.0014565513667564216
+  ],
+  "soft_combine": [
+   0.2996,
+   0.0014485849647155667
+  ],
+  "soft_circuit": [
+   0.31537,
+   0.001469393626976788
+  ],
+  "paired_hard_pairwise_vs_soft_replace": {
+   "hard_wrong_soft_right": 6211,
+   "hard_right_soft_wrong": 6186
+  },
+  "paired_hard_circuit_vs_soft_circuit": {
+   "hard_wrong_soft_right": 11812,
+   "hard_right_soft_wrong": 11596
+  },
+  "published": {
+   "hard_circuit": null,
+   "fpga": null,
+   "soft_replace": null,
+   "belief": null
+  }
+ },
+ "circuit_4": {
+  "rounds": 6,
+  "label_in_paper_files_(rounds-1)": 5,
+  "shots": 100000,
+  "n_detectors": 20,
+  "n_graph_edges": 80,
+  "n_edges_with_conflicting_observable": 0,
+  "observable_mean": 0.32926,
+  "no_correction": [
+   0.32926,
+   0.0014860950588707303
+  ],
+  "hard_circuit": [
+   0.28626,
+   0.0014293887238956378
+  ],
+  "hard_circuit_stim_dem_direct": [
+   0.28626,
+   0.0014293887238956378
+  ],
+  "hard_pairwise": [
+   0.28336,
+   0.001425016176750285
+  ],
+  "fpga_register_values": {
+   "0": 45666,
+   "1": 22206,
+   "2": 32128
+  },
+  "fpga": [
+   0.28136,
+   0.0014219583341293794
+  ],
+  "n_measurement_edges": 24,
+  "n_readouts_without_matching_edge": 0,
+  "mean_soft_P(wrong)": 0.03380033470411999,
+  "mean_pairwise_prob_on_measurement_edges": 0.045006656092502144,
+  "soft_replace": [
+   0.26589,
+   0.0013971131231936805
+  ],
+  "soft_combine": [
+   0.26339,
+   0.0013928952146518416
+  ],
+  "soft_circuit": [
+   0.27269,
+   0.0014082974256171882
+  ],
+  "paired_hard_pairwise_vs_soft_replace": {
+   "hard_wrong_soft_right": 9545,
+   "hard_right_soft_wrong": 7798
+  },
+  "paired_hard_circuit_vs_soft_circuit": {
+   "hard_wrong_soft_right": 13025,
+   "hard_right_soft_wrong": 11668
+  },
+  "published": {
+   "hard_circuit": 0.28759,
+   "fpga": 0.28136,
+   "soft_replace": 0.26818,
+   "belief": 0.28764
+  }
+ },
+ "circuit_6": {
+  "rounds": 8,
+  "label_in_paper_files_(rounds-1)": 7,
+  "shots": 99782,
+  "n_detectors": 28,
+  "n_graph_edges": 112,
+  "n_edges_with_conflicting_observable": 0,
+  "observable_mean": 0.3308211901946243,
+  "no_correction": [
+   0.3308211901946243,
+   0.0014895039103231308
+  ],
+  "hard_circuit": [
+   0.26899641217854925,
+   0.0014038053581641736
+  ],
+  "hard_circuit_stim_dem_direct": [
+   0.26899641217854925,
+   0.0014038053581641736
+  ],
+  "hard_pairwise": [
+   0.2720230101621535,
+   0.001408755241390235
+  ],
+  "fpga_register_values": {
+   "0": 48731,
+   "1": 24746,
+   "2": 26305
+  },
+  "fpga": [
+   0.26577939909001624,
+   0.0013984528818313303
+  ],
+  "n_measurement_edges": 32,
+  "n_readouts_without_matching_edge": 0,
+  "mean_soft_P(wrong)": 0.03321063422274526,
+  "mean_pairwise_prob_on_measurement_edges": 0.04987761101668776,
+  "soft_replace": [
+   0.2449239341765048,
+   0.0013613972321566536
+  ],
+  "soft_combine": [
+   0.2427993024794051,
+   0.0013573852254562151
+  ],
+  "soft_circuit": [
+   0.24849171193201178,
+   0.001368033521003379
+  ],
+  "paired_hard_pairwise_vs_soft_replace": {
+   "hard_wrong_soft_right": 9512,
+   "hard_right_soft_wrong": 6808
+  },
+  "paired_hard_circuit_vs_soft_circuit": {
+   "hard_wrong_soft_right": 11985,
+   "hard_right_soft_wrong": 9939
+  },
+  "published": {
+   "hard_circuit": 0.267543,
+   "fpga": 0.265779,
+   "soft_replace": 0.24422,
+   "belief": 0.268335
+  }
+ },
+ "circuit_8": {
+  "rounds": 10,
+  "label_in_paper_files_(rounds-1)": 9,
+  "shots": 100000,
+  "n_detectors": 36,
+  "n_graph_edges": 144,
+  "n_edges_with_conflicting_observable": 0,
+  "observable_mean": 0.33185,
+  "no_correction": [
+   0.33185,
+   0.0014890452561960633
+  ],
+  "hard_circuit": [
+   0.24974,
+   0.0013688313716451708
+  ],
+  "hard_circuit_stim_dem_direct": [
+   0.24974,
+   0.0013688313716451708
+  ],
+  "hard_pairwise": [
+   0.25919,
+   0.0013856786925546627
+  ],
+  "fpga_register_values": {
+   "0": 50587,
+   "1": 27076,
+   "2": 22337
+  },
+  "fpga": [
+   0.24843,
+   0.0013664279530952227
+  ],
+  "n_measurement_edges": 40,
+  "n_readouts_without_matching_edge": 0,
+  "mean_soft_P(wrong)": 0.0335676170566715,
+  "mean_pairwise_prob_on_measurement_edges": 0.05547162030989407,
+  "soft_replace": [
+   0.22733,
+   0.001325334188421924
+  ],
+  "soft_combine": [
+   0.22885,
+   0.0013284490110651594
+  ],
+  "soft_circuit": [
+   0.23037,
+   0.0013315391961936382
+  ],
+  "paired_hard_pairwise_vs_soft_replace": {
+   "hard_wrong_soft_right": 9386,
+   "hard_right_soft_wrong": 6200
+  },
+  "paired_hard_circuit_vs_soft_circuit": {
+   "hard_wrong_soft_right": 11043,
+   "hard_right_soft_wrong": 9106
+  },
+  "published": {
+   "hard_circuit": 0.24845,
+   "fpga": 0.24843,
+   "soft_replace": 0.22745,
+   "belief": 0.24748
+  }
+ },
+ "circuit_10": {
+  "rounds": 12,
+  "label_in_paper_files_(rounds-1)": 11,
+  "shots": 100000,
+  "n_detectors": 44,
+  "n_graph_edges": 176,
+  "n_edges_with_conflicting_observable": 0,
+  "observable_mean": 0.33662,
+  "no_correction": [
+   0.33662,
+   0.0014943459291609825
+  ],
+  "hard_circuit": [
+   0.24384,
+   0.0013578735375578978
+  ],
+  "hard_circuit_stim_dem_direct": [
+   0.24384,
+   0.0013578735375578978
+  ],
+  "hard_pairwise": [
+   0.25589,
+   0.0013798924157339225
+  ],
+  "fpga_register_values": {
+   "0": 51540,
+   "1": 28608,
+   "2": 19852
+  },
+  "fpga": [
+   0.24382,
+   0.0013578358059795005
+  ],
+  "n_measurement_edges": 48,
+  "n_readouts_without_matching_edge": 0,
+  "mean_soft_P(wrong)": 0.033789376254972706,
+  "mean_pairwise_prob_on_measurement_edges": 0.06257243218022451,
+  "soft_replace": [
+   0.2217,
+   0.001313579498926502
+  ],
+  "soft_combine": [
+   0.22262,
+   0.0013155239853381618
+  ],
+  "soft_circuit": [
+   0.22388,
+   0.0013181720130544421
+  ],
+  "paired_hard_pairwise_vs_soft_replace": {
+   "hard_wrong_soft_right": 9309,
+   "hard_right_soft_wrong": 5890
+  },
+  "paired_hard_circuit_vs_soft_circuit": {
+   "hard_wrong_soft_right": 10791,
+   "hard_right_soft_wrong": 8795
+  },
+  "published": {
+   "hard_circuit": 0.24207,
+   "fpga": 0.24382,
+   "soft_replace": 0.2219,
+   "belief": 0.24241
+  }
+ },
+ "circuit_12": {
+  "rounds": 14,
+  "label_in_paper_files_(rounds-1)": 13,
+  "shots": 100000,
+  "n_detectors": 52,
+  "n_graph_edges": 208,
+  "n_edges_with_conflicting_observable": 0,
+  "observable_mean": 0.3384,
+  "no_correction": [
+   0.3384,
+   0.0014962801876653984
+  ],
+  "hard_circuit": [
+   0.24117,
+   0.0013528009132906438
+  ],
+  "hard_circuit_stim_dem_direct": [
+   0.24117,
+   0.0013528009132906438
+  ],
+  "hard_pairwise": [
+   0.25494,
+   0.0013782075184818868
+  ],
+  "fpga_register_values": {
+   "0": 52159,
+   "1": 29485,
+   "2": 18356
+  },
+  "fpga": [
+   0.24241,
+   0.0013551656426429943
+  ],
+  "n_measurement_edges": 56,
+  "n_readouts_without_matching_edge": 0,
+  "mean_soft_P(wrong)": 0.033321440046811854,
+  "mean_pairwise_prob_on_measurement_edges": 0.0689725564123137,
+  "soft_replace": [
+   0.22099,
+   0.00131207248237283
+  ],
+  "soft_combine": [
+   0.22324,
+   0.001316829155205792
+  ],
+  "soft_circuit": [
+   0.22667,
+   0.0013239739842610201
+  ],
+  "paired_hard_pairwise_vs_soft_replace": {
+   "hard_wrong_soft_right": 9215,
+   "hard_right_soft_wrong": 5820
+  },
+  "paired_hard_circuit_vs_soft_circuit": {
+   "hard_wrong_soft_right": 10280,
+   "hard_right_soft_wrong": 8830
+  },
+  "published": {
+   "hard_circuit": 0.24063,
+   "fpga": 0.24241,
+   "soft_replace": 0.22143,
+   "belief": 0.24035
+  }
+ },
+ "circuit_14": {
+  "rounds": 16,
+  "label_in_paper_files_(rounds-1)": 15,
+  "shots": 100000,
+  "n_detectors": 60,
+  "n_graph_edges": 240,
+  "n_edges_with_conflicting_observable": 0,
+  "observable_mean": 0.34053,
+  "no_correction": [
+   0.34053,
+   0.0014985637093563957
+  ],
+  "hard_circuit": [
+   0.23062,
+   0.00133204510283999
+  ],
+  "hard_circuit_stim_dem_direct": [
+   0.23062,
+   0.00133204510283999
+  ],
+  "hard_pairwise": [
+   0.24443,
+   0.0013589848236827372
+  ],
+  "fpga_register_values": {
+   "0": 53302,
+   "1": 30361,
+   "2": 16337
+  },
+  "fpga": [
+   0.23246,
+   0.0013357482861677196
+  ],
+  "n_measurement_edges": 64,
+  "n_readouts_without_matching_edge": 0,
+  "mean_soft_P(wrong)": 0.03384089116366998,
+  "mean_pairwise_prob_on_measurement_edges": 0.07320147643676547,
+  "soft_replace": [
+   0.20713,
+   0.0012815114634680408
+  ],
+  "soft_combine": [
+   0.21341,
+   0.0012956317837256078
+  ],
+  "soft_circuit": [
+   0.21227,
+   0.001293102652924353
+  ],
+  "paired_hard_pairwise_vs_soft_replace": {
+   "hard_wrong_soft_right": 9177,
+   "hard_right_soft_wrong": 5447
+  },
+  "paired_hard_circuit_vs_soft_circuit": {
+   "hard_wrong_soft_right": 10001,
+   "hard_right_soft_wrong": 8166
+  },
+  "published": {
+   "hard_circuit": 0.22953,
+   "fpga": 0.23246,
+   "soft_replace": 0.20752,
+   "belief": 0.23058
+  }
+ },
+ "circuit_16": {
+  "rounds": 18,
+  "label_in_paper_files_(rounds-1)": 17,
+  "shots": 100000,
+  "n_detectors": 68,
+  "n_graph_edges": 272,
+  "n_edges_with_conflicting_observable": 0,
+  "observable_mean": 0.3464,
+  "no_correction": [
+   0.3464,
+   0.001504682823720667
+  ],
+  "hard_circuit": [
+   0.22938,
+   0.0013295292986617482
+  ],
+  "hard_circuit_stim_dem_direct": [
+   0.22938,
+   0.0013295292986617482
+  ],
+  "hard_pairwise": [
+   0.24956,
+   0.0013685021242219539
+  ],
+  "fpga_register_values": {
+   "0": 52907,
+   "1": 30634,
+   "2": 16459
+  },
+  "fpga": [
+   0.23316,
+   0.0013371477644598595
+  ],
+  "n_measurement_edges": 72,
+  "n_readouts_without_matching_edge": 0,
+  "mean_soft_P(wrong)": 0.03508076516533946,
+  "mean_pairwise_prob_on_measurement_edges": 0.08315440081740606,
+  "soft_replace": [
+   0.20785,
+   0.0012831538391790752
+  ],
+  "soft_combine": [
+   0.21664,
+   0.001302716816503111
+  ],
+  "soft_circuit": [
+   0.21259,
+   0.0012938140975426106
+  ],
+  "paired_hard_pairwise_vs_soft_replace": {
+   "hard_wrong_soft_right": 9553,
+   "hard_right_soft_wrong": 5382
+  },
+  "paired_hard_circuit_vs_soft_circuit": {
+   "hard_wrong_soft_right": 9938,
+   "hard_right_soft_wrong": 8259
+  },
+  "published": {
+   "hard_circuit": 0.22823,
+   "fpga": 0.23316,
+   "soft_replace": 0.20747,
+   "belief": 0.22859
+  }
+ },
+ "circuit_18": {
+  "rounds": 20,
+  "label_in_paper_files_(rounds-1)": 19,
+  "shots": 100000,
+  "n_detectors": 76,
+  "n_graph_edges": 304,
+  "n_edges_with_conflicting_observable": 0,
+  "observable_mean": 0.3455,
+  "no_correction": [
+   0.3455,
+   0.0015037611179971372
+  ],
+  "hard_circuit": [
+   0.21812,
+   0.0013059236792401002
+  ],
+  "hard_circuit_stim_dem_direct": [
+   0.21812,
+   0.0013059236792401002
+  ],
+  "hard_pairwise": [
+   0.23948,
+   0.0013495529985887921
+  ],
+  "fpga_register_values": {
+   "0": 53948,
+   "1": 31274,
+   "2": 14778
+  },
+  "fpga": [
+   0.21908,
+   0.0013079906482846122
+  ],
+  "n_measurement_edges": 80,
+  "n_readouts_without_matching_edge": 0,
+  "mean_soft_P(wrong)": 0.03451809796177811,
+  "mean_pairwise_prob_on_measurement_edges": 0.08573714246536049,
+  "soft_replace": [
+   0.19672,
+   0.0012570650007060096
+  ],
+  "soft_combine": [
+   0.20539,
+   0.0012775169192617373
+  ],
+  "soft_circuit": [
+   0.20054,
+   0.0012661899873241773
+  ],
+  "paired_hard_pairwise_vs_soft_replace": {
+   "hard_wrong_soft_right": 9461,
+   "hard_right_soft_wrong": 5185
+  },
+  "paired_hard_circuit_vs_soft_circuit": {
+   "hard_wrong_soft_right": 9638,
+   "hard_right_soft_wrong": 7880
+  },
+  "published": {
+   "hard_circuit": 0.21747,
+   "fpga": 0.21908,
+   "soft_replace": 0.19434,
+   "belief": 0.21582
+  }
+ },
+ "circuit_20": {
+  "rounds": 22,
+  "label_in_paper_files_(rounds-1)": 21,
+  "shots": 100000,
+  "n_detectors": 84,
+  "n_graph_edges": 336,
+  "n_edges_with_conflicting_observable": 0,
+  "observable_mean": 0.34538,
+  "no_correction": [
+   0.34538,
+   0.0015036377741996243
+  ],
+  "hard_circuit": [
+   0.20757,
+   0.0012825158677380955
+  ],
+  "hard_circuit_stim_dem_direct": [
+   0.20757,
+   0.0012825158677380955
+  ],
+  "hard_pairwise": [
+   0.22317,
+   0.001316682008307245
+  ],
+  "fpga_register_values": {
+   "0": 54787,
+   "1": 32296,
+   "2": 12917
+  },
+  "fpga": [
+   0.2118,
+   0.0012920555715602948
+  ],
+  "n_measurement_edges": 88,
+  "n_readouts_without_matching_edge": 0,
+  "mean_soft_P(wrong)": 0.034583910881279364,
+  "mean_pairwise_prob_on_measurement_edges": 0.0835341928764969,
+  "soft_replace": [
+   0.18369,
+   0.0012245324981395962
+  ],
+  "soft_combine": [
+   0.18929,
+   0.0012387868900662455
+  ],
+  "soft_circuit": [
+   0.19007,
+   0.0012407392759963714
+  ],
+  "paired_hard_pairwise_vs_soft_replace": {
+   "hard_wrong_soft_right": 8825,
+   "hard_right_soft_wrong": 4877
+  },
+  "paired_hard_circuit_vs_soft_circuit": {
+   "hard_wrong_soft_right": 8992,
+   "hard_right_soft_wrong": 7242
+  },
+  "published": {
+   "hard_circuit": 0.20698,
+   "fpga": 0.2118,
+   "soft_replace": 0.18241,
+   "belief": 0.20617
+  }
+ },
+ "circuit_22": {
+  "rounds": 24,
+  "label_in_paper_files_(rounds-1)": 23,
+  "shots": 100000,
+  "n_detectors": 92,
+  "n_graph_edges": 368,
+  "n_edges_with_conflicting_observable": 0,
+  "observable_mean": 0.3488,
+  "no_correction": [
+   0.3488,
+   0.0015071116746943473
+  ],
+  "hard_circuit": [
+   0.21955,
+   0.0013089988445373051
+  ],
+  "hard_circuit_stim_dem_direct": [
+   0.21955,
+   0.0013089988445373051
+  ],
+  "hard_pairwise": [
+   0.23622,
+   0.0013432055375109202
+  ],
+  "fpga_register_values": {
+   "0": 54044,
+   "1": 32730,
+   "2": 13226
+  },
+  "fpga": [
+   0.22248,
+   0.0013152286858185537
+  ],
+  "n_measurement_edges": 96,
+  "n_readouts_without_matching_edge": 0,
+  "mean_soft_P(wrong)": 0.034384370547754936,
+  "mean_pairwise_prob_on_measurement_edges": 0.09108754850884776,
+  "soft_replace": [
+   0.1974,
+   0.0012587026654456565
+  ],
+  "soft_combine": [
+   0.20329,
+   0.0012726475391875002
+  ],
+  "soft_circuit": [
+   0.20276,
+   0.0012714101714238406
+  ],
+  "paired_hard_pairwise_vs_soft_replace": {
+   "hard_wrong_soft_right": 9034,
+   "hard_right_soft_wrong": 5152
+  },
+  "paired_hard_circuit_vs_soft_circuit": {
+   "hard_wrong_soft_right": 9489,
+   "hard_right_soft_wrong": 7810
+  },
+  "published": {
+   "hard_circuit": 0.218161,
+   "fpga": 0.222451,
+   "soft_replace": 0.1939,
+   "belief": 0.21773
+  }
+ },
+ "circuit_24": {
+  "rounds": 26,
+  "label_in_paper_files_(rounds-1)": 25,
+  "shots": 99834,
+  "n_detectors": 100,
+  "n_graph_edges": 400,
+  "n_edges_with_conflicting_observable": 0,
+  "observable_mean": 0.34934992086864197,
+  "no_correction": [
+   0.34934992086864197,
+   0.0015089151951607573
+  ],
+  "hard_circuit": [
+   0.201183965382535,
+   0.0012687639573383267
+  ],
+  "hard_circuit_stim_dem_direct": [
+   0.201183965382535,
+   0.0012687639573383267
+  ],
+  "hard_pairwise": [
+   0.21877316345132922,
+   0.0013084175602069686
+  ],
+  "fpga_register_values": {
+   "0": 54818,
+   "1": 33016,
+   "2": 12000
+  },
+  "fpga": [
+   0.2055512150169281,
+   0.0012789505135660008
+  ],
+  "n_measurement_edges": 104,
+  "n_readouts_without_matching_edge": 0,
+  "mean_soft_P(wrong)": 0.034778349652609675,
+  "mean_pairwise_prob_on_measurement_edges": 0.09381670695173903,
+  "soft_replace": [
+   0.17960814952821683,
+   0.001214882991504335
+  ],
+  "soft_combine": [
+   0.1858585251517519,
+   0.0012311244232795333
+  ],
+  "soft_circuit": [
+   0.18583849189654827,
+   0.0012310732174669698
+  ],
+  "paired_hard_pairwise_vs_soft_replace": {
+   "hard_wrong_soft_right": 8772,
+   "hard_right_soft_wrong": 4862
+  },
+  "paired_hard_circuit_vs_soft_circuit": {
+   "hard_wrong_soft_right": 8791,
+   "hard_right_soft_wrong": 7259
+  },
+  "published": {
+   "hard_circuit": 0.200128,
+   "fpga": 0.205253,
+   "soft_replace": 0.17623,
+   "belief": 0.199658
+  }
+ }
+}

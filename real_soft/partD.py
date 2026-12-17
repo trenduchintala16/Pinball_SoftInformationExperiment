@@ -27,7 +27,7 @@ def cmi(S, Fl, H, nperm=20):
             "z": float((tot - base.mean()) / max(base.std(), 1e-12)), "H(F|H)_bits": hf, "n": int(len(S))}
 
 def run(key, name):
-    F = Feat(key, name); G = F.G; R = F.R; anc = G.ancillas; lag = 1 if G.attrs.get("use_resets") else 2
+    F = Feat(key, name); G = F.G; R = F.R; anc = F.det_anc; lag = 1 if G.attrs.get("use_resets") else 2
     out = {"rounds": R, "shots": G.shots, "detector_lag": lag}
     nb = 10; blocks = np.array_split(np.arange(G.shots), nb)
     # ---------- H1a / H2: shape of the cluster cores ----------

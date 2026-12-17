@@ -9,7 +9,7 @@ CONF_BINS = [0, 0.1, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 99]
 def rate(k, n): return [float(k / n) if n else None, int(n)]
 
 def per_group(key, name):
-    F = Feat(key, name); G = F.G; R = F.R; anc = G.ancillas; out = {"rounds": R, "shots": G.shots, "utc": G.attrs.get("utc_time_taken")}
+    F = Feat(key, name); G = F.G; R = F.R; anc = F.det_anc; out = {"rounds": R, "shots": G.shots, "utc": G.attrs.get("utc_time_taken")}
     lag = 1 if G.attrs.get("use_resets") else 2        # a readout enters detectors t and t+lag
     out["detector_lag"] = lag
     # ---- C1: detection fraction per round and ancilla

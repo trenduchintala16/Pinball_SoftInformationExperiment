@@ -1,0 +1,566 @@
+{
+ "s8/circuit_4": {
+  "rounds": 6,
+  "shots": 100000,
+  "fixed_shift": [
+   {
+    "delta_widths": -0.2,
+    "detection_fraction": 0.303219,
+    "lep": 0.30053,
+    "se": 0.0014498679908874464,
+    "share_of_ancilla_bits_changed": 0.016504166666666667
+   },
+   {
+    "delta_widths": 0.0,
+    "detection_fraction": 0.292935,
+    "lep": 0.28626,
+    "se": 0.0014293887238956378,
+    "share_of_ancilla_bits_changed": 0.0
+   },
+   {
+    "delta_widths": 0.1,
+    "detection_fraction": 0.288991,
+    "lep": 0.28438,
+    "se": 0.0014265623561555238,
+    "share_of_ancilla_bits_changed": 0.007532916666666667
+   },
+   {
+    "delta_widths": 0.2,
+    "detection_fraction": 0.286031,
+    "lep": 0.28497,
+    "se": 0.0014274526230316719,
+    "share_of_ancilla_bits_changed": 0.01472
+   },
+   {
+    "delta_widths": 0.3,
+    "detection_fraction": 0.2837345,
+    "lep": 0.28811,
+    "se": 0.0014321404536566935,
+    "share_of_ancilla_bits_changed": 0.021913333333333333
+   },
+   {
+    "delta_widths": 0.4,
+    "detection_fraction": 0.2822365,
+    "lep": 0.294,
+    "se": 0.0014407081592050486,
+    "share_of_ancilla_bits_changed": 0.0290425
+   },
+   {
+    "delta_widths": 0.5,
+    "detection_fraction": 0.281238,
+    "lep": 0.30245,
+    "se": 0.001452494397579557,
+    "share_of_ancilla_bits_changed": 0.036400833333333334
+   },
+   {
+    "delta_widths": 0.7,
+    "detection_fraction": 0.2801115,
+    "lep": 0.32652,
+    "se": 0.0014829183713205524,
+    "share_of_ancilla_bits_changed": 0.05232666666666667
+   }
+  ],
+  "hysteresis": [
+   {
+    "delta_widths": 0.0,
+    "detection_fraction": 0.292935,
+    "lep": 0.28626,
+    "se": 0.0014293887238956378,
+    "share_of_ancilla_bits_changed": 0.0,
+    "paired_vs_stored": {
+     "fixed": 0,
+     "broken": 0
+    }
+   },
+   {
+    "delta_widths": 0.1,
+    "detection_fraction": 0.2843945,
+    "lep": 0.28427,
+    "se": 0.0014263960428296204,
+    "share_of_ancilla_bits_changed": 0.006197083333333334,
+    "paired_vs_stored": {
+     "fixed": 1697,
+     "broken": 1498
+    }
+   },
+   {
+    "delta_widths": 0.2,
+    "detection_fraction": 0.276868,
+    "lep": 0.28433,
+    "se": 0.0014264867721083152,
+    "share_of_ancilla_bits_changed": 0.011918333333333333,
+    "paired_vs_stored": {
+     "fixed": 3128,
+     "broken": 2935
+    }
+   },
+   {
+    "delta_widths": 0.3,
+    "detection_fraction": 0.2697085,
+    "lep": 0.2851,
+    "se": 0.0014276483810798794,
+    "share_of_ancilla_bits_changed": 0.01760375,
+    "paired_vs_stored": {
+     "fixed": 4476,
+     "broken": 4360
+    }
+   },
+   {
+    "delta_widths": 0.4,
+    "detection_fraction": 0.26315,
+    "lep": 0.28707,
+    "se": 0.0014305971309212108,
+    "share_of_ancilla_bits_changed": 0.0230125,
+    "paired_vs_stored": {
+     "fixed": 5614,
+     "broken": 5695
+    }
+   },
+   {
+    "delta_widths": 0.5,
+    "detection_fraction": 0.256971,
+    "lep": 0.29087,
+    "se": 0.00143619164146015,
+    "share_of_ancilla_bits_changed": 0.028330833333333333,
+    "paired_vs_stored": {
+     "fixed": 6612,
+     "broken": 7073
+    }
+   },
+   {
+    "delta_widths": 0.7,
+    "detection_fraction": 0.2446315,
+    "lep": 0.30231,
+    "se": 0.0014523039072453121,
+    "share_of_ancilla_bits_changed": 0.039543749999999996,
+    "paired_vs_stored": {
+     "fixed": 8339,
+     "broken": 9944
+    }
+   }
+  ]
+ },
+ "s8/circuit_8": {
+  "rounds": 10,
+  "shots": 100000,
+  "fixed_shift": [
+   {
+    "delta_widths": -0.2,
+    "detection_fraction": 0.30372166666666667,
+    "lep": 0.26608,
+    "se": 0.00139743133498573,
+    "share_of_ancilla_bits_changed": 0.01661575
+   },
+   {
+    "delta_widths": 0.0,
+    "detection_fraction": 0.2943116666666667,
+    "lep": 0.24974,
+    "se": 0.0013688313716451708,
+    "share_of_ancilla_bits_changed": 0.0
+   },
+   {
+    "delta_widths": 0.1,
+    "detection_fraction": 0.2909688888888889,
+    "lep": 0.24762,
+    "se": 0.0013649334621145457,
+    "share_of_ancilla_bits_changed": 0.00759475
+   },
+   {
+    "delta_widths": 0.2,
+    "detection_fraction": 0.28841333333333335,
+    "lep": 0.24539,
+    "se": 0.0013607856109615504,
+    "share_of_ancilla_bits_changed": 0.014885000000000002
+   },
+   {
+    "delta_widths": 0.3,
+    "detection_fraction": 0.28663444444444447,
+    "lep": 0.24874,
+    "se": 0.0013669982165313895,
+    "share_of_ancilla_bits_changed": 0.022103249999999998
+   },
+   {
+    "delta_widths": 0.4,
+    "detection_fraction": 0.285575,
+    "lep": 0.25484,
+    "se": 0.0013780296600581572,
+    "share_of_ancilla_bits_changed": 0.029436750000000005
+   },
+   {
+    "delta_widths": 0.5,
+    "detection_fraction": 0.28506555555555557,
+    "lep": 0.26332,
+    "se": 0.0013927762835430535,
+    "share_of_ancilla_bits_changed": 0.03684125
+   },
+   {
+    "delta_widths": 0.7,
+    "detection_fraction": 0.28508555555555554,
+    "lep": 0.28895,
+    "se": 0.0014333802618286607,
+    "share_of_ancilla_bits_changed": 0.052764
+   }
+  ],
+  "hysteresis": [
+   {
+    "delta_widths": 0.0,
+    "detection_fraction": 0.2943116666666667,
+    "lep": 0.24974,
+    "se": 0.0013688313716451708,
+    "share_of_ancilla_bits_changed": 0.0,
+    "paired_vs_stored": {
+     "fixed": 0,
+     "broken": 0
+    }
+   },
+   {
+    "delta_widths": 0.1,
+    "detection_fraction": 0.2856688888888889,
+    "lep": 0.24772,
+    "se": 0.0013651183157514224,
+    "share_of_ancilla_bits_changed": 0.0067452499999999995,
+    "paired_vs_stored": {
+     "fixed": 2189,
+     "broken": 1987
+    }
+   },
+   {
+    "delta_widths": 0.2,
+    "detection_fraction": 0.27787083333333334,
+    "lep": 0.24725,
+    "se": 0.0013642486485241612,
+    "share_of_ancilla_bits_changed": 0.013065,
+    "paired_vs_stored": {
+     "fixed": 3923,
+     "broken": 3674
+    }
+   },
+   {
+    "delta_widths": 0.3,
+    "detection_fraction": 0.27071666666666666,
+    "lep": 0.24874,
+    "se": 0.0013669982165313895,
+    "share_of_ancilla_bits_changed": 0.0192115,
+    "paired_vs_stored": {
+     "fixed": 5349,
+     "broken": 5249
+    }
+   },
+   {
+    "delta_widths": 0.4,
+    "detection_fraction": 0.26408583333333335,
+    "lep": 0.25209,
+    "se": 0.0013731009864536548,
+    "share_of_ancilla_bits_changed": 0.025253249999999998,
+    "paired_vs_stored": {
+     "fixed": 6532,
+     "broken": 6767
+    }
+   },
+   {
+    "delta_widths": 0.5,
+    "detection_fraction": 0.2578086111111111,
+    "lep": 0.2579,
+    "se": 0.0013834290368501016,
+    "share_of_ancilla_bits_changed": 0.031232750000000004,
+    "paired_vs_stored": {
+     "fixed": 7411,
+     "broken": 8227
+    }
+   },
+   {
+    "delta_widths": 0.7,
+    "detection_fraction": 0.24573972222222223,
+    "lep": 0.27154,
+    "se": 0.0014064353109901643,
+    "share_of_ancilla_bits_changed": 0.043496,
+    "paired_vs_stored": {
+     "fixed": 8928,
+     "broken": 11108
+    }
+   }
+  ]
+ },
+ "s8/circuit_14": {
+  "rounds": 16,
+  "shots": 100000,
+  "fixed_shift": [
+   {
+    "delta_widths": -0.2,
+    "detection_fraction": 0.31429083333333335,
+    "lep": 0.24637,
+    "se": 0.0013626144836306417,
+    "share_of_ancilla_bits_changed": 0.0169203125
+   },
+   {
+    "delta_widths": 0.0,
+    "detection_fraction": 0.305661,
+    "lep": 0.23062,
+    "se": 0.00133204510283999,
+    "share_of_ancilla_bits_changed": 0.0
+   },
+   {
+    "delta_widths": 0.1,
+    "detection_fraction": 0.3026081666666667,
+    "lep": 0.22698,
+    "se": 0.0013246134515397313,
+    "share_of_ancilla_bits_changed": 0.0077528125
+   },
+   {
+    "delta_widths": 0.2,
+    "detection_fraction": 0.300264,
+    "lep": 0.22675,
+    "se": 0.0013241391071182815,
+    "share_of_ancilla_bits_changed": 0.015268124999999999
+   },
+   {
+    "delta_widths": 0.3,
+    "detection_fraction": 0.2986006666666667,
+    "lep": 0.22821,
+    "se": 0.0013271405196888535,
+    "share_of_ancilla_bits_changed": 0.0226746875
+   },
+   {
+    "delta_widths": 0.4,
+    "detection_fraction": 0.29751683333333334,
+    "lep": 0.23311,
+    "se": 0.001337047971839455,
+    "share_of_ancilla_bits_changed": 0.0301309375
+   },
+   {
+    "delta_widths": 0.5,
+    "detection_fraction": 0.2969693333333333,
+    "lep": 0.24092,
+    "se": 0.001352322275199222,
+    "share_of_ancilla_bits_changed": 0.0377584375
+   },
+   {
+    "delta_widths": 0.7,
+    "detection_fraction": 0.29700183333333335,
+    "lep": 0.26342,
+    "se": 0.0013929461712499877,
+    "share_of_ancilla_bits_changed": 0.053945625
+   }
+  ],
+  "hysteresis": [
+   {
+    "delta_widths": 0.0,
+    "detection_fraction": 0.305661,
+    "lep": 0.23062,
+    "se": 0.00133204510283999,
+    "share_of_ancilla_bits_changed": 0.0,
+    "paired_vs_stored": {
+     "fixed": 0,
+     "broken": 0
+    }
+   },
+   {
+    "delta_widths": 0.1,
+    "detection_fraction": 0.2968113333333333,
+    "lep": 0.22818,
+    "se": 0.0013270790767697304,
+    "share_of_ancilla_bits_changed": 0.007225624999999999,
+    "paired_vs_stored": {
+     "fixed": 2496,
+     "broken": 2252
+    }
+   },
+   {
+    "delta_widths": 0.2,
+    "detection_fraction": 0.2887515,
+    "lep": 0.22663,
+    "se": 0.0013238913969808852,
+    "share_of_ancilla_bits_changed": 0.01409609375,
+    "paired_vs_stored": {
+     "fixed": 4429,
+     "broken": 4030
+    }
+   },
+   {
+    "delta_widths": 0.3,
+    "detection_fraction": 0.2813625,
+    "lep": 0.22768,
+    "se": 0.001326053609776015,
+    "share_of_ancilla_bits_changed": 0.020699687499999998,
+    "paired_vs_stored": {
+     "fixed": 5891,
+     "broken": 5597
+    }
+   },
+   {
+    "delta_widths": 0.4,
+    "detection_fraction": 0.27443016666666664,
+    "lep": 0.23166,
+    "se": 0.0013341425875820021,
+    "share_of_ancilla_bits_changed": 0.027214843750000002,
+    "paired_vs_stored": {
+     "fixed": 7051,
+     "broken": 7155
+    }
+   },
+   {
+    "delta_widths": 0.5,
+    "detection_fraction": 0.2678563333333333,
+    "lep": 0.23542,
+    "se": 0.0013416311847896203,
+    "share_of_ancilla_bits_changed": 0.0336971875,
+    "paired_vs_stored": {
+     "fixed": 7990,
+     "broken": 8470
+    }
+   },
+   {
+    "delta_widths": 0.7,
+    "detection_fraction": 0.25533716666666667,
+    "lep": 0.24891,
+    "se": 0.0013673105422690195,
+    "share_of_ancilla_bits_changed": 0.04715734375,
+    "paired_vs_stored": {
+     "fixed": 9260,
+     "broken": 11089
+    }
+   }
+  ]
+ },
+ "s8/circuit_24": {
+  "rounds": 26,
+  "shots": 99834,
+  "fixed_shift": [
+   {
+    "delta_widths": -0.2,
+    "detection_fraction": 0.32887813770859625,
+    "lep": 0.21949436063866018,
+    "se": 0.0013099673457176806,
+    "share_of_ancilla_bits_changed": 0.017566660656690106
+   },
+   {
+    "delta_widths": 0.0,
+    "detection_fraction": 0.3206562894404712,
+    "lep": 0.201183965382535,
+    "se": 0.0012687639573383267,
+    "share_of_ancilla_bits_changed": 0.0
+   },
+   {
+    "delta_widths": 0.1,
+    "detection_fraction": 0.31752629364745477,
+    "lep": 0.19666646633411464,
+    "se": 0.0012579803845263677,
+    "share_of_ancilla_bits_changed": 0.0080308311797584
+   },
+   {
+    "delta_widths": 0.2,
+    "detection_fraction": 0.3151234048520544,
+    "lep": 0.19489352324859266,
+    "se": 0.0012536783543134627,
+    "share_of_ancilla_bits_changed": 0.015765208707993732
+   },
+   {
+    "delta_widths": 0.3,
+    "detection_fraction": 0.31328264919766813,
+    "lep": 0.19566480357393273,
+    "se": 0.0012555547521331649,
+    "share_of_ancilla_bits_changed": 0.023373993136298562
+   },
+   {
+    "delta_widths": 0.4,
+    "detection_fraction": 0.31202986958350865,
+    "lep": 0.198028727687962,
+    "se": 0.001261258971084624,
+    "share_of_ancilla_bits_changed": 0.030985763290138555
+   },
+   {
+    "delta_widths": 0.5,
+    "detection_fraction": 0.3113260011619288,
+    "lep": 0.20395857122823888,
+    "se": 0.001275262472264906,
+    "share_of_ancilla_bits_changed": 0.038718599798742835
+   },
+   {
+    "delta_widths": 0.7,
+    "detection_fraction": 0.3107980247210369,
+    "lep": 0.22036580724001842,
+    "se": 0.0013118322617012624,
+    "share_of_ancilla_bits_changed": 0.055080375731406436
+   }
+  ],
+  "hysteresis": [
+   {
+    "delta_widths": 0.0,
+    "detection_fraction": 0.3206562894404712,
+    "lep": 0.201183965382535,
+    "se": 0.0012687639573383267,
+    "share_of_ancilla_bits_changed": 0.0,
+    "paired_vs_stored": {
+     "fixed": 0,
+     "broken": 0
+    }
+   },
+   {
+    "delta_widths": 0.1,
+    "detection_fraction": 0.3113903079111325,
+    "lep": 0.1998116874010858,
+    "se": 0.0012655150361727907,
+    "share_of_ancilla_bits_changed": 0.00776288639140974,
+    "paired_vs_stored": {
+     "fixed": 2712,
+     "broken": 2575
+    }
+   },
+   {
+    "delta_widths": 0.2,
+    "detection_fraction": 0.302957108800609,
+    "lep": 0.1997015044974658,
+    "se": 0.0012652531655127596,
+    "share_of_ancilla_bits_changed": 0.015102955521550387,
+    "paired_vs_stored": {
+     "fixed": 4583,
+     "broken": 4435
+    }
+   },
+   {
+    "delta_widths": 0.3,
+    "detection_fraction": 0.29516988200412686,
+    "lep": 0.2018150129214496,
+    "se": 0.0012702502131124171,
+    "share_of_ancilla_bits_changed": 0.02221610951101906,
+    "paired_vs_stored": {
+     "fixed": 5934,
+     "broken": 5997
+    }
+   },
+   {
+    "delta_widths": 0.4,
+    "detection_fraction": 0.28785453853396636,
+    "lep": 0.2035478894965643,
+    "se": 0.0012743065033608164,
+    "share_of_ancilla_bits_changed": 0.029261554950448514,
+    "paired_vs_stored": {
+     "fixed": 6980,
+     "broken": 7216
+    }
+   },
+   {
+    "delta_widths": 0.5,
+    "detection_fraction": 0.28080433519642606,
+    "lep": 0.20832582086263196,
+    "se": 0.0012853031000442416,
+    "share_of_ancilla_bits_changed": 0.036331753017701696,
+    "paired_vs_stored": {
+     "fixed": 7683,
+     "broken": 8396
+    }
+   },
+   {
+    "delta_widths": 0.7,
+    "detection_fraction": 0.2672229901636717,
+    "lep": 0.22172806859386582,
+    "se": 0.0013147306414508957,
+    "share_of_ancilla_bits_changed": 0.05103182821945969,
+    "paired_vs_stored": {
+     "fixed": 8750,
+     "broken": 10801
+    }
+   }
+  ]
+ }
+}

@@ -63,6 +63,13 @@ class Group:
         self.shots = len(next(iter(self.hard.values())))
         self.ancillas = sorted(q for q in self.hard if self.hard[q].shape[1] > 1)
         self.data_qubits = sorted(q for q in self.hard if self.hard[q].shape[1] == 1)
+        # Measurements stored but absent from the stim circuit (the fast-feedback M2 on qubit 50) are moved to `extra`.
+        self.extra_soft, self.extra_hard = {}, {}
+        for q in list(self.hard):
+            n = self.order.count(q)
+            if self.hard[q].shape[1] > n:
+                self.extra_soft[q], self.extra_hard[q] = self.soft[q][:, n:], self.hard[q][:, n:]
+                self.soft[q], self.hard[q] = self.soft[q][:, :n], self.hard[q][:, :n]
         cnt = {q: 0 for q in self.hard}; self.rec_col = []   # (qubit, column) per record entry
         for q in self.order:
             self.rec_col.append((q, cnt[q])); cnt[q] += 1
