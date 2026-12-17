@@ -1518,3 +1518,344 @@ Upstream spliced: 3025 of 3089 errors are in runs that mix resolved and forwarde
 ![seam control](artifacts/phase5/plots/d7_seam_control.png)
 
 <!-- PHASE5:END -->
+
+<!-- PHASE8:BEGIN -->
+# Phase 8: real analog readout data (branch `real-soft`)
+
+Written 2026-12-16. Analysis of public data only (Zenodo 10.5281/zenodo.13961129, Caune et al.,
+arXiv:2410.05202); no simulation. Code in `real_soft/`, one command `./run_phase8.sh`, JSON in
+`artifacts/phase8/<part>/`, plots in `artifacts/phase8/plots/`. Data description: `docs/phase8_data.md`.
+Predictions (committed first): `docs/phase8_predictions.md`. Physics hypotheses (committed before D2):
+`docs/phase8_physics_hypotheses.md`.
+
+**Limits, which apply to every number below.** One device (Rigetti Ankaa-2). A small experiment: 8 qubits
+(4 ancillas, 4 data qubits; one 9-qubit run), 4 to 26 rounds in the main dataset (28 in the 9-qubit run, 2 to 9 in
+the fast-feedback runs). It is a 2x2 *stability experiment*, not a distance-3-or-larger surface-code memory, so
+Pinball itself cannot run on it. There are no known answers inside the error-correction runs. Known prepared
+states exist for **one qubit only** (qubit 50, 10,000 shots per setting, one day).
+
+Vocabulary. *Soft value*: the analog number behind one readout. *Flag*: a detection event (a parity check that
+changed). *FPR*: share of correct readouts that get flagged as suspicious. *f_hard*: share of misreads that are
+not flagged at that FPR. *Width*: standard deviation of one readout cluster along the discriminating axis; all
+positions are given in widths. Data groups: `s8` = stability-8 without resets (2024-06-14, 12 groups of
+100,000 shots, 4 to 26 rounds); `s8r` = with unconditional resets (same day, 6 groups); `s9` = 9-qubit run
+(2024-05-09, 28 rounds); `ff` = fast-feedback file (2024-07-17; 1,000-shot groups plus the qubit-50
+calibration `ff/reference_data`).
+
+## Q1. What a soft measurement is
+
+One complex number per readout (integrated I + iQ), already rotated so that the hard bit is exactly
+`Re(z) > c` with one constant c per qubit and group (c = 0 in `s8`, `s8r`, `ff`). The imaginary part is the
+orthogonal quadrature and has the same mean for states 0 and 1. Thresholding reproduces the stored hard bits
+with zero disagreements, except inside a few blocks of consecutive shots (0.17% to 0.23% of shots in 2 of 12
+`s8` groups, up to 0.4% in `s8r`, about 14% in `s9`) where one qubit's soft values are the right readouts in
+the wrong order; those shots are excluded. Prediction P1 (complex pair, agreement >= 99.9%): correct outside
+the blocks, and the blocks were not anticipated.
+
+The stored threshold is not midway between the clusters: it sits below the midpoint by 0.11 (q36), 0.19 (q38),
+0.27 (q50) widths and above by 0.04 (q52) in `s8`, and by -0.35 widths on qubit 50 in `ff/reference_data`.
+
+## Q2. Real f_hard at matched FPR
+
+**Qubit 50, known prepared states** (`ff/reference_data`, `measurement_fidelity` plus the first reading of
+`double_measurement`, 20,000 shots per prepared state, 1,692 misreads). Clusters are 4.41 widths apart.
+Assignment error: prepared 0 read 1 = 3.28% [2.95, 3.65]; prepared 1 read 0 = 5.34% [4.92, 5.80]
+(`measurement_fidelity` alone, 10,000 shots each). The paper prints its confusion matrix (Fig. S4e) only as a
+plot; the same shots reproduce its Fig. S4d points to within 0.0004.
+
+Score = distance of the soft value from the stored threshold (the device classifier's own posterior ranks
+readouts the same way). Flag band set so that 1% or 3% of correct readouts are flagged.
+
+| qubit 50, `ff/reference_data` | FPR 1% | FPR 3% |
+|---|---|---|
+| f_hard, prepared 1 read 0 (1,036 misreads) | 0.938 [0.922, 0.951] | 0.809 [0.784, 0.832] |
+| f_hard, prepared 0 read 1 (656 misreads) | 0.724 [0.689, 0.757] | 0.442 [0.405, 0.480] |
+| **f_hard, both directions pooled** | **0.855 [0.838, 0.871]** | **0.667 [0.644, 0.689]** |
+| pooled, with preparation-error correction | 0.829 [0.807, 0.848] | 0.610 [0.589, 0.632] |
+| pooled, alternative score: band on the 1 side of the threshold only | 0.760 | 0.663 |
+| what pure Gaussian overlap at this separation would give | 0.34 | 0.16 |
+
+Full curve, pooled f_hard vs FPR (same data): 0.1% 0.98; 0.5% 0.92; 1% 0.855; 2% 0.75; 3% 0.667; 5% 0.56;
+10% 0.43; 20% 0.29; 50% 0.12. Using `measurement_fidelity` alone (10,000 per state) gives 0.850 and 0.681.
+
+Preparation errors: the fit puts 1.34% of prepared-1 shots inside cluster 0 and 0.07% of prepared-0 shots
+inside cluster 1. For prepared 1 this cannot be separated from a decay before or at the very start of
+integration, so the corrected row is a lower bound on what a predecoder would face.
+
+**Other qubits (no known states exist).** Model-based estimate: fit two Gaussians plus a between-cluster
+shoulder to each qubit's unlabeled readouts, attribute the shoulder to 1-to-0 state changes, and compute f_hard
+from the fitted model. Checked on qubit 50's calibration readouts with labels discarded: the model gives 0.777 /
+0.552 (FPR 1% / 3%) against the supervised preparation-corrected 0.829 / 0.610, so **the model-based numbers
+run 0.05 to 0.06 low**.
+
+| qubit, `s8` (median of 12 groups) | separation (widths) | model misread 0->1 / 1->0 | model f_hard FPR 1% | FPR 3% |
+|---|---|---|---|---|
+| 36 (ancilla) | 4.04 | 2.8% / 6.7% | 0.835 | 0.645 |
+| 38 (ancilla) | 3.60 | 5.4% / 6.3% | 0.857 | 0.666 |
+| 50 (ancilla) | 4.37 | 2.7% / 5.8% | 0.825 | 0.634 |
+| 52 (ancilla) | 3.35 | 4.3% / 10.4% | 0.888 | 0.724 |
+| 37, 43, 45, 51 (data, final readout) | 6.72, 5.82, 4.78, 6.80 | 0.1-2.1% / 6.6-16.9% | 0.819, 0.904, 0.854, 0.809 | 0.630, 0.764, 0.684, 0.631 |
+| **median of 8 qubits** | | | **0.845** | **0.656** |
+
+Against predictions: P2 (0.70, range 0.60-0.80 at FPR 1%) is **wrong** for the threshold-centred score (0.855)
+and inside the range only for the one-sided score (0.76). P3 (0.45 at FPR 3%) is **wrong** (0.667). P4
+(1-to-0 harder by at least 0.10) correct (0.21 and 0.37 harder). P5 (correction lowers f_hard by 0.05-0.20):
+0.026 at FPR 1%, 0.057 at FPR 3%, so half right. The device is harder than I predicted.
+
+## Q3. Which error types the analog signal separates
+
+Per-qubit table (qubit 50, `ff/reference_data`, 20,000 shots per prepared state; shares from the fitted
+mixture's responsibilities):
+
+| share of misreads | prepared 1 read 0 (5.2% of shots) | prepared 0 read 1 (3.3% of shots) | pooled |
+|---|---|---|---|
+| noise-like (own cluster's tail crosses the threshold) | 9% | 95% | 42% |
+| decay-like (on the segment between the clusters) | 66% | 3% | 42% |
+| inside the wrong cluster (early state change or preparation error) | 25% | 2% | 16% |
+| leakage-like (more than 4 widths off the axis) | 0% | 0% | 0% (3 points seen, 2.5 expected by chance) |
+| unexplained (excess over the fit) | 0.04% | 0% | |
+
+- **Noise and state change are both large, and they are not symmetric.** Noise misreads: 3.1% of prepared-0
+  shots but 0.45% of prepared-1 shots, because the stored threshold sits toward cluster 0. State-change
+  misreads: 4.7% of prepared-1 shots, 0.2% of prepared-0 shots.
+- **T1 check.** `delays` gives T1 = 13.2 +- 1.0 us (free offset; paper 13 +- 1) or 14.2 us with the offset fixed.
+  With a 964 ns readout pulse this predicts that 6.6% of prepared-1 shots decay during readout and about 3.3%
+  are misread; the fitted between-cluster shoulder holds 8.1% of prepared-1 shots (an effective window of
+  1.2 us) and state-change misreads are 4.7%. P6 (T1 explains the excess within a factor 2): correct. The raw
+  asymmetry (5.3% vs 3.3%, ratio 1.6) understates decay because the threshold placement trades it against noise.
+- **Geometry.** Between-cluster points of prepared 1 have the same orthogonal-quadrature distribution as
+  cluster 1 (KS p = 0.05; mean shift 0.03 +- 0.03 widths): decays lie on the segment.
+- **Position along the segment tells whether the qubit has already decayed** (`double_measurement`,
+  prepared 1): P(second reading = 1) is 0.91 when the first reading is deep in cluster 1, 0.64 when it is 0 to
+  0.5 widths above the threshold, 0.31 when 0 to 0.5 widths below, and 0.04 when more than 1 width below
+  (the same as for prepared 0).
+- **State changes between two readings**: P(second = 0 | first = 1) = 11.8% [11.2, 12.5] (prepared 1);
+  P(second = 1 | first = 0) = 3.7% [3.4, 4.1] (prepared 0, equal to the plain 0-to-1 noise misread rate).
+  Both readings confident and opposite: 1 then 0 in 4.9% of confident-1 first readings; 0 then 1 in 0.12%. P13
+  (5 to 10 points more change after a 1): correct (8.1 points).
+- **Leakage** is not visible in the qubit-50 calibration (single readout). It is visible in the
+  error-correction runs: see Q5. P7: correct (off-axis cluster on 3 of 4 ancillas; qubit 50 exceeds the
+  predicted 0.5-3%).
+- **What a single soft value cannot do.** The shoulder never reaches a responsibility of 0.5 anywhere on the axis
+  (maximum 0.14 to 0.37 on the four ancillas): in the middle, noise and decay overlap, and decays early in the
+  readout sit inside the wrong cluster. So one value does not identify the type of an individual misread; it
+  only shifts the odds. P11 (noise is the majority of misreads): **wrong**, noise-like is 42%.
+
+## Q4. Does low confidence predict a flag?
+
+C1 checks first. Detection fractions per round and ancilla reproduce `defect_rates_per_round.txt` to within
+0.0002 (`s8`, 26 rounds). The FPGA decoder column reproduces `lep_fpga.txt` exactly in groups with no excluded
+shots. Hard-flag matching with the paper's noise model (p = 0.03) is within 0.0015 of `lep_mwpm.txt` in all 11
+published groups. Detectors without reset are readout t XOR readout t-2 of one ancilla, so the two flags that
+share a readout are two rounds apart, not consecutive (documented in `docs/phase8_data.md`).
+
+**Yes, at the predicted strength.** P(flag) by the lowest confidence among a detector's two readouts (`s8`,
+16 rounds, pooled over the 4 ancillas, 5.6M detectors): 0.483 within 0.1 widths of the threshold, 0.440
+(0.1-0.25), 0.383 (0.25-0.5), 0.332 (0.5-0.75), 0.302 (0.75-1), 0.283 (1-1.5), 0.275 (1.5-2), 0.268 (2-3),
+0.244 (beyond 3).
+
+| enrichment = P(flag given a flagged readout) / P(flag given none) | FPR 1% | FPR 3% |
+|---|---|---|
+| `s8`, pooled over ancillas, range over the 12 groups | 1.52 to 1.66 | 1.45 to 1.58 |
+| `s8`, 16 rounds: q36 / q38 / q50 / q52 | 1.69 / 1.62 / 1.55 / 1.52 | 1.59 / 1.58 / 1.46 / 1.49 |
+| `s8`, 16 rounds, pooled: P(flag) flagged vs not | 0.476 vs 0.300 | 0.457 vs 0.300 |
+| `s8r` (with resets), range over 6 groups | 1.47 to 1.56 | 1.43 to 1.50 |
+| `ff` (1,000 shots per group; +-0.05 to 0.08) | 1.33 to 1.52 | 1.27 to 1.43 |
+| `s9` (9-qubit run; flags near 45%, close to random) | 1.11 | 1.10 |
+
+Standard errors on the `s8` and `s8r` pooled values are 0.003 to 0.011. Only 3.7% to 4.0% of detectors have a
+readout flagged at FPR 1% (9.4% to 10.3% at FPR 3%). P8 (1.5 at FPR 1%, 1.35 at FPR 3%): correct at 1%, inside
+the stated range at 3% but above the point value.
+
+**C3, f_hard without known answers** (`s8`, flag pairs two rounds apart on one ancilla sharing readout t;
+0.04M to 1.12M pairs per group). Only 15% to 16% of such pairs are in excess of chance coincidence, because
+flags are frequent (29% to 32%).
+
+| `s8`, pooled ancillas, range over 12 groups | FPR 1% | FPR 3% |
+|---|---|---|
+| share of all pairs whose shared readout is NOT flagged (raw) | 0.943 to 0.955 | 0.876 to 0.895 |
+| isolated pairs only (no other flag nearby on that ancilla) | 0.897 to 0.931 | 0.773 to 0.853 |
+| corrected for coincidental pairs: estimate of f_hard | 0.72 to 0.80 | 0.42 to 0.56 |
+| calibration (B2, qubit 50): noise-type misreads only (prepared 0 read 1) | 0.72 | 0.44 |
+| calibration (B2, qubit 50): all misreads | 0.855 | 0.667 |
+
+The corrected estimate matches the calibration value for **noise-type** misreads and is below the all-misread
+value. That is expected: a pair two rounds apart is the signature of a pure classification error; a decay
+during readout also changes the ancilla state and produces flags in consecutive rounds instead, so it is not in
+this sample. Other sources of such pairs: chance coincidence (the correction assumes independence, which
+flag clustering violates), data-qubit and gate errors that happen to repeat, and leakage. Read it as an estimate.
+In `s8r` the same estimate is 0.79 to 0.89 and 0.54 to 0.76: with resets an ancilla flip before measurement
+gives the same pair as a classification error and carries no soft warning.
+
+**C4, inferred type of each flag** (`s8`, share of flags, pooled over ancillas, range over groups; the share of
+non-flags in the same category is the control):
+
+| category | share of flags | share of non-flags | P(flag) in category |
+|---|---|---|---|
+| a readout in the FPR-3% borderline band | 13.9% to 14.3% | 7.4% to 8.2% | 0.43 to 0.45 |
+| decay-like: a readout on the shoulder but outside the band | 0% to 5.7% (qubit 50 only: 11.6% at 26 rounds) | 0% to 3.5% | 0.40 to 0.45 |
+| leakage-like: a readout (or the previous one) in the off-axis cluster | 1.3% to 2.6% (q50: 8.0% at 26 rounds; q36, q52: 0.5%, 0.7%; q38: none) | 0.9% to 2.7% | 0.31 to 0.38 |
+| confident on all readouts (most likely gate or data errors) | 78% to 85% (q50 at 26 rounds: 67%) | 86% to 92% | 0.27 to 0.30 |
+
+About four flags in five come with no analog warning at all. Within the borderline band the expected shoulder
+(decay) share is 14% to 32% depending on the qubit.
+
+**C5, time structure** (`s8`, 26 rounds unless stated).
+- Drift of cluster centres across the 100,000 shots of a group (20 blocks): 0.01 to 0.04 widths on the
+  ancillas (block noise 0.004), 0.05 to 0.2 on the data qubits' single readout. Centres change by at most
+  0.04 widths between round 1 and round 26. P12 (below 0.2 widths within a run; larger between days): correct;
+  between days the threshold offset moves by 0.2 to 0.4 widths (q36: +0.31 in May, -0.11 in June, -0.32 in July).
+- Runs of low-confidence readouts on one qubit: P(two consecutive rounds both in the FPR-3% band) exceeds the
+  shuffled value by 2% to 4% on q36, q38, q52 (1.6 to 3.3 sigma) and by 16% on q50 (13 sigma).
+- Off-axis readouts on q50 persist: P(off-axis at t+1 given off-axis at t) = 0.22 against a base rate of 0.03;
+  population rises from 0.8% in round 1 to 4.0% by round 26 (`s8`); with resets it levels at 2.4% (`s8r`).
+- Several qubits degrading together: not seen. Rounds with all four ancillas in the low-confidence band:
+  1.0e-5 observed, 0.7e-5 if independent; 21 shots above the shuffled 99.99th percentile against 10 expected.
+
+**C6, soft decoding check** (minimum-weight matching; per-shot re-weighting of measurement-error edges from the
+confidence score; **all shots, no subsampling**; logical error probability, standard error 0.0013):
+
+| `s8`, detector rounds (rounds - 1) | hard, this work | hard, published | soft, this work | soft, published |
+|---|---|---|---|---|
+| 5 | 0.2863 | 0.2876 | 0.2659 | 0.2682 |
+| 9 | 0.2497 | 0.2485 | 0.2273 | 0.2275 |
+| 15 | 0.2306 | 0.2295 | 0.2071 | 0.2075 |
+| 21 | 0.2076 | 0.2070 | 0.1837 | 0.1824 |
+| 25 | 0.2012 | 0.2001 | 0.1796 | 0.1762 |
+
+Soft decoding lowers the logical error probability in all 12 `s8` groups, by 3.8% (3 detector rounds) to 11.5%
+relative (7% to 11.5% from 5 detector rounds on); my soft numbers are within 0.0035 of the published ones.
+P10 (improves everywhere, 5-12%, hard within 0.01 of published): correct except for the shortest group.
+Two caveats. (1) "Hard" is matching on the paper's circuit-noise graph; "soft" follows the paper and uses a
+graph with weights estimated from flag correlations, which by itself (hard flags) does *worse* in my
+implementation (0.259 at 9 detector rounds), so the matched comparison on one graph is circuit graph hard
+0.2497 vs circuit graph soft 0.2304 (7.7%). (2) With resets (`s8r`), the paper's literal rule (replace the
+edge weight) is worse than hard decoding from 11 detector rounds on (0.220 vs 0.214 at 11), because there the
+time-like edge also carries ancilla flips; combining the per-shot probability with the rest of the edge gives
+0.206 (published 0.201).
+
+## Q5. Other physical structure, and information beyond the hard bit
+
+**Information measure (D3).** Conditional mutual information between one readout's binned soft value and flags,
+given its hard bit, plug-in estimate minus a shuffled baseline (soft values permuted within each hard-bit
+class), mean over the 4 ancillas, `s8`:
+
+| bits per readout | 10 rounds | 16 rounds | 26 rounds | shuffled baseline (already subtracted) |
+|---|---|---|---|---|
+| (i) the two flags built from that readout, along-axis value only | 0.0118 | 0.0106 | 0.0097 | 0.00002 to 0.00009 |
+| (i) same, adding the orthogonal quadrature | 0.0122 | 0.0111 | 0.0103 | 0.0002 to 0.0007 |
+| (ii) flags in rounds t+1 and t+3 (do not contain the readout) | 0.0008 | 0.0011 | 0.0012 | 0.0002 to 0.0007 |
+| flags of the other three ancillas in the same round | 0.0002 | 0.0003 | 0.0004 | 0.0004 to 0.0016 |
+
+The headline is **0.010 to 0.012 bits per readout** about its own flags, out of 1.75 bits of flag entropy
+(0.6%); every entry in rows (i) and (ii) is more than 25 baseline standard deviations above zero. Per ancilla at
+26 rounds: 0.0089 (q36), 0.0131 (q38), 0.0105 (q50), 0.0085 (q52). With resets (`s8r`): 0.0074 to 0.0095 for own
+flags, 0.0008 to 0.0010 for later flags. In the 9-qubit run: 0.0018. P9 (0.005, range 0.002-0.02, baseline below
+0.0005): correct for own flags. P9's second half (later flags not clearly above baseline) is **wrong**: 0.001
+bits is small but resolved; on qubit 50 it is 0.0027, mostly from the orthogonal quadrature.
+
+**Unsupervised look (D3).** Random-start mixtures with 2, 3, 4 components (`s8`, 26 rounds, 200,000 readouts
+per qubit): on q36, q38, q52 the third component lands between the two clusters (weight 0.2 to 0.27, i.e. it
+absorbs the overlap and shoulder) and does not improve BIC; on q50 it is the off-axis cluster (BIC better by
+2,100). Data qubits 37 and 51 (final readout) show a distinct third cluster 1.9 to 2.9 widths off the axis
+holding 8% to 12% of readouts (BIC better by 6,300 to 14,900), at every number of rounds. Points farther than
+4.5 widths from every component: 79 to 137 per 2.6M readouts against 104 expected by chance; no shot has two.
+
+**Ranked table of effects (D4).** "Qubits" counts the four ancillas unless stated.
+
+| # | Effect | Size | Qubits | What hardware could do with it | What it needs | Verdict |
+|---|---|---|---|---|---|---|
+| 1 | Borderline value: readout near the threshold is likely wrong | P(flag) 0.48 within 0.1 widths vs 0.24 beyond 3; enrichment 1.5-1.7; 0.010-0.012 bits per readout; soft decoding -8% to -11% logical error | 4/4 | flag the reading; weight it in a decoder | a second threshold | **strong** |
+| 2 | The warning is one-sided: a borderline 1 is wrong far more often than a borderline 0 | P(flag) 0.56-0.62 just above the threshold vs 0.35-0.42 just below; a band on the 1 side only raises the enrichment for the two-flag signature from 2.3-2.8 to 3.0-3.7 at the same flag budget; qubit-50 f_hard at FPR 1% 0.855 -> 0.76 (no gain at FPR 3%) | 4/4 | flag better for the same budget | one comparator instead of two | **strong** |
+| 3 | State change during readout (decay shoulder on the segment) | 8% of prepared-1 shots, 58% of qubit-50 misreads; shoulder 10% to 18% of state-1 readouts on the ancillas | 4/4 | shift the odds of "decay" vs "noise"; not flag it: most of it sits where it looks confident | second threshold | strong physics, **weak** lever |
+| 4 | Soft value predicts the next round's flag (which does not contain that readout) | P(flag at t+1) 0.39 for a borderline 1 vs 0.29-0.32 for confident readouts (q50); 0.001 bits per readout | 4/4 (q50 largest) | predict an upcoming flag; tell decay (flags in consecutive rounds) from misclassification (flags two rounds apart) | one carried bit per ancilla | **weak** |
+| 5 | Off-axis third cluster (leakage-like), always read as 1 | q50: 1.7% to 4.6% of readouts, grows 0.8% -> 4.0% over 26 rounds, persists (0.22 vs 0.03); q36, q52: 0.2% to 0.8%; q38: none. It *lowers* its own flag rate two rounds later (0.25 vs 0.31) and raises neighbours' by 3 to 5 points for 3+ rounds. Data qubits 37, 51: 8% to 12% | 1/4 clear, 2/4 faint | identify the error type; herald a leaked ancilla | the second quadrature: one more comparator, plus a 1-bit state machine | **strong on q50, weak elsewhere** |
+| 6 | Stored threshold is below the equal-posterior point | moving it up 0.1 to 0.2 widths: detection fraction -0.5 points, logical error -1% to -2% relative; history-dependent threshold: the same | 4/4 | correct the reading | per-qubit offset register, or a 1-bit state machine | **weak** |
+| 7 | Drift between days | threshold offset moves 0.2 to 0.4 widths between May, June, July; within a run 0.01 to 0.04 | 4/4 | keep the threshold centred | per-qubit running average | **weak** (absent within a run) |
+| 8 | Memory between consecutive readouts | centre shift with previous bit 0.005 to 0.02 widths (floor 0.05); noise correlation 0.010 to 0.024 | 4/4 | nothing useful | - | **absent** (below floor) |
+| 9 | Crosstalk between simultaneously read ancillas | centre shift <= 0.005 widths along, <= 0.013 across; noise correlation <= 0.0012 (null 0.0007) | 0/12 pairs | nothing | - | **absent** |
+| 10 | Unequal widths, anisotropy, tails | state 0: across/along width 1.005 to 1.010, no correlation; widths of 0 and 1 equal within 2.5%; state 1 is 5% to 21% wider across (the off-axis cluster) | - | nothing beyond #5 | - | **absent** |
+| 11 | Rare multi-qubit events | none above chance | 0 | nothing | - | **absent** |
+
+All hypotheses could be tested because the soft value is two-dimensional. Tests that rest on known states
+(decay geometry, decay time) are for qubit 50 only. The single most exploitable effect is #1 with #2: one extra
+comparator per readout, placed above the threshold.
+
+## Q6. What the measured values imply for phases 2 to 6
+
+Device values (qubit 50 with known states; other qubits model-based, see Q2):
+
+| quantity | measured | what the simulations assumed |
+|---|---|---|
+| cluster separation | 3.35 to 4.37 widths (ancillas) | synthetic Gaussian model |
+| readout error | 3.3% (0 read 1) and 5.3% (1 read 0) on q50; 3% to 10% across ancillas (model) | 0.1% to 2% (phase 6 grid); 1.2% (`[cal]`, `[device]`) |
+| f_hard at FPR 1% | 0.855 (q50), 0.845 (median, model) | 0, 0.5, 0.6 |
+| f_hard at FPR 3% | 0.667 (q50), 0.656 (median, model) | 0, 0.5, 0.6 |
+| share of misreads that are state changes | 58% (q50) | 0 in `[syn]`; T1 = 20 to 100 us with trace readout in phase 4b |
+| leakage-like population | 0 in calibration; up to 4.6% on one ancilla after 26 rounds | not modelled |
+| state change between two readouts | 11.8% (1 to 0), 3.7% (0 to 1, noise) | not modelled |
+| information beyond the hard bit | 0.010 to 0.012 bits per readout | not measured in simulation |
+
+**Lookup, not a result.** The following takes rows from the phase 2, 4b and 6 tables and reads them at the
+measured f_hard. It is a different device (Ankaa-2, T1 = 13 us) and a different code (a 2x2 stability
+experiment, not a surface-code memory) from the simulations, and the device's readout error is 3 to 50 times
+the simulated range, so no row is a close match.
+
+- Phase 2, stage R coverage gain at d = 15, p = 1e-3: +10.67 pp `[syn f=0]`, +4.62 pp `[syn f=0.6]`, +5.75 pp
+  `[cal]` (f_hard = 0.5). Those ran at a false-alarm rate near 10%, where the measured f_hard on qubit 50 is
+  0.43. Phases 1 to 3 found gains roughly linear in (1 - f_hard), so the nearest rows are `[syn f=0.6]` and
+  `[cal]`: about **+5 to +6 pp at an FPR of 10%**, which phase 4b showed is not a safe operating point.
+- Phase 4b, stage R at matched FPR `[trace T1=50]`, d = 15: +3.11 pp at FPR 1%, +4.1 to +4.4 pp at FPR 3%.
+  That model's f_hard was not 0.85 / 0.67; scaling the phase-6 f_hard = 0.5 result by (1 - f_hard) gives
+  about 0.3x at FPR 1% and 0.66x at FPR 3%.
+- Phase 6, nearest regime "extreme (2% readout error)": R gain +0.9 to +2.9 pp at f_hard = 0.5, FPR 3%; the
+  10M-shot point at d = 11 was +3.19 pp. At the measured f_hard = 0.667 the same rows scale to about
+  **+0.6 to +1.9 pp** (and about +2.1 pp for the d = 11 point). At FPR 1% (f_hard = 0.855): about +0.3 to +0.9 pp.
+
+**Plainly: this device's readout is worse for soft-information methods than any simulation in phases 1 to 6
+assumed.** The share of misreads with no warning is 0.85 at FPR 1% and 0.67 at FPR 3%, above the most
+pessimistic value simulated (0.6); more than half of the misreads are state changes rather than noise; and the
+readout error itself is several times the simulated range. Phase 6's verdict (soft information is a minor
+lever for a predecoder) gets stronger, not weaker. What does survive on real data is the software result: soft
+re-weighting in a full matching decoder lowers the logical error probability by 8% to 11%.
+
+## Prediction scorecard
+
+| # | prediction | outcome |
+|---|---|---|
+| P1 | complex value, threshold reproduces hard bits >= 99.9% | correct (exact), except reordered-buffer blocks, not anticipated |
+| P2 | f_hard 0.70 at FPR 1% | wrong: 0.855 (0.76 with the one-sided score) |
+| P3 | f_hard 0.45 at FPR 3% | wrong: 0.667 |
+| P4 | 1-to-0 harder than 0-to-1 by >= 0.10 | correct |
+| P5 | preparation correction lowers f_hard by 0.05 to 0.20 | half: 0.026 and 0.057 |
+| P6 | T1 explains the 1-to-0 excess within a factor 2 | correct |
+| P7 | leakage invisible in calibration, visible on >= 2 ancillas in runs | correct |
+| P8 | flag enrichment 1.5 (FPR 1%), 1.35 (FPR 3%) | correct at 1% (1.52-1.66); in range at 3% (1.45-1.58) |
+| P9 | 0.005 bits per readout; later flags at baseline | first half correct (0.010-0.012); second half wrong (0.001, resolved) |
+| P10 | soft decoding improves every group by 5% to 12% | correct for 11 of 12 groups (3.8% in the shortest) |
+| P11 | noise misreads are the majority | wrong: 42% |
+| P12 | drift below 0.2 widths within a run, larger between days | correct |
+| P13 | 5 to 10 points more state change after reading 1 | correct (8.1) |
+
+## What failed or was changed along the way
+
+- A first pass of parts C and D used an approximate stored threshold that was thrown off by the
+  reordered-buffer blocks (off by up to 0.33 widths for q36 in one group). The threshold search was made exact,
+  those shots were excluded, and everything was rerun; no number above comes from the first pass.
+- My first pairwise-correlation edge estimate had a floor near zero and made hard decoding erratic (0.34 in one
+  group). It now floors each edge at one fifth of its circuit-model probability. Hard decoding on that graph is
+  still worse than on the circuit graph, which the paper does not report either way.
+- The unsupervised 2/3/4-component fits (random starts) did not always converge to a better likelihood with
+  more components on q36, q38, q52; I report where the extra component lands, not a model selection.
+- The "decay-like" flag category (C4) depends on an arbitrary responsibility cut (0.2) and is only populated on
+  qubit 50; treat it as indicative.
+- `ff` groups have 1,000 shots; their per-group numbers carry errors of 5% to 8% and the C3 estimate is unusable there.
+- Fig. S4e could not be compared number by number: the paper gives it only as a plot.
+
+![qubit 50 calibration](artifacts/phase8/plots/B_q50_calibration.png)
+
+![flags vs analog position](artifacts/phase8/plots/D_flags_vs_position.png)
+
+![off-axis cluster and soft decoding](artifacts/phase8/plots/CD_leak_and_decoding.png)
+
+<!-- PHASE8:END -->
