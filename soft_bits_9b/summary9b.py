@@ -207,6 +207,7 @@ def table_md(pts, key="full"):
 
 def main():
     pts_all = load_points()
+    fm = {k: v for k, v in pts_all.items() if "fmatch" in k}; pts_all = {k: v for k, v in pts_all.items() if "fmatch" not in k}
     pts = {k: v for k, v in pts_all.items() if "qdata" not in k}; varA = {k: v for k, v in pts_all.items() if "qdata" in k}
     G = gates(pts); V = verdict(pts); extra = {"variant_A": varA}
     R = {"written_by": "soft_bits_9b/summary9b.py", "definitions": {
@@ -217,6 +218,18 @@ def main():
     fnB = os.path.join(ART, "partB", "device_matched.json")
     if os.path.exists(fnB): R["part_B_device_matched"] = json.load(open(fnB))
     R["prediction_score"] = score(pts, G, V, extra)
+    fnA = os.path.join(ART, "predictions_addendum.json")
+    if fm and os.path.exists(fnA):
+        add = json.load(open(fnA)); R["extra_matched_measured_f_hard"] = {"note": add["why"], "points": fm, "device_ci": DEV_CI}; rows = []
+        for fk, pr in add["predictions_percent_gain_full_precision"].items():
+            if not fk.startswith("f="): continue
+            for d in DS:
+                p = fm.get(f"d={d}_q=0.05_fmatch")
+                if p:
+                    o = p["f"][fk[2:]]["full"]; got = 100 * o["gain"]; pred = pr[f"d={d}"]
+                    rows.append({"cell": f"{fk}, d={d}", "measured_f_hard_fpr1": p["f"][fk[2:]]["measured_f_hard_fpr1"], "predicted": pred, "measured": round(got, 2), "ci": [round(100 * x, 2) for x in o["gain_ci"]],
+                                 "resolved": o["resolved"], "overlaps_device_interval": overlap(o["gain_ci"], DEV_CI), "right": bool(abs(got - pred) <= max(0.4 * pred, 1.0))})
+        R["prediction_score"]["addendum_matched_f_hard"] = {"right": sum(r["right"] for r in rows), "of": len(rows), "cells": rows}
     R["compute"] = {"core_hours_sweep": round(sum(p["core_hours"] for p in pts.values()), 1), "core_hours_variant_A": round(sum(p["core_hours"] for p in varA.values()), 1),
                     "wall_s_sweep": round(sum(p["runtime_s"] for p in pts.values())), "wall_s_variant_A": round(sum(p["runtime_s"] for p in varA.values()))}
     _dump(os.path.join(ART, "results.json"), R)

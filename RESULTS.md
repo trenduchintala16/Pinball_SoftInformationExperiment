@@ -2778,3 +2778,220 @@ P11 (gain sizes): right in size, wrong that f_hard 0.85 would be resolved. P12 (
 least 88%): right for the Gaussian models (92%, 89%), 85% for the trace model. P13 (1 and 2 bits keep 70% and
 90% in simulation): half right (1 bit keeps 94%). P14 (+12% traffic): wrong, +27% to +36%. P15: by construction.
 P16 (verdict "worth including"): wrong under the rule as written.
+
+# Phase 9b: does the simulated soft gain match the device once readout error matches? (branch `soft-bits`)
+
+Written 2026-12-17. A small follow-up to phase 9. Code in `soft_bits_9b/` (imports phase 9 unchanged), one
+command `./run_phase9b.sh`, every number in `artifacts/phase9b/results.json`, generated tables in
+`artifacts/phase9b/summary.md`, figure `artifacts/phase9b/plots/gain_vs_readout_error.png`. Predictions were
+committed first (`artifacts/phase9b/predictions.json`, commit 105a38f); one addendum was committed after the
+first results and before the extra point it covers (`predictions_addendum.json`, commit 7814dae).
+
+**Question.** Phase 9 simulated a readout error of 0.5%; Ankaa-2 has about 5%. When the simulated readout error
+is raised to the device's level, does the simulated soft gain at f_hard 0.85 rise to roughly the device's 8.8%?
+
+**Answer.** No. In the phase 9 simulation with only the readout error changed, the gain at f_hard 0.85 does not
+rise with readout error; it stays at or below about 1% and is not resolved from zero at 5% readout error
+(0.3% [-0.1, 0.8] at d = 5, 0.8% [0.0, 1.7] at d = 7). The phase 9 verdict stands under its own rule. Two
+properties of the simulation other than the readout error explain most of the remaining distance to the
+device, and they are reported below because they change how the verdict should be read.
+
+**What was held fixed** [sim]. Rotated surface code memory, SI1000 at p = 1e-3, d rounds, phase 9 measurement
+pipeline and Gaussian readout model. Every readout (X checks, Z checks and the final data readouts) is misread
+with probability q in place of 0.5%, and the hard decoder's graph is built from the same circuit with its
+readout flip probabilities set to q. *f_hard* is the phase 9 model parameter: the share of misreads drawn as a
+confident value (a mirror image of a correct readout); the rest land just across the threshold. The phase 9
+"f_hard 0.85" row is parameter 0.85. The false-alarm rate is 1%, as in phase 9: flagging the 1% least confident
+correct readouts leaves 88% of misreads unflagged at parameter 0.85 and 0.5% error (the "measured" f_hard).
+Soft weights go on X-check readouts only; final data readouts are decoded hard by every decoder, as in phase 9.
+
+**Device numbers used** [real, phases 8 and 9]. Readout error per qubit (mean of the two directions, `s8`
+fit): 3.5% to 8.5%, median 5.0% over the 8 qubits (5.3% over the 4 check qubits; qubit 50 with known states
+4.3%). Closest sweep value: **5%**. Measured f_hard at 1% false alarms: 0.855. Borderline readouts under the
+1-bit scheme: 13.5%. Soft gain without resets: 8.8% [8.35, 9.26] (pooled paired difference 0.0214 +- 0.0006
+over a hard error probability of 0.2435; 4.6% to 11.1% across run lengths); with resets 5.3%.
+
+## Gates
+
+| gate | check | result |
+|---|---|---|
+| G1a | New worker against the phase 9 worker on phase 9 seeds, q = 0.5%, d = 5, 100,000 shots, all three f: counts of every outcome pattern (hard, soft, 1-bit) in each of 20 chunks | identical. Also identical at d = 7 (20,000 shots, including which windows Pinball forwards) |
+| G1b | New seeds, q = 0.5%, f 0.85, d = 5, 4.8M shots, 3,072 hard errors, against phase 9 (12M shots) | hard rate 6.40e-4 against 6.37e-4 (+0.2 standard errors); soft 6.31e-4 against 6.34e-4 (-0.2); gain 1.5% against 0.6% (+1.6). **Pass** |
+| G2 | q = 3%, d = 5, hard decoding, against a reference built from the Stim circuit text with its readout flips replaced, Stim's detector sampler and PyMatching (4M shots) | 1.098e-2 +- 0.015e-2 against 1.109e-2 +- 0.005e-2 (-0.7 standard errors). **Pass** |
+
+The matched control of phase 9 (constant confidence must reproduce hard decoding shot for shot) was asserted
+on every 20th chunk for every f and passed.
+
+## A. Readout error sweep [sim]
+
+Soft gain = logical errors removed by full-precision soft decoding, relative to hard decoding on the same shots
+[95% interval, paired bootstrap over shots]. "n.r." = not resolved from zero.
+
+| readout error | d = 5, f 0 | d = 5, f 0.5 | d = 5, f 0.85 | d = 7, f 0 | d = 7, f 0.5 | d = 7, f 0.85 |
+|---|---|---|---|---|---|---|
+| 0.5% | 14.9% [12.9, 16.9] | 5.6% [4.1, 7.0] | 1.5% [0.6, 2.4] | 21.8% [14.1, 29.3] | 9.1% [3.0, 14.9] | 4.1% [0.4, 7.9] |
+| 1% | 15.9% [13.9, 17.9] | 6.4% [5.0, 7.9] | 1.2% [0.3, 2.0] | 22.6% [18.2, 27.0] | 8.7% [5.4, 12.1] | 0.7% [-1.6, 3.0] n.r. |
+| 2% | 13.6% [11.9, 15.3] | 3.9% [2.5, 5.2] | 0.5% [-0.2, 1.3] n.r. | 18.6% [16.6, 20.4] | 7.1% [5.5, 8.6] | 1.4% [0.5, 2.3] |
+| 3% | 10.4% [9.1, 11.7] | 3.1% [2.2, 4.0] | 0.2% [-0.3, 0.8] n.r. | 14.6% [12.8, 16.5] | 3.3% [1.9, 4.7] | 0.0% [-0.9, 0.9] n.r. |
+| 4% | 9.8% [8.6, 11.0] | 2.5% [1.5, 3.4] | 0.2% [-0.4, 0.8] n.r. | 13.0% [11.2, 14.7] | 3.8% [2.5, 5.1] | 0.5% [-0.4, 1.3] n.r. |
+| **5%** | 8.6% [7.7, 9.5] | 2.2% [1.4, 2.9] | **0.3% [-0.1, 0.8] n.r.** | 12.1% [10.4, 13.8] | 3.3% [2.1, 4.6] | **0.8% [0.0, 1.7] n.r.** |
+
+Per point (the three f values share their shots; hard decoding is identical for the three):
+
+| d | readout error | shots | hard errors | stopped by | hard logical error rate | measured f_hard at 1% false alarms (f 0 / 0.5 / 0.85) | borderline readouts, 1-bit scheme (f 0 / 0.5 / 0.85) | hard wrong and soft right / the reverse (f 0.85) | Pinball coverage | hard errors in forwarded windows | forwarded-only keeps (f 0) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 5 | 0.5% | 4,800,000 | 3,072 | target | 6.40e-4 | 0.29 / 0.64 / 0.88 | 2.8% / 1.8% / 1.2% | 127 / 82 | | | |
+| 5 | 1% | 2,400,000 | 3,288 | target | 1.37e-3 | 0.47 / 0.73 / 0.91 | 5.1% / 3.2% / 2.2% | 123 / 84 | | | |
+| 5 | 2% | 720,000 | 3,342 | target | 4.64e-3 | 0.65 / 0.82 / 0.94 | 8.9% / 5.6% / 3.8% | 94 / 76 | | | |
+| 5 | 3% | 480,000 | 5,270 | target | 1.10e-2 | 0.75 / 0.87 / 0.95 | 12.2% / 8.0% / 5.2% | 124 / 113 | | | |
+| 5 | 4% | 240,000 | 5,034 | target | 2.10e-2 | 0.80 / 0.89 / 0.96 | 15.4% / 9.8% / 6.6% | 127 / 118 | | | |
+| 5 | 5% | 240,000 | 8,315 | target | 3.46e-2 | 0.84 / 0.91 / 0.97 | 18.2% / 11.8% / 8.1% | 200 / 173 | | | |
+| 7 | 0.5% | 2,040,000 | **243** | deadline | 1.19e-4 | 0.29 / 0.64 / 0.88 | 2.8% / 1.8% / 1.2% | 16 / 6 | 92.4% | 91% | 92% [80, 105] |
+| 7 | 1% | 2,040,000 | **689** | deadline | 3.38e-4 | 0.47 / 0.73 / 0.91 | 5.1% / 3.2% / 2.2% | 34 / 29 | 87.7% | 90% | 94% [89, 100] |
+| 7 | 2% | 1,920,000 | 3,199 | target | 1.67e-3 | 0.65 / 0.82 / 0.94 | 8.9% / 5.6% / 3.8% | 133 / 88 | 76.1% | 90% | 93% [90, 95] |
+| 7 | 3% | 600,000 | 3,188 | target | 5.31e-3 | 0.75 / 0.87 / 0.95 | 12.2% / 8.0% / 5.2% | 109 / 108 | 63.4% | 91% | 92% [89, 95] |
+| 7 | 4% | 240,000 | 3,165 | target | 1.32e-2 | 0.80 / 0.89 / 0.96 | 15.4% / 9.8% / 6.6% | 105 / 90 | 51.0% | 92% | 96% [93, 99] |
+| 7 | 5% | 120,000 | 3,088 | target | 2.57e-2 | 0.84 / 0.91 / 0.97 | 18.2% / 11.8% / 8.1% | 99 / 74 | 39.5% | 93% | 97% [94, 99] |
+
+- **The gain falls as readout error rises, at every f_hard.** At f 0 it goes from 15% to 9% (d = 5) and from
+  22% to 12% (d = 7); at f 0.85 it is 1.2% to 1.5% at d = 5 for 0.5% and 1% error and not resolved from 2% on.
+- **At 0.5% the new shots resolve a small gain at f 0.85** that phase 9 did not: 1.5% [0.6, 2.4] at d = 5
+  (phase 9: 0.6% [-0.0, 1.2]; the two differ by 1.6 standard errors; pooled, 0.8% at 3.2 standard errors) and
+  4.1% [0.4, 7.9] at d = 7 on only 243 errors (exact test on the 16 against 6 discordant shots: p = 0.052).
+- **One confidence bit** keeps 85% [78, 93] of the full-precision gain at 0.5% error and 72% [65, 79] at 5%
+  (d = 5, f 0); 92% and 73% at d = 7. The mutual-information thresholds sit 0.44 to 0.48 widths from the cut
+  in this model; fixing them at 0.7 widths gives the same gains within error (`summary.md`).
+- **Borderline readouts.** 8.1% of readouts are borderline at 5% error and f 0.85 (18.2% at f 0); the device
+  has 13.5%.
+- **Pinball coverage at d = 7** falls from 92% to 40% between 0.5% and 5% readout error. The forwarded windows
+  still hold 90% to 93% of the hard decoder's errors and confidence for forwarded windows only still keeps 92%
+  to 97% of the gain (f 0), but at 5% error 60% of windows are forwarded, so sending confidence "for forwarded
+  windows only" saves less than half of the confidence traffic, against 92% at 0.5%.
+
+## Unexpected: two things other than readout error decide the answer
+
+**1. Final data readouts swamp the simulated error budget.** [sim] The unchanged simulation gives the final
+data readouts the same error as every other readout, and no decoder gets confidence for them. From 0.5% to 5%
+the hard logical error rate rises 54 times at d = 5 and 216 times at d = 7. A diagnostic run that raises only
+the mid-circuit (check-qubit) readout error and leaves the final data readouts at 0.5% ("variant A", optional in
+the pre-registration, not used in the verdict):
+
+| d, readout error of check qubits | hard logical error rate (variant A) | share of the unchanged run's errors due to final data readouts | gain, f 0 | gain, f 0.5 | gain, f 0.85 |
+|---|---|---|---|---|---|
+| 5, 3% | 1.06e-3 (3,038 errors) | 90% | 32.6% [30.4, 34.8] | 10.7% [8.8, 12.6] | 0.8% [-0.4, 1.9] n.r. |
+| 5, 5% | 1.34e-3 (3,212 errors) | 96% | 36.0% [33.8, 38.1] | 12.2% [10.2, 14.1] | 2.3% [1.0, 3.6] |
+| 7, 3% | 2.61e-4 (469 errors, deadline) | 95% | 44.6% [38.9, 50.1] | 17.1% [11.8, 22.1] | -0.6% [-4.0, 2.5] n.r. |
+| 7, 5% | 3.97e-4 (715 errors, deadline) | 98% | 50.1% [45.4, 54.6] | 13.8% [9.0, 18.6] | 1.4% [-2.0, 4.6] n.r. |
+
+So for mid-circuit readouts the expected effect is there: with pure Gaussian misreads the gain more than
+doubles (15% to 36% at d = 5, 22% to 50% at d = 7). In the unchanged run it is hidden under errors that soft
+decoding was never given a handle on. At parameter 0.85 the gain stays at about 2% or less either way.
+
+**2. "f_hard 0.85" is not the same readout at 5% error as at 0.5%.** [sim] With the parameter fixed, the share
+of misreads that escape a 1% false-alarm flag rises with readout error, because correct readouts crowd the
+threshold: 0.88 at 0.5% error, 0.97 at 5%. Even pure Gaussian noise (parameter 0) measures 0.84 at 5%. The
+device's 0.855 is a *measured* value, so at 5% error it corresponds to parameter 0.13, not 0.85. One extra
+point (addendum, same shots as the registered 5% points):
+
+| f chosen so that the measured f_hard at 5% error is | parameter | borderline readouts | gain d = 5 | gain d = 7 |
+|---|---|---|---|---|
+| 0.855, as on the device | 0.129 | 16.3% | 5.9% [5.0, 6.8] | 8.1% [6.5, 9.6] |
+| 0.88, as the phase 9 row measured | 0.29 | 14.1% | 4.1% [3.3, 4.8] | 5.8% [4.4, 7.3] |
+
+Both are resolved from zero at both distances. The device-like point overlaps the device's interval
+[8.35, 9.26] at d = 7 and falls short of it at d = 5. This reading was not registered and does not replace the
+verdict below; it shows that the verdict depends on which meaning of "f_hard 0.85" is carried to 5% error.
+
+## B. One device-matched point [sim against real]
+
+The device's own stability-8 circuits (the 12 run lengths of `s8`, no resets, 100,000 shots each), the paper's
+noise model used by the phase 8 hard decoder (p = 0.03), each qubit's own readout error, Gaussian readout with
+parameter 0.136 (measured f_hard 0.855 at the median readout error; 0.80 to 0.91 per qubit).
+
+| | simulated | Ankaa-2 |
+|---|---|---|
+| hard logical error probability, pooled | 0.075 (0.245 at 4 rounds falling to 0.013 at 26) | 0.2435 (0.32 falling to 0.20) |
+| share of checks that fire | 0.18 to 0.19 | 0.28 to 0.33 |
+| borderline readouts, 1-bit scheme, check qubits | 17.4% | 13.5% |
+| soft gain, full precision | **39.3% [38.8, 39.7]** | **8.8% [8.35, 9.26]** |
+| soft gain, 1 bit | 32.7% [32.3, 33.2] | 93% of 8.8% |
+
+**The simulated gain is four times the device's, and the intervals do not overlap.** The simulated experiment
+is much quieter than the real one, so this is not a like-for-like point. Captured: the code, size, run lengths
+and missing resets; each qubit's average readout error; the share of unwarned misreads at a 1% false-alarm
+rate. Not captured: decay during readout (58% of qubit-50 misreads, almost all 1 read as 0, mostly looking
+confident); the one-sided warning (a borderline 1 is wrong far more often than a borderline 0); decay and
+dephasing while idle (lifetime 13 us against a 1.7 us round), which the p = 0.03 model understates, as the
+check firing rates show; leakage (up to 4% of qubit-50 readouts); misplaced and drifting thresholds; any
+correlation between readouts. The hard decoder using the paper's uniform 3% readout flip instead of each
+qubit's own gives nearly the same baseline (0.0762 against 0.0753), so the decoder's graph is not the cause.
+Four readouts per shot (eight at 4 rounds) have no single matching edge in the graph and get no soft weight.
+
+## C. Verdict
+
+**1. The phase 9 rule, re-applied with no changes.** The rule (`docs/phase9_predictions.md`), verbatim:
+
+> - **"Worth including"** if at most 2 extra bits retain at least 80% of the full soft gain on real data, and in
+>   simulation soft-on-forwarded-only retains at least 90% of the soft-everywhere gain while adding at most 50%
+>   to the forwarded traffic under the sparse encoding.
+> - **"Not worth including"** if 2 bits retain under 50% on real data, or the simulated gain over hard decoding
+>   is not resolved from zero at f_hard = 0.85.
+> - Otherwise **"marginal"**.
+>
+> Resolution: a contrast is "resolved" if the paired 95% interval (bootstrap over shots, or the exact test on
+> discordant shots) excludes zero.
+
+Simulated row at f_hard 0.85 and 5% readout error (closest to the device median of 5.0%): d = 5: 0.3%
+[-0.1, 0.8], 200 shots where hard is wrong and soft right against 173 the reverse, 8,315 hard errors: **not
+resolved**. d = 7: 0.8% [0.0, 1.7], 99 against 74, 3,088 hard errors, exact test p = 0.07: **not resolved**
+(the interval's lower end is 0.0; the 1-bit decoder on the same shots gives 0.8% [0.03, 1.6]). The exclusion
+clause is still met: **"not worth including"**.
+
+**2. "Verdict stands."** The simulated gain at the device's readout error is still not resolved from zero at
+either distance, and its upper bound (0.8% at d = 5, 1.7% at d = 7) is far below the device's 8.8%.
+
+What should be read next to it: the registered row is harsher than the device in two ways that have nothing to
+do with confidence bits (96% to 98% of its logical errors come from final data readouts that get no confidence;
+its measured f_hard is 0.97 against the device's 0.855). With the measured f_hard matched instead, the same
+simulation gives 5.9% (d = 5) and 8.1% (d = 7), and by the wording of this phase's part C that would be
+"Mismatch remains" at d = 5 and "Verdict flips" at d = 7. A device-matched stability experiment overshoots the
+device four times over. The simulation can be made to give anything from 0.3% to 39% at the device's readout
+error; it does not yet pin the device's number down.
+
+## Prediction score
+
+| | prediction | outcome |
+|---|---|---|
+| P1 | gates pass | right (3 of 3) |
+| P2 | 36 gains, sweep | 30 right. Wrong: f 0 at 4% to 5% (predicted 6% to 8%, measured 9% to 13%: less dilution than I assumed) and three f 0.85 cells at d = 7 |
+| P3 | 12 hard logical error rates | 3 right. I had the mechanism (final data readouts dominate) but under-estimated it 2 to 3 times at 2% and above |
+| P4 | 1 bit keeps 85% to 95%, 80% to 90% from 3% | half right: 85% to 92% at low error, 72% to 80% from 3% |
+| P5 | borderline share at f 0.85 | 6 of 6 |
+| P6 | measured f_hard drifts up to 0.96 to 0.97 | 3 of 4 (parameter 0 at 5%: predicted 0.80, measured 0.84) |
+| P7 | Pinball coverage at d = 7 | 6 of 6 |
+| P8 | f 0.85 not resolved at 3% and 5% | 4 of 4 |
+| P9 | "Verdict stands" (60%) | right |
+| P10 | variant A at 5% | 2 of 4 (f 0 at d = 7: predicted 35%, measured 50%) |
+| P11 | part B: gain 12%, hard error probability 0.20 | wrong on both: 39% and 0.075 |
+| addendum | matched-f_hard gains (written after the first results) | 4 of 4 |
+
+## Deviations from the prompt, and compute
+
+1. The three f_hard values at one distance and readout error share their shots and run together on 48
+   processes, with one 12-minute deadline for the three. d = 7 at 0.5% and 1% stopped at the deadline with 243
+   and 689 hard errors instead of 3,000.
+2. Points are run in batches of 48 chunks, so points that pass the target inside a batch have more than
+   3,000 errors (up to 8,315).
+3. The 1-bit scheme uses mutual-information thresholds fitted per readout model, as the phase 9 simulation
+   did (0.44 to 0.48 widths here, not 0.7); a fixed 0.7-width version was run alongside.
+4. Runs the prompt did not ask for: variant A (registered as optional) and the matched-f_hard point
+   (addendum written after the first results, before the point was run).
+5. Pinball was run at d = 7 only, without stage R.
+6. "The device's readout error" is taken as the median of the phase 8 per-qubit fits, 5.0%, not the 3% to 5%
+   quoted in the phase 9 brief (which is qubit 50 with known states). The device interval [8.35, 9.26] was
+   computed here from the phase 9 summary; phase 9 did not state one.
+7. G1 was run as two checks (exact agreement on phase 9 seeds; statistical agreement on new seeds).
+8. Part B took about 30 minutes of new code and was run.
+
+Compute: sweep 42 core-hours, variant A 27, gates, part B and the extra point about 3; 72 core-hours in
+about 2 hours of wall time, at nice priority on at most 48 processes.

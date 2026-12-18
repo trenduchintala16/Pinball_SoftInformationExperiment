@@ -29,3 +29,6 @@ run sweep9b.py -d 5 7 -q 0.05 0.03 --qdata 0.005 --workers "$W"
 run partB_device.py --workers 12
 run summary9b.py
 run figure9b.py
+# extra, added after the first results (artifacts/phase9b/predictions_addendum.json): f chosen so that the
+# measured f_hard at 5% readout error equals the device's 0.855 and the phase 9 row's 0.88
+( cd . && run sweep9b.py -d 5 7 -q 0.05 --fs 0.129 0.29 --tag _fmatch --workers "$W" && run summary9b.py && run figure9b.py )
