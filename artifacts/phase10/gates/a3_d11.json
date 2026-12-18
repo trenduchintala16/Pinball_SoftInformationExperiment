@@ -1,0 +1,131 @@
+{
+ "folder": "cache/phase10/up_d11_p1e-4",
+ "blocks_with_more_than_10_flags": 385658,
+ "N": 720,
+ "k_range": [
+  6,
+  30
+ ],
+ "mwpm_outcome_agrees_with_upstream_mwpm": 1.0,
+ "transliteration_vs_upstream": {
+  "identical_prematch_set": 1.0,
+  "n_different": 0,
+  "identical_cycles_serial": 1.0,
+  "identical_cycles_parallel": 1.0,
+  "identical_rounds": 1.0,
+  "identical_deepest_stage": 1.0,
+  "identical_final_cap": 1.0,
+  "identical_logical_outcome": 0.9999974070290257,
+  "n_outcome_different": 1,
+  "all_identical": 1.0
+ },
+ "spec_cap10_vs_upstream": {
+  "identical_prematch_set": 0.8527814799641132,
+  "identical_prematch_set_given_upstream_kept_cap_10": 0.9076738377468365,
+  "identical_logical_outcome": 0.9983223477796389,
+  "step1_only_agrees": 1.0,
+  "errors_spec": 1479,
+  "errors_upstream": 1434,
+  "errors_mwpm_ours": 207,
+  "errors_mwpm_upstream": 207,
+  "max_flags_after": 10
+ },
+ "bucket_weighted_estimates": {
+  "upstream_default_k>=d//2": {
+   "k": [
+    6,
+    29
+   ],
+   "upstream": {
+    "step1_only_share": 0.9950281701645795,
+    "mean_ns_serial_clock_over_all_blocks": 32.99678660291318,
+    "mean_ns_serial_clock_over_blocks_with_more_than_10_flags": 41.52324607536984,
+    "mean_ns_parallel_clock_over_all_blocks": 19.782470306964765,
+    "mean_ns_parallel_clock_over_blocks_with_more_than_10_flags": 24.920349451019153
+   },
+   "transliteration": {
+    "step1_only_share": 0.9950281701645795,
+    "mean_ns_serial_clock_over_all_blocks": 32.99678660291318,
+    "mean_ns_serial_clock_over_blocks_with_more_than_10_flags": 41.52324607536984,
+    "mean_ns_parallel_clock_over_all_blocks": 19.782470306964765,
+    "mean_ns_parallel_clock_over_blocks_with_more_than_10_flags": 24.920349451019153
+   },
+   "spec": {
+    "step1_only_share": 0.9950281701645795,
+    "mean_ns_serial_clock_over_all_blocks": 23.47419820191242,
+    "mean_ns_serial_clock_over_blocks_with_more_than_10_flags": 29.519256484496115,
+    "mean_ns_parallel_clock_over_all_blocks": 19.782225166333,
+    "mean_ns_parallel_clock_over_blocks_with_more_than_10_flags": 24.920099576982697
+   }
+  },
+  "important_buckets_k7to9": {
+   "k": [
+    7,
+    9
+   ],
+   "upstream": {
+    "step1_only_share": 0.984969855306514,
+    "mean_ns_serial_clock_over_all_blocks": 44.01634157045068,
+    "mean_ns_serial_clock_over_blocks_with_more_than_10_flags": 44.89392356070991,
+    "mean_ns_parallel_clock_over_all_blocks": 25.2673333153492,
+    "mean_ns_parallel_clock_over_blocks_with_more_than_10_flags": 25.773528414743716
+   },
+   "transliteration": {
+    "step1_only_share": 0.984969855306514,
+    "mean_ns_serial_clock_over_all_blocks": 44.01634157045068,
+    "mean_ns_serial_clock_over_blocks_with_more_than_10_flags": 44.89392356070991,
+    "mean_ns_parallel_clock_over_all_blocks": 25.2673333153492,
+    "mean_ns_parallel_clock_over_blocks_with_more_than_10_flags": 25.773528414743716
+   },
+   "spec": {
+    "step1_only_share": 0.984969855306514,
+    "mean_ns_serial_clock_over_all_blocks": 32.207471727300806,
+    "mean_ns_serial_clock_over_blocks_with_more_than_10_flags": 32.84776118292389,
+    "mean_ns_parallel_clock_over_all_blocks": 25.26449058349544,
+    "mean_ns_parallel_clock_over_blocks_with_more_than_10_flags": 25.770630252176094
+   }
+  },
+  "k6to9": {
+   "k": [
+    6,
+    9
+   ],
+   "upstream": {
+    "step1_only_share": 0.9950321389167809,
+    "mean_ns_serial_clock_over_all_blocks": 32.99595790170004,
+    "mean_ns_serial_clock_over_blocks_with_more_than_10_flags": 41.52263580842743,
+    "mean_ns_parallel_clock_over_all_blocks": 19.782144457676505,
+    "mean_ns_parallel_clock_over_blocks_with_more_than_10_flags": 24.92015522598685
+   },
+   "transliteration": {
+    "step1_only_share": 0.9950321389167809,
+    "mean_ns_serial_clock_over_all_blocks": 32.99595790170004,
+    "mean_ns_serial_clock_over_blocks_with_more_than_10_flags": 41.52263580842743,
+    "mean_ns_parallel_clock_over_all_blocks": 19.782144457676505,
+    "mean_ns_parallel_clock_over_blocks_with_more_than_10_flags": 24.92015522598685
+   },
+   "spec": {
+    "step1_only_share": 0.9950321389167809,
+    "mean_ns_serial_clock_over_all_blocks": 23.473480608082696,
+    "mean_ns_serial_clock_over_blocks_with_more_than_10_flags": 29.518693755402673,
+    "mean_ns_parallel_clock_over_all_blocks": 19.781901701556908,
+    "mean_ns_parallel_clock_over_blocks_with_more_than_10_flags": 24.9199077363413
+   }
+  }
+ },
+ "max_ns_serial_upstream": 4316,
+ "max_ns_parallel_upstream": 1644,
+ "deepest_stage_counts_upstream": [
+  128458,
+  163070,
+  84773,
+  8319,
+  1038,
+  0
+ ],
+ "final_cap_counts_upstream": {
+  "10": 362335,
+  "8": 22021,
+  "6": 1302
+ }
+}

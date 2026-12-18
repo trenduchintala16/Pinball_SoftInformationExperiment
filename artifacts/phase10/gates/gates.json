@@ -1,0 +1,89 @@
+{
+ "graph_same_as_upstream_d11": {
+  "N_ours": 720,
+  "N_upstream": 720,
+  "edges_ours": 3487,
+  "edges_upstream": 3487,
+  "same_edge_set": true,
+  "max_relative_probability_difference": 8.843529765179192e-16,
+  "pass": true
+ },
+ "graph_same_as_upstream_d13": {
+  "N_ours": 1176,
+  "N_upstream": 1176,
+  "edges_ours": 5889,
+  "edges_upstream": 5889,
+  "same_edge_set": true,
+  "max_relative_probability_difference": 8.843529765179192e-16,
+  "pass": true
+ },
+ "A5": {
+  "our_d7_p0.001": {
+   "shots": 400000,
+   "outcomes_different_from_mwpm": 0,
+   "weights_different_from_mwpm": 0,
+   "matches_made_by_promatch": 0,
+   "cycles": 0,
+   "mwpm_errors": 44,
+   "subgraph_mwpm_differs_from_full_dem_pymatching": 0,
+   "full_dem_pymatching_errors": 44,
+   "pass": true
+  },
+  "our_d9_p0.001": {
+   "shots": 200000,
+   "outcomes_different_from_mwpm": 0,
+   "weights_different_from_mwpm": 0,
+   "matches_made_by_promatch": 0,
+   "cycles": 0,
+   "mwpm_errors": 2,
+   "subgraph_mwpm_differs_from_full_dem_pymatching": 0,
+   "full_dem_pymatching_errors": 2,
+   "pass": true
+  },
+  "our_d11_p0.001": {
+   "shots": 100000,
+   "outcomes_different_from_mwpm": 0,
+   "weights_different_from_mwpm": 0,
+   "matches_made_by_promatch": 0,
+   "cycles": 0,
+   "mwpm_errors": 0,
+   "subgraph_mwpm_differs_from_full_dem_pymatching": 0,
+   "full_dem_pymatching_errors": 0,
+   "pass": true
+  },
+  "our_d11_p0.0005": {
+   "shots": 100000,
+   "outcomes_different_from_mwpm": 0,
+   "weights_different_from_mwpm": 0,
+   "matches_made_by_promatch": 0,
+   "cycles": 0,
+   "mwpm_errors": 0,
+   "subgraph_mwpm_differs_from_full_dem_pymatching": 0,
+   "full_dem_pymatching_errors": 0,
+   "pass": true
+  },
+  "paper_d11_p0.0005": {
+   "shots": 200000,
+   "outcomes_different_from_mwpm": 0,
+   "weights_different_from_mwpm": 0,
+   "matches_made_by_promatch": 0,
+   "cycles": 0,
+   "mwpm_errors": 0,
+   "subgraph_mwpm_differs_from_full_dem_pymatching": 0,
+   "full_dem_pymatching_errors": 0,
+   "pass": true
+  },
+  "paper_d13_p0.0005": {
+   "shots": 100000,
+   "outcomes_different_from_mwpm": 0,
+   "weights_different_from_mwpm": 0,
+   "matches_made_by_promatch": 0,
+   "cycles": 0,
+   "mwpm_errors": 0,
+   "subgraph_mwpm_differs_from_full_dem_pymatching": 0,
+   "full_dem_pymatching_errors": 0,
+   "pass": true
+  }
+ },
+ "A5_pass": true
+}
