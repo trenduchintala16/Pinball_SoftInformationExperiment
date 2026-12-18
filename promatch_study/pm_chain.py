@@ -122,16 +122,18 @@ def main():
     ap.add_argument("--workers", type=int, default=46)
     ap.add_argument("--target", type=int, default=1000)
     ap.add_argument("--chunk", type=int, default=2000)
+    ap.add_argument("--tag", default="", help="extra run on fresh shots; summarize.py merges it into the point")
     a = ap.parse_args()
     os.makedirs(ART, exist_ok=True)
-    name = f"our_d{a.d}_p{a.p:g}"
+    name = f"our_d{a.d}_p{a.p:g}" + (f"_{a.tag}" if a.tag else "")
     fn = path.join(ART, name + ".json")
     if path.exists(fn):
         print(name, "exists, skipping")
         return
     setup(a.d, a.p)
     acc, nch, reason, secs = PP.pool_run(
-        worker, lambda i: (a.d, a.p, PP.stable_seed("P10-chain", a.d, a.p, i), a.chunk), a.minutes, a.workers,
+        worker, lambda i: (a.d, a.p, PP.stable_seed("P10-chain", a.d, a.p, i) if not a.tag
+                           else PP.stable_seed("P10-chain", a.tag, a.d, a.p, i), a.chunk), a.minutes, a.workers,
         done_fn=lambda acc: PP.pattern_errors(acc["patterns"], BIT["mwpm"]) >= a.target)
     rec = np.concatenate(acc.pop("rec")) if acc.get("rec") else np.zeros(0, REC)
     os.makedirs(path.join(REPO, "cache", "phase10", "chain"), exist_ok=True)

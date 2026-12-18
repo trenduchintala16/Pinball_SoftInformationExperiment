@@ -11,3 +11,6 @@ run -d 11 -p 0.001 --minutes 125
 run -d 9 -p 0.001 --minutes 25
 run -d 7 -p 0.001 --minutes 10
 run -d 13 -p 0.001 --minutes 15
+# d = 11 again on fresh shots: the first run stopped at its deadline with 183 MWPM errors, below the 200
+# needed for error-rate comparisons; summarize.py merges the two runs
+run -d 11 -p 0.001 --minutes 30 --tag b

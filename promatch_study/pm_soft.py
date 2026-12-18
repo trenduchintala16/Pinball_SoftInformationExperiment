@@ -183,7 +183,7 @@ def worker(args):
     if len(eng) == 0:
         out["patterns"] = PP.sparse_hist(mask[mask != 0])
         return out
-    mask[eng] = 0
+    mask[eng] = mwerr[eng].astype(np.uint32) << BIT["mwpm"]
     o = obs[eng]
     ptr, ix = sub_csr(fptr, fidx, eng)
     # true misreads of the engaged shots (odd parity per readout)

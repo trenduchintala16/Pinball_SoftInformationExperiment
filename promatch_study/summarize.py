@@ -356,10 +356,38 @@ def chain_summary(d, p):
     if not path.exists(fn):
         return None
     r = json.load(open(fn))
-    n = r["shots"]
     BIT = {k: i for i, k in enumerate(r["bits"])}
+    recs = [np.load(path.join(CACHE, "chain", f"our_d{d}_p{p:g}_records.npz"))["rec"]]
+    runs = [{"file": path.basename(fn), "shots": r["shots"], "seconds": r["seconds"], "stopped_by": r["stopped_by"]}]
+    # extra runs of the same point on fresh shots (pm_chain.py --tag) are merged in
+    for fx in sorted(glob.glob(path.join(ART, "chain", f"our_d{d}_p{p:g}_*.json"))):
+        x = json.load(open(fx))
+        runs.append({"file": path.basename(fx), "shots": x["shots"], "seconds": x["seconds"], "stopped_by": x["stopped_by"]})
+        for k, v in x.items():
+            if isinstance(v, dict) and "v" in v and "c" in v:
+                m = PP.merge_sparse({"v": np.asarray(r[k]["v"]), "c": np.asarray(r[k]["c"])},
+                                    {"v": np.asarray(v["v"]), "c": np.asarray(v["c"])})
+                r[k] = {"v": m["v"].tolist(), "c": m["c"].tolist()}
+            elif k in ("shots", "seconds", "n", "resolved", "fwd_le10", "fwd_gt10", "engaged_alone", "resolved_wrong",
+                       "resolved_and_gt10", "left_flags_sum"):
+                r[k] += v
+        recs.append(np.load(path.join(CACHE, "chain", path.basename(fx)[:-5] + "_records.npz"))["rec"])
+    rec = np.concatenate(recs)
+    n = r["shots"]
     pat = r["patterns"]
-    out = {"d": d, "p": p, "shots": n, "stopped_by": r["stopped_by"], "seconds": r["seconds"],
+    r["errors"] = {k: PP.pattern_errors(pat, BIT[k]) for k in r["bits"]}
+    r["stopped_by"] = "; ".join(f"{x['file']}: {x['stopped_by']}" for x in runs)
+    budgets = {}
+    ch = rec[(rec["mask"] >> BIT["chain"]) & 1 == 1]
+    al = rec[(rec["mask"] >> BIT["promatch"]) & 1 == 1]
+    for B in (126, 240, 1000, 10000, 100000):
+        t_chain, t_alone = PP.count_above(r["h_cyc_reach"], B), PP.count_above(r["h_cyc_eng"], B)
+        budgets[str(B)] = {"chain_timeouts": t_chain,
+                           "chain_errors_with_timeouts": t_chain + int(((ch["resolved"] == 1) | (ch["nf"] <= 10) | (ch["cyc"] <= B)).sum()),
+                           "alone_timeouts": t_alone,
+                           "alone_errors_with_timeouts": t_alone + int((al["cyc"] <= B).sum())}
+    r["budgets"] = budgets
+    out = {"d": d, "p": p, "shots": n, "stopped_by": r["stopped_by"], "seconds": r["seconds"], "runs": runs,
            "errors": r["errors"], "compare_ok": r["errors"]["mwpm"] >= MIN_ERR,
            "share_resolved_by_pinball": r["resolved"] / n,
            "share_forwarded_at_most_10_flags_exact_matcher_only": r["fwd_le10"] / n,
