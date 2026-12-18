@@ -39,7 +39,9 @@ def rewrite_m(circ, arg_of):
     for ins in circ.flattened():
         if ins.name == "M":
             for t in ins.targets_copy():
-                a = arg_of(t.value); out.append("M", [t], [] if a is None else [a])
+                a = arg_of(t.value)
+                if a is None: out.append("M", [t])
+                else: out.append("M", [t], a)
         else: out.append(ins)
     return out
 

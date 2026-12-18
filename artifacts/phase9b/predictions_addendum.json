@@ -1,0 +1,29 @@
+{
+ "written": "2026-12-17 about 17:05 PST, AFTER seeing the main sweep at d = 5 (all six readout errors) and d = 7 (3%, 4%, 5%), and before running the point below.",
+ "why": "The sweep holds the f_hard parameter (share of misreads drawn as confident) fixed, as registered. But the measured f_hard (share of misreads not flagged at a 1% false-alarm rate, the quantity phase 8 reports for the device) rises with readout error at a fixed parameter: at 5% readout error it is 0.84 / 0.91 / 0.97 for parameter 0 / 0.5 / 0.85. So the parameter-0.85 row at 5% error is much harsher than the device (0.855). One extra point puts that on record.",
+ "extra_point": {
+  "readout_error": 0.05,
+  "distances": [
+   5,
+   7
+  ],
+  "f_parameters": {
+   "measured_0.855_like_the_device": 0.129,
+   "measured_0.88_like_the_phase9_row": 0.29
+  },
+  "how": "f solved analytically so that the measured f_hard at 1% false alarms equals the target; same seeds, same shots and same stopping rule as the registered 5% points",
+  "role": "reported under 'unexpected'; it does not replace the registered row in Part C"
+ },
+ "predictions_percent_gain_full_precision": {
+  "note": "interpolated by eye between the f 0 and f 0.5 results already seen at 5% (8.6% and 2.2% at d = 5; 12.1% and 3.3% at d = 7); right if within +-40% or +-1 point",
+  "f=0.129": {
+   "d=5": 7.0,
+   "d=7": 10.0
+  },
+  "f=0.29": {
+   "d=5": 4.8,
+   "d=7": 6.5
+  }
+ },
+ "prediction_statement": "Both are resolved from zero at both distances. At the device-like f the d = 5 interval comes close to or overlaps the device's [8.35%, 9.26%]; the d = 7 interval overlaps it or sits above."
+}
