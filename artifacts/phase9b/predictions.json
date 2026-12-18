@@ -1,0 +1,68 @@
+{
+ "written": "2026-12-17, before any phase 9b code existed and before any phase 9b simulation was run. Committed before the gates.",
+ "known_when_written": [
+  "All phase 9 results (RESULTS.md 'Phase 9', artifacts/phase9/B/summary.json), including the simulated soft gain at readout error 0.5%: d=5: 16.1% / 6.7% / 0.6% and d=7: 20.7% / 10.1% / 2.7% for f_hard parameter 0 / 0.5 / 0.85.",
+  "Phase 8 and 9 device numbers (below).",
+  "No simulation at any readout error other than 0.5% has been run or read. The numbers below come from reasoning only."
+ ],
+ "design_fixed_before_running": {
+  "simulation": "phase 9 part B (soft_bits/partB.py building blocks, imported unchanged): rotated surface code memory X, SI1000 at p = 1e-3, d rounds per window, measurement-level pipeline, GaussianFHardReadout. Only the readout error q changes: every readout (X ancillas, Z ancillas, final data readouts) is misread with probability q instead of 5p = 0.5%, and the matching graph is built from the same circuit with its measurement flip probabilities set to q. Every other error rate stays at its phase 9 value.",
+  "readout_error_values": [0.005, 0.01, 0.02, 0.03, 0.04, 0.05],
+  "f_hard_definition": "Same as the phase 9 rows: the model parameter f = share of misreads drawn as a confident, mirrored value (0, 0.5, 0.85). The phase 9 'f_hard 0.85' row is parameter 0.85; its measured f_hard (share of misreads not flagged when 1% of correct readouts are flagged) was 0.88. The parameter is held at 0.85; the measured value at a 1% false-alarm rate is reported for every point. False-alarm rate: 1%, as in phase 9.",
+  "distances": [5, 7],
+  "decoders_on_the_same_shots": ["hard MWPM", "soft MWPM, full precision (calibrated posterior)", "soft MWPM, 1 symmetric confidence bit: phase 9 'q1' quantizer (mutual-information thresholds fitted per readout model, as in the phase 9 simulation)", "extra, sensitivity only: 1 symmetric bit with both thresholds fixed at 0.7 cluster widths from the cut"],
+  "soft_weights": "X-ancilla readouts only, as in phase 9; final data readouts are decoded hard by every decoder.",
+  "stopping_rule": "each point runs until hard decoding has at least 3,000 logical errors or a 12-minute wall-clock deadline. The three f_hard values at one (d, q) share their shots (in the phase 9 model the misread pattern does not depend on f, so hard decoding is identical) and run together on at most 48 processes under nice.",
+  "seeds": "new seed namespace 'phase9b|d|chunk', the same for every q and f (common random numbers).",
+  "soft_gain": "relative reduction of the logical error rate, (hard - soft) / hard, on identical shots; 95% interval from a paired Poisson bootstrap over shots (10,000 resamples); 'resolved' = the interval excludes zero (phase 9 wording).",
+  "device_numbers_used": {
+   "readout_error_per_qubit_s8": {"36": 0.0475, "37": 0.0418, "38": 0.0581, "43": 0.0852, "45": 0.0518, "50": 0.0425, "51": 0.0345, "52": 0.0731, "source": "artifacts/phase8/B/B2_fhard_model_all_qubits.json summary.s8, mean of the two misread directions"},
+   "median_readout_error": {"all_8_qubits": 0.0496, "4_check_qubits": 0.0528, "qubit_50_known_states": 0.043},
+   "closest_sweep_value_to_device_median": 0.05,
+   "f_hard_at_1pct_false_alarms": {"qubit_50_known_states": 0.855, "median_model_fit": 0.845},
+   "borderline_share_1bit": 0.135,
+   "real_soft_gain_s8": {"value": 0.0880, "ci95": [0.0835, 0.0926], "how": "phase 9 summary: pooled paired difference 0.02144 +- 0.00056 over hard LEP 0.24349; interval = +-1.96 se of the difference, denominator taken as fixed", "range_over_run_lengths": [0.046, 0.111]},
+   "real_soft_gain_s8r_with_resets": 0.053
+  },
+  "gates": {
+   "G1": "new harness at q = 0.5%, f 0.85, d = 5. (a) On the phase 9 seeds, the new worker must give the same per-shot outcomes as soft_bits/partB.worker for hard, full-precision soft and 1-bit soft (20 chunks, 100,000 shots, exact equality). (b) On the new seeds, run to at least 3,000 hard errors: hard LER, full-precision soft LER and the relative gain must each agree with the phase 9 values (6.374e-4, 6.338e-4, 0.56%) within 2 combined standard errors. This run is also the sweep's own cell.",
+   "G2": "at q = 3%, d = 5: hard LER of the new harness against an independent reference: the SI1000 circuit with its measurement flip arguments rewritten to 0.03 as text, sampled with stim's own detector sampler and decoded with PyMatching built from that circuit's detector error model (4M shots). Agreement within 2 combined standard errors."
+  },
+  "part_C": {
+   "C1": "phase 9 rule, unchanged, read at f_hard parameter 0.85 and q = 5% (closest sweep value to the device median of 4.96%).",
+   "C2": "'Verdict flips' if the gain there is resolved from zero and its 95% interval overlaps the device interval [8.35%, 9.26%]; 'Verdict stands' if it is not resolved from zero; 'Mismatch remains' if resolved but no overlap. Judged at d = 5 and d = 7 separately; if they disagree, both are reported and the statement is taken from d = 7 (the distance the phase 9 rule names)."
+  },
+  "optional_diagnostic_not_used_in_the_verdict": "If time allows and the unchanged simulation turns out to be dominated by final data-readout errors (expected, see predictions): variant A, where only the mid-circuit (ancilla) readouts get error q and the final data readouts keep 0.5%, at q = 3% and 5%. Reported under 'unexpected', never substituted into Part C.",
+  "part_B": "only if it needs under 30 minutes of new code: the device's own stability-8 circuits (12 run lengths, no resets) with the phase 8 noise model (p = 0.03), each qubit's own readout error, Gaussian readout with the f parameter solved so that the measured f_hard at 1% false alarms is 0.855."
+ },
+ "predictions": {
+  "P1_gates": {"G1a": "exact match", "G1b": "pass", "G2": "pass", "note": "a 2-standard-error gate fails by chance about 1 time in 20 per quantity even when the harness is right"},
+  "P2_soft_gain_full_precision_percent": {
+   "note": "counted as right if within +-40% (relative) or +-1 percentage point of the prediction, whichever is wider",
+   "d=5": {
+    "f=0":    {"0.5%": 16.0, "1%": 16.5, "2%": 12.5, "3%": 9.0, "4%": 7.5, "5%": 6.0},
+    "f=0.5":  {"0.5%": 6.7,  "1%": 6.6,  "2%": 5.0,  "3%": 3.7, "4%": 2.9, "5%": 2.5},
+    "f=0.85": {"0.5%": 0.6,  "1%": 0.8,  "2%": 0.7,  "3%": 0.5, "4%": 0.4, "5%": 0.3}
+   },
+   "d=7": {
+    "f=0":    {"0.5%": 21.0, "1%": 23.0, "2%": 17.0, "3%": 11.0, "4%": 8.0, "5%": 6.0},
+    "f=0.5":  {"0.5%": 10.0, "1%": 10.0, "2%": 7.0,  "3%": 4.5,  "4%": 3.3, "5%": 2.5},
+    "f=0.85": {"0.5%": 2.5,  "1%": 2.5,  "2%": 1.8,  "3%": 1.1,  "4%": 0.8, "5%": 0.6}
+   },
+   "reasoning": "Two opposing effects. (1) More readout error makes time-like faults a larger part of the bulk error budget, so soft weights on ancilla readouts should help the bulk more (bulk gain rising from 16-21% toward 30% at f = 0). (2) In the unchanged simulation the final data readouts also get error q and are decoded hard by every decoder; they act like a layer of data errors of probability q, whose contribution grows like q^3 (d = 5) or q^4 (d = 7) and should dominate the logical error rate from about q = 3%, diluting the relative gain. At f 0.85, a higher q also makes the few 'warned' misreads harder to tell from the many correct readouts near the cut. I expect the gain at f 0.85 to stay below 1% at d = 5 and near 1% at d = 7 for q >= 3%: it does NOT rise toward the device's 8.8%."
+  },
+  "P3_hard_logical_error_rate": {
+   "note": "right if within a factor 1.6",
+   "d=5": {"0.5%": 6.4e-4, "1%": 9.5e-4, "2%": 2.3e-3, "3%": 5.5e-3, "4%": 1.2e-2, "5%": 2.1e-2},
+   "d=7": {"0.5%": 1.16e-4, "1%": 1.8e-4, "2%": 5e-4, "3%": 1.7e-3, "4%": 4.5e-3, "5%": 1.0e-2}
+  },
+  "P4_one_bit_keeps_share_of_full_gain": {"prediction": "85% to 95% wherever the full gain is resolved (f 0 and 0.5), a little lower (80% to 90%) at q >= 3%", "range": "75% to 100%"},
+  "P5_borderline_share_of_readouts_percent_f0.85": {"0.5%": 1.2, "1%": 2.2, "2%": 4.0, "3%": 5.5, "4%": 7.0, "5%": 8.5, "note": "1-bit MI quantizer; right if within +-40%. Device: 13.5%. Prediction: the simulation stays below the device's share even at 5%."},
+  "P6_measured_f_hard_at_1pct_false_alarms_parameter_0.85": {"0.5%": 0.88, "3%": 0.96, "5%": 0.97, "and_parameter_0_at_5%": 0.80, "note": "the measured value drifts up with q at a fixed parameter, because correct readouts crowd the cut; so the device (0.855 at 4% to 5% error) is closer to parameter 0 to 0.5 than to parameter 0.85"},
+  "P7_pinball_coverage_d7_percent": {"0.5%": 92, "1%": 88, "2%": 75, "3%": 60, "4%": 45, "5%": 32, "note": "share of windows Pinball resolves alone; right if within +-10 points"},
+  "P8_resolved_from_zero_f0.85": {"q=5%, d=5": "not resolved", "q=5%, d=7": "not resolved", "q=3%, d=5": "not resolved", "q=3%, d=7": "not resolved (borderline)"},
+  "P9_part_C": {"C1": "phase 9 rule still gives 'not worth including'", "C2": "'Verdict stands' (about 60%); 'Mismatch remains' (about 38%); 'Verdict flips' (about 2%)"},
+  "P10_variant_A_if_run": {"f=0.85, q=5%": {"d=5": 1.5, "d=7": 2.5}, "f=0, q=5%": {"d=5": 28, "d=7": 35}, "note": "percent gain; resolved from zero at f 0.85 but still well below 8.8%"},
+  "P11_part_B_if_run": {"simulated_soft_gain_percent": 12, "range": [6, 20], "simulated_hard_LEP_pooled": 0.20, "range_LEP": [0.10, 0.30], "note": "a stability experiment is where readout errors cause logical errors directly, so I expect a gain of the device's size there even though the memory simulation shows little"}
+ }
+}
