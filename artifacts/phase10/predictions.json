@@ -1,0 +1,103 @@
+{
+ "written": "2026-12-18, before any phase 10 code was written and before any phase 10 sample was drawn",
+ "known_when_written": [
+  "the Promatch paper (arXiv 2404.03136) and the upstream source, read only",
+  "the upstream repository compiles on this machine (cmake + make finished with exit 0); it has not been run",
+  "phase 1 to 9 results in this repository (for example: Pinball forwards 7.6% / 29% of blocks at d = 7 / 11, p = 1e-3; MWPM error rate per block 1.0e-4, 2.0e-5, 3.4e-6 at d = 7, 9, 11, p = 1e-3; phase 5 joint residual decode 6.1e-4 at d = 11)"
+ ],
+ "conventions": {
+  "our_regime": "SI1000, memory X, d rounds, X-check detectors only",
+  "paper_regime": "stim rotated_memory_z, uniform circuit noise p on every channel, Z-check detectors only",
+  "range": "[low, high] is the interval inside which the result counts as a hit",
+  "ratio_to_MWPM": "logical errors of the decoder divided by logical errors of MWPM on the same shots"
+ },
+ "A_gates": {
+  "A3_share_of_blocks_with_identical_prematch_set_vs_upstream": {"point": 0.995, "range": [0.99, 1.0], "note": "in a mode that copies upstream's order of ties; the remaining differences expected to be ties"},
+  "A3_share_with_identical_logical_outcome_vs_upstream": {"point": 0.9999, "range": [0.999, 1.0]},
+  "A4_step1_only_share_d11_p1e-4_direct_sampling": {"point": 0.997, "range": [0.994, 0.999], "paper": 0.9956},
+  "A4_step1_only_share_d13_p1e-4_direct_sampling": {"point": 0.996, "range": [0.993, 0.9985], "paper": 0.9983},
+  "A4_step1_gate_passes": {"point": "pass for d = 11, marginal for d = 13", "note": "upstream averages over buckets of k injected faults (k >= 7 at d = 11), not over naturally sampled blocks, so an exact match is not expected"},
+  "A4_tolerance_fixed_now": "share of blocks needing more than Step 1 within a factor 2.5 of the paper's (0.18% to 1.1% at d = 11, 0.07% to 0.43% at d = 13); flags after predecoding <= 10 in every block; mean latency within 20% of 68 to 70 ns (54 to 84 ns)",
+  "A4_flags_after_always_at_or_below_10": {"point": true},
+  "A4_mean_latency_ns_d11_prompt_cycle_definition": {"point": 30, "range": [22, 42], "paper": 68.2},
+  "A4_mean_latency_ns_d13_prompt_cycle_definition": {"point": 30, "range": [22, 42], "paper": 70.0},
+  "A4_latency_gate_passes_with_prompt_definition": {"point": false, "note": "about 7 edges in one scan is 28 ns; upstream adds 3 cycles per scan and 3 more per later scan, which gives about 40 ns; I do not expect either to reach 68 ns and expect to have to explain the gap from upstream's own averaging"},
+  "A5_cap_infinite_equals_MWPM_exactly": {"point": true},
+  "A4_table2_reproduced": {"point": false, "note": "1e-13 needs the bucket method with 1e8 shots per bucket"}
+ },
+ "C1_distributions": {
+  "mean_flags_per_block_our_regime": {
+   "d7": {"p3e-4": 1.1, "p5e-4": 1.8, "p1e-3": 3.5},
+   "d9": {"p3e-4": 2.3, "p5e-4": 3.8, "p1e-3": 7.3},
+   "d11": {"p3e-4": 4.1, "p5e-4": 6.8, "p1e-3": 13.0},
+   "d13": {"p1e-3": 21.0},
+   "range": "each within +-25%"
+  },
+  "share_of_blocks_with_more_than_10_flags_p1e-3": {"d7": {"point": 0.007, "range": [0.002, 0.02]}, "d9": {"point": 0.15, "range": [0.08, 0.25]}, "d11": {"point": 0.73, "range": [0.6, 0.85]}, "d13": {"point": 0.99, "range": [0.97, 1.0]}},
+  "mean_cycles_per_block_cap10_p1e-3": {"d9": {"point": 1.5, "range": [0.7, 4]}, "d11": {"point": 12, "range": [6, 25]}, "d13": {"point": 35, "range": [18, 70]}},
+  "p99_cycles_cap10_p1e-3": {"d11": {"point": 60, "range": [30, 120]}, "d13": {"point": 150, "range": [75, 300]}},
+  "p9999_cycles_cap10_p1e-3": {"d11": {"point": 250, "range": [120, 500]}, "d13": {"point": 500, "range": [250, 1000]}},
+  "max_cycles_cap10_p1e-3": {"d11": {"point": 800, "range": [300, 3000]}, "d13": {"point": 1500, "range": [500, 5000]}},
+  "paper_regime_share_more_than_10_flags": {"d11_p1e-4": {"point": 3e-5, "range": [5e-6, 2e-4]}, "d13_p1e-4": {"point": 3e-4, "range": [5e-5, 2e-3]}, "d11_p5e-4": {"point": 0.04, "range": [0.01, 0.15]}, "d13_p5e-4": {"point": 0.3, "range": [0.12, 0.55]}},
+  "note": "the prompt expects thousands of cycles at p = 1e-3; I expect tens on average, because Step 1 clears every isolated pair in one scan and one scan costs about one cycle per flag"
+ },
+ "C2_error_rate_vs_cap_and_budget": {
+  "ratio_to_MWPM_unlimited_budget_cap10": {"d7_p1e-3": {"point": 1.0, "range": [0.98, 1.05]}, "d9_p1e-3": {"point": 1.3, "range": [1.05, 2.0]}, "d11_p1e-3": {"point": 3.0, "range": [1.5, 8]}, "d13_p1e-3": {"point": 20, "range": [5, 100]}},
+  "ratio_to_MWPM_unlimited_budget_d11_p1e-3_by_cap": {"cap6": {"point": 6, "range": [2.5, 20]}, "cap10": {"point": 3, "range": [1.5, 8]}, "cap12": {"point": 2.2, "range": [1.2, 5]}, "cap14": {"point": 1.6, "range": [1.1, 3.5]}, "cap16": {"point": 1.3, "range": [1.02, 2.5]}},
+  "timeout_share_at_240_cycles_cap10_p1e-3": {"d9": {"point": 1e-6, "range": [0, 2e-5]}, "d11": {"point": 1.2e-4, "range": [1e-5, 1e-3]}, "d13": {"point": 2e-3, "range": [2e-4, 2e-2]}},
+  "error_rate_with_timeouts_cap10_budget240_d11_p1e-3": {"point": 1.3e-4, "range": [1.5e-5, 1e-3], "note": "dominated by timeouts; MWPM is 3.4e-6"},
+  "timeout_share_at_1000_cycles_cap10_d11_p1e-3": {"point": 0, "range": [0, 1e-7]},
+  "monotone": "error rate without timeouts falls as the cap rises at every point with enough errors"
+ },
+ "C3_technology": {
+  "best_cap_d11_p1e-3": {"FPGA_250MHz": 10, "SFQ_20GHz": 14, "SFQ_50GHz": 14, "SFQ_90GHz": 14},
+  "cap16_feasible_at_90GHz": {"point": false, "note": "exact matcher alone would take 2.7 microseconds under the stated scaling"},
+  "error_rate_over_MWPM_best_cap_d11_p1e-3": {"FPGA_250MHz": {"point": 300, "range": [5, 2000]}, "SFQ_90GHz": {"point": 1.6, "range": [1.1, 3.5]}}
+ },
+ "C4_verdict": {"point": "speed matters", "confidence": 0.8, "where": "d = 11 and d = 13 at p = 1e-3; predicted factor from FPGA to 90 GHz about 50x at d = 11 (range 3x to 1000x); not at d = 7"},
+ "D_state": {
+  "D1_total_bits_with_path_table": {"d11": {"point": 1.08e6, "range": [1.04e6, 1.3e6]}, "d13": {"point": 2.84e6, "range": [2.77e6, 3.3e6]}},
+  "D1_total_bits_without_path_table": {"d11": {"point": 4.0e4, "range": [1.5e4, 1.2e5]}, "d13": {"point": 6.5e4, "range": [2.5e4, 2e5]}},
+  "D1_path_table_share_of_bits": {"point": 0.97, "range": [0.9, 0.995]},
+  "D2_estimate_agrees_with_table_share_of_pairs": {"point": 0.97, "range": [0.9, 0.998]},
+  "D2_change_in_logical_errors": {"point": "none resolved", "note": "paired interval for the difference includes 0; Step 3 is rare"},
+  "D3_area_mm2_d13_with_path_table": {"dense_2.4um2": {"point": 6.8, "range": [6.5, 8]}, "standard_625um2": {"point": 1770, "range": [1700, 2100]}},
+  "D3_area_mm2_d13_without_path_table": {"dense_2.4um2": {"point": 0.16, "range": [0.05, 0.5]}, "standard_625um2": {"point": 41, "range": [15, 130]}}
+ },
+ "B_safety": {
+  "point": "d = 11, p = 1e-3, cap 10, unlimited budget; ratios to MWPM",
+  "full_promatch": {"point": 3, "range": [1.5, 8]},
+  "no_stranded_flag_rule": {"point": 20, "range": [5, 100]},
+  "no_rescan": {"point": 4, "range": [1.5, 12]},
+  "no_early_stop": {"point": 30, "range": [8, 150]},
+  "phase5_partial_forwarding": {"point": 180, "range": [120, 260], "note": "known from phase 5 (12,158 against 67)"},
+  "order_most_harmful_first": ["phase5_partial_forwarding", "no_early_stop", "no_stranded_flag_rule", "no_rescan", "full_promatch"],
+  "rule_that_carries_the_safety": "the early stop (matching only as much as the exact matcher needs), with the stranded-flag rule second; rescan matters least"
+ },
+ "K_chain_and_team": {
+  "K1_share_resolved_by_pinball_d11_p1e-3": {"point": 0.71, "range": [0.69, 0.73], "note": "known from phase 5"},
+  "K1_share_of_blocks_where_promatch_predecodes_d11_p1e-3": {"point": 0.25, "range": [0.17, 0.29]},
+  "K1_chain_errors_over_promatch_alone_errors_d11_p1e-3": {"point": 0.9, "range": [0.7, 1.02]},
+  "K1_chain_errors_over_pinball_then_mwpm_d11_p1e-3": {"point": 2.7, "range": [1.4, 8]},
+  "K1_mean_cycles_of_blocks_reaching_promatch_over_promatch_alone_mean_over_engaged_blocks": {"point": 1.3, "range": [1.05, 2.0]},
+  "K2_excess_errors_removed_by_team_of_8": {"point": 0.4, "range": [0.1, 0.7]},
+  "K2_winner_weight_equals_mwpm_share_of_engaged_blocks_d11_p1e-3": {"N1": {"point": 0.97, "range": [0.9, 0.995]}, "N8": {"point": 0.99, "range": [0.95, 0.999]}},
+  "K3_limit_reached_first_for_chain": "speed at the FPGA clock (timeouts); accuracy once the clock is 20 GHz or more; state last with the dense library"
+ },
+ "E_misreads": {
+  "E1_share_with_misread_two_link_path_d11_p1e-3": {"stranded_flags_at_start": {"point": 0.35, "range": [0.2, 0.55]}, "step3_uses": {"point": 0.4, "range": [0.2, 0.6]}, "step4_uses": {"point": 0.2, "range": [0.08, 0.4]}, "promatch_failures": {"point": 0.25, "range": [0.1, 0.5]}},
+  "E2_oracle_cut_in_excess_errors_d11_p1e-3": {"point": 0.3, "range": [0.1, 0.5]},
+  "E2_oracle_change_in_step3_uses": {"point": -0.35, "range": [-0.6, -0.15]},
+  "E2_oracle_change_in_step4_uses": {"point": -0.2, "range": [-0.45, -0.05]},
+  "E2_oracle_change_in_mean_cycles": {"point": 0.03, "range": [-0.05, 0.15]},
+  "E3_stop_rule_passes": {"point": true, "confidence": 0.55}
+ },
+ "F_one_confidence_bit": {
+  "share_of_oracle_gain_kept": {"f_hard_0": {"point": 0.6, "range": [0.35, 0.85]}, "f_hard_0.5": {"point": 0.3, "range": [0.12, 0.5]}, "f_hard_0.85": {"point": 0.08, "range": [-0.05, 0.2], "note": "not resolved from zero"}}
+ },
+ "bottom_line": {
+  "limit_that_bites_first": "speed at 250 MHz; accuracy at SFQ clock rates; state only with the standard (625 square micron) cell library",
+  "soft_information": "a small real gain with an oracle, mostly lost at the measured warning rate (f_hard 0.85)",
+  "chaining": "Pinball in front of Promatch lowers Promatch's load by about 70% of blocks and does not hurt accuracy"
+ }
+}
