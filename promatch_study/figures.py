@@ -47,7 +47,7 @@ def fig1(R):
         for ci, cap in enumerate(CAPS):
             rows = dict(P["C2"][f"cap{cap}"])
             rows.update(P["C2_extra_budgets"][f"cap{cap}"])
-            fin = sorted((int(b), v) for b, v in rows.items() if b != "unlimited")
+            fin = sorted((int(b), v) for b, v in rows.items() if b not in ("unlimited", "126"))
             xs = [b for b, _ in fin] + [1e6]
             ys = [v["rate"] for _, v in fin] + [rows["unlimited"]["rate"]]
             ys = [max(y, 0.3 / P["shots"]) for y in ys]
@@ -56,19 +56,20 @@ def fig1(R):
             xs_lab = xs
         m = max(P["mwpm_rate"], 0.3 / P["shots"])
         ax.axhline(m, color=INK2, linestyle="--", linewidth=1.2)
-        ax.text(140, m * 1.25, "MWPM" + ("" if P["errors"]["mwpm"] else " (no error seen)"), color=INK2,
-                fontsize=8, va="bottom")
         ax.set_xscale("log")
         ax.set_yscale("log")
-        ax.set_xticks([126, 240, 1000, 10000, 100000, 1e6])
-        ax.set_xticklabels(["126", "240", "1k", "10k", "100k", "no limit"])
+        ax.set_ylim(m / 2.2, ax.get_ylim()[1])
+        ax.text(1e6, m / 1.15, "MWPM" + ("" if P["errors"]["mwpm"] else " (no error seen)"), color=INK2,
+                fontsize=8, va="top", ha="right")
+        ax.set_xticks([240, 1000, 10000, 100000, 1e6])
+        ax.set_xticklabels(["240", "1k", "10k", "100k", "no limit"])
         ax.minorticks_off()
         ax.set_xlabel("cycle budget for the predecoder")
         ax.set_title(f"d = {P['d']}, p = {pstr(P['p'])} ({P['shots'] / 1e6:.0f} M blocks)")
     axs[0].set_ylabel("logical errors per block\n(over-budget blocks count as errors)")
     axs[-1].legend(loc="upper right", title="hand over at", fontsize=8, title_fontsize=8)
-    fig.suptitle("Error rate against the cycle budget (SI1000). Timeouts dominate at 240 cycles for d = 11, 13",
-                 x=0.01, ha="left", fontsize=10.5, fontweight="bold")
+    fig.suptitle("Error rate against the cycle budget (SI1000): the budget only matters below about 1,000 cycles",
+                 x=0.01, y=1.02, ha="left", fontsize=10.5, fontweight="bold")
     fig.savefig(path.join(OUT, "fig1_error_vs_budget.png"))
     plt.close(fig)
 
@@ -87,10 +88,13 @@ def fig2(R):
             if xs:
                 ax.plot(xs, ys, marker="o", color=SER[di], label=f"d = {d}", markeredgecolor="white",
                         markeredgewidth=0.8)
-                ax.annotate(f"d = {d}", (xs[-1], ys[-1]), textcoords="offset points", xytext=(6, 0),
-                            fontsize=8, color=INK, va="center")
+                if st != "mean":
+                    ax.annotate(f"d = {d}", (xs[-1], ys[-1]), textcoords="offset points", xytext=(6, 0),
+                                fontsize=8, color=INK, va="center")
         ax.axhline(240, color=INK2, linestyle="--", linewidth=1.2)
-        ax.text(2.9e-4, 255, "240 cycles (960 ns at 250 MHz)", color=INK2, fontsize=7.5, va="bottom")
+        if st == "mean":
+            ax.text(1.4e-3, 255, "240 cycles (960 ns at 250 MHz)", color=INK2, fontsize=7.5, va="bottom",
+                    ha="right")
         ax.set_xscale("log")
         ax.set_yscale("log")
         ax.set_xticks([3e-4, 5e-4, 1e-3])
@@ -102,7 +106,7 @@ def fig2(R):
     axs[0].set_ylabel("predecoder cycles per block (cap 10)")
     axs[0].legend(loc="upper left", fontsize=8)
     fig.suptitle("Promatch cycles per block: tens on average, hundreds in the tail",
-                 x=0.01, ha="left", fontsize=10.5, fontweight="bold")
+                 x=0.01, y=1.02, ha="left", fontsize=10.5, fontweight="bold")
     fig.savefig(path.join(OUT, "fig2_cycles_per_block.png"))
     plt.close(fig)
 
@@ -150,7 +154,7 @@ def fig3(R):
         lo_, hi_ = ax.get_xlim()
         ax.set_xlim(min(lo_, 0.8), hi_ * 2.2)
     fig.suptitle("Part B: errors relative to MWPM on the same blocks (cap 10, no cycle limit; bars are 95% intervals)",
-                 x=0.01, ha="left", fontsize=10.5, fontweight="bold")
+                 x=0.01, y=1.04, ha="left", fontsize=10.5, fontweight="bold")
     fig.savefig(path.join(OUT, "fig3_partB_variants.png"))
     plt.close(fig)
 
@@ -158,10 +162,11 @@ def fig3(R):
 def fig4(R):
     pts = [k for k, v in R["points"].items() if v["regime"] == "our" and v["compare_ok"]
            and v["vs_mwpm"]["cap10"]["excess"] >= 20]
-    pts = sorted(pts, key=lambda k: (R["points"][k]["d"], R["points"][k]["p"]))[:6]
+    pts = [k for k in pts if R["points"][k]["vs_mwpm"]["cap10"]["ratio"] >= 1.15]
+    pts = sorted(pts, key=lambda k: -R["points"][k]["vs_mwpm"]["cap10"]["ratio"])[:4]
     if not pts:
         return
-    fig, ax = plt.subplots(figsize=(5.6, 3.6))
+    fig, ax = plt.subplots(figsize=(6.2, 4.0))
     for i, k in enumerate(pts):
         P = R["points"][k]
         xs = [1, 2, 4, 8]
@@ -174,14 +179,19 @@ def fig4(R):
         ax.annotate(f"d = {P['d']}, p = {pstr(P['p'])}", (8, ys[-1]), textcoords="offset points", xytext=(7, 0),
                     fontsize=8, va="center", color=INK)
     ax.axhline(1, color=INK2, linestyle="--", linewidth=1.2)
-    ax.text(1, 1.0, "MWPM", color=INK2, fontsize=8, va="bottom")
+    ax.text(1, 0.97, "MWPM", color=INK2, fontsize=8, va="top")
+    ax.set_yscale("log")
+    ax.set_yticks([1, 2, 3, 5, 10, 15])
+    ax.set_yticklabels(["1", "2", "3", "5", "10", "15"])
+    ax.set_ylim(0.85, 17)
+    ax.minorticks_off()
     ax.set_xscale("log", base=2)
     ax.set_xticks([1, 2, 4, 8])
     ax.set_xticklabels(["1", "2", "4", "8"])
-    ax.set_xlim(0.9, 16)
+    ax.set_xlim(0.9, 15)
     ax.set_xlabel("number of Promatch copies (referee keeps the lowest total weight)")
-    ax.set_ylabel("logical errors / MWPM errors")
-    ax.legend(loc="upper right", fontsize=8)
+    ax.set_ylabel("logical errors / MWPM errors (log scale)")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=4, fontsize=8, columnspacing=1.2)
     ax.set_title("Team of perturbed copies: error rate against team size (cap 10)")
     fig.savefig(path.join(OUT, "fig4_team_size.png"))
     plt.close(fig)

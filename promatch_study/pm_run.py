@@ -17,6 +17,12 @@ Decoders (bit in the per-shot error mask):
   upstream                      transliteration of the upstream simulator's control flow (adaptive cap)
 
   python pm_run.py --regime our -d 11 -p 0.001 --minutes 25 --workers 48
+
+Known flaw, left as run so that the stored results can be reproduced: total weights are compared with a
+tolerance of 1e-6 (1e-9 for the team referee), which is below the rounding of PyMatching's reported weights.
+The */weight_eq_mwpm, */winner_not_copy0 and */any_copy_differs sums are therefore biased, and the referee
+breaks exact ties by rounding noise instead of keeping the earlier copy. Logical outcomes are otherwise
+unaffected. pm_extra.py repeats these measurements with a tolerance of 1e-4.
 '''
 
 import argparse

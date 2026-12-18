@@ -455,6 +455,43 @@ def soft_summary(d, p):
             "model_share_of_soft_misreads_that_look_confident": r["share_of_soft_misreads_that_look_confident"]}
 
 
+# ---------------------------------------------------------------------------------------------- extra
+
+def extra_summary(regime, d, p):
+    fn = path.join(ART, "extra", pname(regime, d, p) + ".json")
+    if not path.exists(fn):
+        return None
+    r = json.load(open(fn))
+    n, eng = r["shots"], r["engaged"]
+    BIT = {k: i for i, k in enumerate(r["bits"])}
+    pat = r["patterns"]
+    out = {"regime": regime, "d": d, "p": p, "shots": n, "stopped_by": r["stopped_by"], "seconds": r["seconds"],
+           "errors": r["errors"], "compare_ok": r["errors"]["mwpm"] >= MIN_ERR, "blocks_above_10_flags": eng,
+           "tolerance": r["tolerance"], "rows": {}}
+    for k in r["bits"]:
+        if k == "mwpm":
+            continue
+        v = versus(pat, BIT, k, "mwpm", n)
+        v["weight_equals_mwpm_share"] = r.get(k + "/weight_eq_mwpm", 0) / eng if eng else None
+        if k != "full":
+            v["vs_full"] = versus(pat, BIT, k, "full", n)
+            v["excess_removed"] = removed_share(pat, BIT, "full", k)
+        if k + "/flags_after_gt10" in r:
+            v["blocks_left_above_10_flags"] = r[k + "/flags_after_gt10"]
+            v["mean_flags_left"] = r[k + "/flags_after_sum"] / eng
+            v["mean_cycles"] = r[k + "/cycles"] / eng
+            v["steps"] = r[k + "/steps"]
+        if k.startswith("team"):
+            v["winner_is_not_plain_copy_share"] = r[k + "/winner_not_copy0"] / eng
+            v["some_copy_has_other_weight_share"] = r[k + "/some_copy_has_other_weight"] / eng
+        out["rows"][k] = v
+    out["full_differs_from_mwpm_outcome"] = r.get("full/differs_from_mwpm_outcome")
+    out["full_differs_from_mwpm_outcome_with_equal_weight"] = r.get("full/wrong_or_different_with_equal_weight")
+    if "single_scan/h_flags_after" in r:
+        out["single_scan_flags_left"] = PP.hist_stats(r["single_scan/h_flags_after"])
+    return out
+
+
 # ---------------------------------------------------------------------------------------------- main
 
 def main():
@@ -467,6 +504,10 @@ def main():
                 points[pname(regime, d, p)] = s
                 print("summarised", pname(regime, d, p), s["shots"], s["errors"]["mwpm"], flush=True)
     res["points"] = points
+    res["note_on_weight_shares"] = ("fields named weight_equals_mwpm_share / winner_is_not_plain_copy_share / "
+                                    "some_copy_differs_share under points[...] come from the main pass, which "
+                                    "compared weights with a tolerance below PyMatching's rounding (1e-6 / 1e-9); "
+                                    "they are biased and are superseded by extra[...] (tolerance 1e-4)")
     res["A"] = gates_summary(points)
     # D2 static agreement (needs the graphs)
     res["D2_static"] = {}
@@ -478,6 +519,12 @@ def main():
             except Exception as e:      # noqa: BLE001
                 res["D2_static"][pname(regime, d, p)] = {"error": repr(e)}
     res["D3_logic_area_per_10000_gates_mm2"] = {k: 1e4 * a * 1e-6 for k, a in GATE_AREA.items()}
+    res["extra"] = {}
+    for regime, lst in (("our", OUR), ("paper", PAPER)):
+        for d, p in lst:
+            e = extra_summary(regime, d, p)
+            if e is not None:
+                res["extra"][pname(regime, d, p)] = e
     res["chain"] = {}
     res["soft"] = {}
     for d, p in OUR:

@@ -227,11 +227,9 @@ def main():
             rows.append([f"{P['regime']} {lab(P)}", name, n_(v["errors"]), n_(v["errors_ref"]), f"{v['excess']:+,d}",
                          ci(v["excess_ci95"]), g(v["ratio"]) if P["compare_ok"] else "-",
                          f"{v['a_wrong_ref_right']:,} / {v['a_right_ref_wrong']:,}",
-                         g(v.get("mean_flags_left")), g(v.get("mean_cycles_engaged")),
-                         pct(v.get("weight_equals_mwpm_share"), 2)])
+                         g(v.get("mean_flags_left")), g(v.get("mean_cycles_engaged"))])
     T.append(table(["point", "variant", "errors", "MWPM errors", "excess", "95% interval", "ratio to MWPM",
-                    "wrong where MWPM right / right where MWPM wrong", "mean flags left", "mean cycles",
-                    "total weight = MWPM's"], rows))
+                    "wrong where MWPM right / right where MWPM wrong", "mean flags left", "mean cycles"], rows))
     if R.get("chain"):
         rows = []
         for k, C in R["chain"].items():
@@ -295,13 +293,32 @@ def main():
             v = P["K2"][f"N{N}"]
             er = v.get("excess_removed", {})
             rows.append([lab(P), N, n_(v["errors"]), n_(v["errors_ref"]), f"{v['excess']:+,d}", ci(v["excess_ci95"]),
-                         g(v["ratio"]) if P["compare_ok"] else "-", pct(v["weight_equals_mwpm_share"], 2),
+                         g(v["ratio"]) if P["compare_ok"] else "-",
                          pct(er.get("point")) if er.get("point") is not None else "-",
-                         ci(er.get("ci95")) if er.get("ci95") else "-",
-                         pct(v.get("winner_is_not_plain_copy_share"), 2) if N > 1 else "-"])
+                         ci(er.get("ci95")) if er.get("ci95") else "-"])
+    T.append("(How often the winner's total weight equals MWPM's is in the supplementary table below; the main "
+             "pass compared weights with too tight a tolerance.)\n")
     T.append(table(["point", "N", "errors", "MWPM errors", "excess", "95% interval", "ratio to MWPM",
-                    "winner weight = MWPM's (blocks above 10 flags)", "excess removed", "95% interval",
-                    "winner is not the plain copy"], rows))
+                    "excess removed", "95% interval"], rows))
+    if R.get("extra"):
+        T.append("## Supplementary pass (fresh shots; weight comparisons with tolerance 1e-4; single-scan variant)\n")
+        rows = []
+        names = {"full": "full Promatch", "batch": "no rescan (all Step 2 candidates of a scan, then rescan)",
+                 "single_scan": "single scan only", "team2": "team of 2", "team4": "team of 4", "team8": "team of 8"}
+        for k, X in R["extra"].items():
+            for key, v in X["rows"].items():
+                vf = v.get("vs_full")
+                rows.append([f"{X['regime']} {lab(X)}", names[key], n_(X["shots"]), n_(v["errors"]), n_(v["errors_ref"]),
+                             g(v["ratio"]) if X["compare_ok"] else "-",
+                             (f"{vf['excess']:+,d} {ci(vf['excess_ci95'])}" if vf else "-"),
+                             (f"{vf['a_wrong_ref_right']:,} / {vf['a_right_ref_wrong']:,}" if vf else "-"),
+                             pct(v["weight_equals_mwpm_share"], 2),
+                             pct(v.get("winner_is_not_plain_copy_share"), 2) if key.startswith("team") else "-",
+                             n_(v.get("blocks_left_above_10_flags")) if "blocks_left_above_10_flags" in v else "-",
+                             g(v.get("mean_cycles"))])
+        T.append(table(["point", "decoder", "blocks", "errors", "MWPM errors", "ratio to MWPM",
+                        "minus full Promatch (95%)", "wrong only / full wrong only", "total weight = MWPM's",
+                        "winner is not the plain copy", "blocks left above 10 flags", "mean cycles"], rows))
     # ------------------------------------------------------------------------------------------ E / F
     if R.get("soft"):
         T.append("## Part E: misreads (true fault record)\n")
