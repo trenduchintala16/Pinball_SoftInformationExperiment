@@ -39,6 +39,7 @@ if [ "$STEP" = all ]; then
       nice "$PY" -W ignore promatch_study/a3_compare.py "$F" --out artifacts/phase10/gates/a3_d$d.json \
         > logs/phase10/a3_d$d.log 2>&1
     done
+    nice "$PY" promatch_study/a4_latency.py > logs/phase10/a4_latency.log 2>&1   # latency per bucket (A4)
   fi
   # -- graph equivalence with upstream, A5 (cap never reached = MWPM exactly) ------------------------------
   nice "$PY" -W ignore promatch_study/gates.py > logs/phase10/gates.log 2>&1
@@ -50,6 +51,9 @@ if [ "$STEP" = all ]; then
   bash promatch_study/run_soft.sh > logs/phase10/run_soft.out 2>&1
   # -- supplementary pass: weight comparisons with a sound tolerance, strict single-scan variant ----------
   bash promatch_study/run_extra.sh > logs/phase10/run_extra.out 2>&1
+  # -- diagnostic: which blocks the extra errors come from -------------------------------------------------
+  nice "$PY" -W ignore promatch_study/anatomy.py -d 11 -p 0.001 --chunks 400 --workers "$W" \
+    > logs/phase10/anatomy_d11.log 2>&1
 fi
 
 nice "$PY" -W ignore promatch_study/summarize.py 2>&1 | tee logs/phase10/summarize.log

@@ -519,6 +519,28 @@ def main():
             except Exception as e:      # noqa: BLE001
                 res["D2_static"][pname(regime, d, p)] = {"error": repr(e)}
     res["D3_logic_area_per_10000_gates_mm2"] = {k: 1e4 * a * 1e-6 for k, a in GATE_AREA.items()}
+    # small diagnostics
+    res["anatomy"] = {}
+    for fn in sorted(glob.glob(path.join(ART, "anatomy", "*.json"))):
+        a = json.load(open(fn))
+        rows = {}
+        for tag in ("full", "no_rescan"):
+            b, f = a[tag + "/blocks_by_deepest_step"], a[tag + "/failures_by_deepest_step"]
+            rows[tag] = {"failures": a[tag + "/failures"],
+                         "by_deepest_step": {st: {"blocks": b[i], "share_of_blocks": b[i] / a["engaged"],
+                                                  "failures": f[i],
+                                                  "share_of_failures": f[i] / max(a[tag + "/failures"], 1),
+                                                  "failures_per_block": f[i] / b[i] if b[i] else None}
+                                             for i, st in enumerate(a["steps"])},
+                         "failures_with_stranded_flag_at_start_share": a[tag + "/failures_with_stranded_flag_at_start"] / max(a[tag + "/failures"], 1),
+                         "blocks_with_stranded_flag_at_start_share": a[tag + "/blocks_with_stranded_flag_at_start"] / a["engaged"],
+                         "failures_boundary_used_share": a[tag + "/failures_boundary_used"] / max(a[tag + "/failures"], 1),
+                         "blocks_boundary_used_share": a[tag + "/blocks_boundary_used"] / a["engaged"]}
+        res["anatomy"][path.basename(fn)[:-5]] = {"shots": a["shots"], "blocks_above_10_flags": a["engaged"],
+                                                  "failures_in_both": a["failures_in_both"], **rows}
+    fn = path.join(ART, "gates", "a4_latency_by_bucket.json")
+    if path.exists(fn):
+        res["A"]["a4_latency_by_bucket"] = json.load(open(fn))
     res["extra"] = {}
     for regime, lst in (("our", OUR), ("paper", PAPER)):
         for d, p in lst:

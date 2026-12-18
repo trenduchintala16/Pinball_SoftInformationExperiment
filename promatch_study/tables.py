@@ -300,6 +300,16 @@ def main():
              "pass compared weights with too tight a tolerance.)\n")
     T.append(table(["point", "N", "errors", "MWPM errors", "excess", "95% interval", "ratio to MWPM",
                     "excess removed", "95% interval"], rows))
+    if R.get("anatomy"):
+        T.append("## Where Promatch's extra errors come from (diagnostic)\n")
+        rows = []
+        for k, a in R["anatomy"].items():
+            for tag in ("full", "no_rescan"):
+                for st, v in a[tag]["by_deepest_step"].items():
+                    rows.append([k, tag, st, n_(v["blocks"]), pct(v["share_of_blocks"], 3), n_(v["failures"]),
+                                 pct(v["share_of_failures"]), g(v["failures_per_block"])])
+        T.append(table(["point", "variant", "deepest step used", "blocks", "share of blocks", "failures",
+                        "share of failures", "failures per block"], rows))
     if R.get("extra"):
         T.append("## Supplementary pass (fresh shots; weight comparisons with tolerance 1e-4; single-scan variant)\n")
         rows = []
