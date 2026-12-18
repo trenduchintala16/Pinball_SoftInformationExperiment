@@ -1,0 +1,65 @@
+{
+ "d": 5,
+ "chunks": 20,
+ "shots": 100000,
+ "per_f": {
+  "0": {
+   "n_errors_phase9_worker": {
+    "H": 72,
+    "S_full": 46,
+    "S_q1": 48
+   },
+   "n_errors_new_worker": {
+    "H": 72,
+    "S_full": 46,
+    "S_q1": 48
+   },
+   "identical_sets": {
+    "H": true,
+    "S_full": true,
+    "S_q1": true
+   },
+   "identical_joint_patterns_per_chunk": true,
+   "x_misreads_equal": true
+  },
+  "0.5": {
+   "n_errors_phase9_worker": {
+    "H": 72,
+    "S_full": 57,
+    "S_q1": 60
+   },
+   "n_errors_new_worker": {
+    "H": 72,
+    "S_full": 57,
+    "S_q1": 60
+   },
+   "identical_sets": {
+    "H": true,
+    "S_full": true,
+    "S_q1": true
+   },
+   "identical_joint_patterns_per_chunk": true,
+   "x_misreads_equal": true
+  },
+  "0.85": {
+   "n_errors_phase9_worker": {
+    "H": 72,
+    "S_full": 70,
+    "S_q1": 69
+   },
+   "n_errors_new_worker": {
+    "H": 72,
+    "S_full": 70,
+    "S_q1": 69
+   },
+   "identical_sets": {
+    "H": true,
+    "S_full": true,
+    "S_q1": true
+   },
+   "identical_joint_patterns_per_chunk": true,
+   "x_misreads_equal": true
+  }
+ },
+ "pass": true
+}
