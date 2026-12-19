@@ -1,0 +1,1205 @@
+{
+ "hits": 66,
+ "misses": 34,
+ "not_scored": 0,
+ "rows": [
+  {
+   "part": "A",
+   "prediction": "A3 identical pre-match set vs upstream (upstream-order mode)",
+   "predicted": 0.995,
+   "range": [
+    0.99,
+    1.0
+   ],
+   "result": 1.0,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "A",
+   "prediction": "A3 identical logical outcome vs upstream",
+   "predicted": 0.9999,
+   "range": [
+    0.999,
+    1.0
+   ],
+   "result": 0.9999974070290257,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "A",
+   "prediction": "A4 Step-1-only share, d=11, p=1e-4, direct sampling",
+   "predicted": 0.997,
+   "range": [
+    0.994,
+    0.999
+   ],
+   "result": 0.9947906231216189,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "A",
+   "prediction": "A4 mean latency in ns, d=11, prompt cycle definition",
+   "predicted": 30,
+   "range": [
+    22,
+    42
+   ],
+   "result": 29.49495759032926,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "A",
+   "prediction": "A4 Step-1-only share, d=13, p=1e-4, direct sampling",
+   "predicted": 0.996,
+   "range": [
+    0.993,
+    0.9985
+   ],
+   "result": 0.9984925494590521,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "A",
+   "prediction": "A4 mean latency in ns, d=13, prompt cycle definition",
+   "predicted": 30,
+   "range": [
+    22,
+    42
+   ],
+   "result": 28.092848281106175,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "A",
+   "prediction": "A4 Step 1 gate",
+   "predicted": "pass for d = 11, marginal for d = 13",
+   "range": null,
+   "result": "d=11 pass, d=13 pass",
+   "hit": true,
+   "note": "d=13 predicted marginal, it passed clearly"
+  },
+  {
+   "part": "A",
+   "prediction": "A4 flags after predecoding at most 10 in every block",
+   "predicted": true,
+   "range": null,
+   "result": true,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "A",
+   "prediction": "A4 latency gate passes with the prompt's cycle definition",
+   "predicted": false,
+   "range": null,
+   "result": false,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "A",
+   "prediction": "A5 cap never reached equals MWPM exactly",
+   "predicted": true,
+   "range": null,
+   "result": true,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "A",
+   "prediction": "A4 Table 2 reproduced",
+   "predicted": false,
+   "range": null,
+   "result": false,
+   "hit": true,
+   "note": "not attempted: needs 1e8 shots per bucket"
+  },
+  {
+   "part": "C1",
+   "prediction": "mean flags per block, d=7, p=0.0003",
+   "predicted": 1.1,
+   "range": [
+    0.8250000000000001,
+    1.375
+   ],
+   "result": 1.6294789840142097,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "C1",
+   "prediction": "mean flags per block, d=7, p=0.0005",
+   "predicted": 1.8,
+   "range": [
+    1.35,
+    2.25
+   ],
+   "result": 2.700786009114583,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "C1",
+   "prediction": "mean flags per block, d=7, p=0.001",
+   "predicted": 3.5,
+   "range": [
+    2.625,
+    4.375
+   ],
+   "result": 5.330767845303868,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "C1",
+   "prediction": "mean flags per block, d=9, p=0.0003",
+   "predicted": 2.3,
+   "range": [
+    1.7249999999999999,
+    2.875
+   ],
+   "result": 3.4819689560671665,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "C1",
+   "prediction": "mean flags per block, d=9, p=0.0005",
+   "predicted": 3.8,
+   "range": [
+    2.8499999999999996,
+    4.75
+   ],
+   "result": 5.771290969530702,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "C1",
+   "prediction": "mean flags per block, d=9, p=0.001",
+   "predicted": 7.3,
+   "range": [
+    5.475,
+    9.125
+   ],
+   "result": 11.38363032051282,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "C1",
+   "prediction": "mean flags per block, d=11, p=0.0003",
+   "predicted": 4.1,
+   "range": [
+    3.0749999999999997,
+    5.125
+   ],
+   "result": 6.3714268570210955,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "C1",
+   "prediction": "mean flags per block, d=11, p=0.0005",
+   "predicted": 6.8,
+   "range": [
+    5.1,
+    8.5
+   ],
+   "result": 10.559322584577114,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "C1",
+   "prediction": "mean flags per block, d=11, p=0.001",
+   "predicted": 13.0,
+   "range": [
+    9.75,
+    16.25
+   ],
+   "result": 20.825112236862502,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "C1",
+   "prediction": "mean flags per block, d=13, p=0.001",
+   "predicted": 21.0,
+   "range": [
+    15.75,
+    26.25
+   ],
+   "result": 34.40140553271028,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "C1",
+   "prediction": "share of blocks above 10 flags, d=7, p=1e-3",
+   "predicted": 0.007,
+   "range": [
+    0.002,
+    0.02
+   ],
+   "result": 0.05725337016574586,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "C1",
+   "prediction": "share of blocks above 10 flags, d=9, p=1e-3",
+   "predicted": 0.15,
+   "range": [
+    0.08,
+    0.25
+   ],
+   "result": 0.538722483974359,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "C1",
+   "prediction": "share of blocks above 10 flags, d=11, p=1e-3",
+   "predicted": 0.73,
+   "range": [
+    0.6,
+    0.85
+   ],
+   "result": 0.9595108200279027,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "C1",
+   "prediction": "share of blocks above 10 flags, d=13, p=1e-3",
+   "predicted": 0.99,
+   "range": [
+    0.97,
+    1.0
+   ],
+   "result": 0.9996756971962617,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "C1",
+   "prediction": "mean cycles per block (all blocks), cap 10, d=9, p=1e-3",
+   "predicted": 1.5,
+   "range": [
+    0.7,
+    4
+   ],
+   "result": 6.368779551282051,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "C1",
+   "prediction": "mean cycles per block (all blocks), cap 10, d=11, p=1e-3",
+   "predicted": 12,
+   "range": [
+    6,
+    25
+   ],
+   "result": 18.55663061230817,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "C1",
+   "prediction": "99th percentile cycles, d=11",
+   "predicted": 60,
+   "range": [
+    30,
+    120
+   ],
+   "result": 97,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "C1",
+   "prediction": "99.99th percentile cycles, d=11",
+   "predicted": 250,
+   "range": [
+    120,
+    500
+   ],
+   "result": 260,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "C1",
+   "prediction": "largest cycle count seen, d=11",
+   "predicted": 800,
+   "range": [
+    300,
+    3000
+   ],
+   "result": 716,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "C1",
+   "prediction": "mean cycles per block (all blocks), cap 10, d=13, p=1e-3",
+   "predicted": 35,
+   "range": [
+    18,
+    70
+   ],
+   "result": 40.88750450841121,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "C1",
+   "prediction": "99th percentile cycles, d=13",
+   "predicted": 150,
+   "range": [
+    75,
+    300
+   ],
+   "result": 192,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "C1",
+   "prediction": "99.99th percentile cycles, d=13",
+   "predicted": 500,
+   "range": [
+    250,
+    1000
+   ],
+   "result": 451,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "C1",
+   "prediction": "largest cycle count seen, d=13",
+   "predicted": 1500,
+   "range": [
+    500,
+    5000
+   ],
+   "result": 1128,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "C1",
+   "prediction": "paper regime share above 10 flags, d11_p1e-4",
+   "predicted": 3e-05,
+   "range": [
+    5e-06,
+    0.0002
+   ],
+   "result": 3.142947103274559e-05,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "C1",
+   "prediction": "paper regime share above 10 flags, d13_p1e-4",
+   "predicted": 0.0003,
+   "range": [
+    5e-05,
+    0.002
+   ],
+   "result": 0.000503262839879154,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "C1",
+   "prediction": "paper regime share above 10 flags, d11_p5e-4",
+   "predicted": 0.04,
+   "range": [
+    0.01,
+    0.15
+   ],
+   "result": 0.07348003453689168,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "C1",
+   "prediction": "paper regime share above 10 flags, d13_p5e-4",
+   "predicted": 0.3,
+   "range": [
+    0.12,
+    0.55
+   ],
+   "result": 0.3565391403286978,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "C2",
+   "prediction": "errors / MWPM, cap 10, no cycle limit, d7, p=1e-3",
+   "predicted": 1.0,
+   "range": [
+    0.98,
+    1.05
+   ],
+   "result": 1.207142857142857,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "C2",
+   "prediction": "errors / MWPM, cap 10, no cycle limit, d9, p=1e-3",
+   "predicted": 1.3,
+   "range": [
+    1.05,
+    2.0
+   ],
+   "result": 3.442953020134228,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "C2",
+   "prediction": "errors / MWPM, cap 10, no cycle limit, d11, p=1e-3",
+   "predicted": 3.0,
+   "range": [
+    1.5,
+    8
+   ],
+   "result": 12.931034482758621,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "C2",
+   "prediction": "errors / MWPM, cap 10, no cycle limit, d13, p=1e-3",
+   "predicted": 20,
+   "range": [
+    5,
+    100
+   ],
+   "result": 37.27215189873418,
+   "hit": true,
+   "note": "MWPM has fewer than 200 errors here"
+  },
+  {
+   "part": "C2",
+   "prediction": "errors / MWPM, cap6, no cycle limit, d=11, p=1e-3",
+   "predicted": 6,
+   "range": [
+    2.5,
+    20
+   ],
+   "result": 34.15862068965517,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "C2",
+   "prediction": "errors / MWPM, cap10, no cycle limit, d=11, p=1e-3",
+   "predicted": 3,
+   "range": [
+    1.5,
+    8
+   ],
+   "result": 12.931034482758621,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "C2",
+   "prediction": "errors / MWPM, cap12, no cycle limit, d=11, p=1e-3",
+   "predicted": 2.2,
+   "range": [
+    1.2,
+    5
+   ],
+   "result": 8.881773399014778,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "C2",
+   "prediction": "errors / MWPM, cap14, no cycle limit, d=11, p=1e-3",
+   "predicted": 1.6,
+   "range": [
+    1.1,
+    3.5
+   ],
+   "result": 5.983251231527094,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "C2",
+   "prediction": "errors / MWPM, cap16, no cycle limit, d=11, p=1e-3",
+   "predicted": 1.3,
+   "range": [
+    1.02,
+    2.5
+   ],
+   "result": 4.124137931034483,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "C2",
+   "prediction": "error rate with timeouts, cap 10, 240 cycles, d=11, p=1e-3",
+   "predicted": 0.00013,
+   "range": [
+    1.5e-05,
+    0.001
+   ],
+   "result": 0.00020390327081072702,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "C2",
+   "prediction": "share over budget at 1,000 cycles, cap 10, d=11, p=1e-3",
+   "predicted": 0,
+   "range": [
+    0,
+    1e-07
+   ],
+   "result": 0.0,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "C2",
+   "prediction": "share over budget at 240 cycles, cap 10, d=9, p=1e-3",
+   "predicted": 1e-06,
+   "range": [
+    0,
+    2e-05
+   ],
+   "result": 2.355769230769231e-06,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "C2",
+   "prediction": "share over budget at 240 cycles, cap 10, d=11, p=1e-3",
+   "predicted": 0.00012,
+   "range": [
+    1e-05,
+    0.001
+   ],
+   "result": 0.00016397457758487056,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "C2",
+   "prediction": "share over budget at 240 cycles, cap 10, d=13, p=1e-3",
+   "predicted": 0.002,
+   "range": [
+    0.0002,
+    0.02
+   ],
+   "result": 0.0038914168224299067,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "C2",
+   "prediction": "errors without timeouts fall as the cap rises (points with enough errors)",
+   "predicted": true,
+   "range": null,
+   "result": true,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "C3",
+   "prediction": "best cap, FPGA 250 MHz, d=11, p=1e-3",
+   "predicted": 10,
+   "range": null,
+   "result": 6,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "C3",
+   "prediction": "best cap, SFQ 20 GHz, d=11, p=1e-3",
+   "predicted": 14,
+   "range": null,
+   "result": 14,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "C3",
+   "prediction": "best cap, SFQ 50 GHz, d=11, p=1e-3",
+   "predicted": 14,
+   "range": null,
+   "result": 14,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "C3",
+   "prediction": "best cap, SFQ 90 GHz library, d=11, p=1e-3",
+   "predicted": 14,
+   "range": null,
+   "result": 14,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "C3",
+   "prediction": "cap 16 fits at 90 GHz",
+   "predicted": false,
+   "range": null,
+   "result": false,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "C3",
+   "prediction": "errors / MWPM at the best cap, FPGA, d=11, p=1e-3",
+   "predicted": 300,
+   "range": [
+    5,
+    2000
+   ],
+   "result": 112.43251231527094,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "C3",
+   "prediction": "errors / MWPM at the best cap, 90 GHz, d=11, p=1e-3",
+   "predicted": 1.6,
+   "range": [
+    1.1,
+    3.5
+   ],
+   "result": 5.983251231527094,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "C4",
+   "prediction": "verdict",
+   "predicted": "speed matters",
+   "range": null,
+   "result": "speed matters",
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "C4",
+   "prediction": "factor from FPGA to 90 GHz at d=11, p=1e-3 (best cap, matcher time included)",
+   "predicted": 50,
+   "range": [
+    3,
+    1000
+   ],
+   "result": 18.79120698172238,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "D",
+   "prediction": "D1 total bits with path table, d=11",
+   "predicted": 1080000.0,
+   "range": [
+    1040000.0,
+    1300000.0
+   ],
+   "result": 1070407,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "D",
+   "prediction": "D1 total bits without path table, d=11",
+   "predicted": 40000.0,
+   "range": [
+    15000.0,
+    120000.0
+   ],
+   "result": 33607,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "D",
+   "prediction": "D1 total bits with path table, d=13",
+   "predicted": 2840000.0,
+   "range": [
+    2770000.0,
+    3300000.0
+   ],
+   "result": 2822180,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "D",
+   "prediction": "D1 total bits without path table, d=13",
+   "predicted": 65000.0,
+   "range": [
+    25000.0,
+    200000.0
+   ],
+   "result": 56228,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "D",
+   "prediction": "D1 path table share of bits, d=11",
+   "predicted": 0.97,
+   "range": [
+    0.9,
+    0.995
+   ],
+   "result": 0.9686035311801959,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "D",
+   "prediction": "D2 change in logical errors with the estimate (d=11, p=1e-3)",
+   "predicted": "none resolved",
+   "range": null,
+   "result": "+348, 95% [307, 392]",
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "D",
+   "prediction": "D2 estimate agrees with table, share of pairs (d=11)",
+   "predicted": 0.97,
+   "range": [
+    0.9,
+    0.998
+   ],
+   "result": 0.7759967547519703,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "D",
+   "prediction": "D3 area mm2, d=13, with path table, dense",
+   "predicted": 6.8,
+   "range": [
+    6.5,
+    8
+   ],
+   "result": 6.773231999999999,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "D",
+   "prediction": "D3 area mm2, d=13, with path table, standard",
+   "predicted": 1770,
+   "range": [
+    1700,
+    2100
+   ],
+   "result": 1763.8625,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "D",
+   "prediction": "D3 area mm2, d=13, without path table, dense",
+   "predicted": 0.16,
+   "range": [
+    0.05,
+    0.5
+   ],
+   "result": 0.1349472,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "D",
+   "prediction": "D3 area mm2, d=13, without path table, standard",
+   "predicted": 41,
+   "range": [
+    15,
+    130
+   ],
+   "result": 35.1425,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "B",
+   "prediction": "errors / MWPM, full_promatch, d=11, p=1e-3",
+   "predicted": 3,
+   "range": [
+    1.5,
+    8
+   ],
+   "result": 12.931034482758621,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "B",
+   "prediction": "errors / MWPM, no_stranded_flag_rule, d=11, p=1e-3",
+   "predicted": 20,
+   "range": [
+    5,
+    100
+   ],
+   "result": 71.17241379310344,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "B",
+   "prediction": "errors / MWPM, no_rescan, d=11, p=1e-3",
+   "predicted": 4,
+   "range": [
+    1.5,
+    12
+   ],
+   "result": 9.579310344827586,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "B",
+   "prediction": "errors / MWPM, no_early_stop, d=11, p=1e-3",
+   "predicted": 30,
+   "range": [
+    8,
+    150
+   ],
+   "result": 42.132019704433496,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "B",
+   "prediction": "errors / MWPM, phase 5 partial forwarding, d=11, p=1e-3 (chain-run shots)",
+   "predicted": 180,
+   "range": [
+    120,
+    260
+   ],
+   "result": 200.66533864541833,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "B",
+   "prediction": "order, most harmful first",
+   "predicted": "phase5_partial_forwarding > no_early_stop > no_stranded_flag_rule > no_rescan > full_promatch",
+   "range": null,
+   "result": "phase5_partial_forwarding > no_stranded_flag_rule > no_early_stop > full_promatch > no_rescan",
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "B",
+   "prediction": "rule that carries the safety (d=11, p=1e-3)",
+   "predicted": "early stop first, stranded-flag rule second, rescan least",
+   "range": null,
+   "result": "stranded-flag rule first; removing the rescan does not raise errors",
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "K1",
+   "prediction": "share resolved by Pinball, d=11, p=1e-3",
+   "predicted": 0.71,
+   "range": [
+    0.69,
+    0.73
+   ],
+   "result": 0.7067957576924929,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "K1",
+   "prediction": "share of blocks where Promatch predecodes in the chain",
+   "predicted": 0.25,
+   "range": [
+    0.17,
+    0.29
+   ],
+   "result": 0.28952192179900804,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "K1",
+   "prediction": "chain errors / Promatch-alone errors",
+   "predicted": 0.9,
+   "range": [
+    0.7,
+    1.02
+   ],
+   "result": 0.9797356828193833,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "K1",
+   "prediction": "chain errors / Pinball-then-MWPM errors",
+   "predicted": 2.7,
+   "range": [
+    1.4,
+    8
+   ],
+   "result": 13.290836653386455,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "K1",
+   "prediction": "mean cycles of blocks reaching Promatch / mean over blocks Promatch alone acts on",
+   "predicted": 1.3,
+   "range": [
+    1.05,
+    2.0
+   ],
+   "result": 1.312521647852515,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "K2",
+   "prediction": "share of excess errors removed by a team of 8, d=11, p=1e-3",
+   "predicted": 0.4,
+   "range": [
+    0.1,
+    0.7
+   ],
+   "result": 0.26300578034682076,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "K2",
+   "prediction": "winner weight equals MWPM's, N=1 (blocks above 10 flags)",
+   "predicted": 0.97,
+   "range": [
+    0.9,
+    0.995
+   ],
+   "result": 0.9925380755555856,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "K2",
+   "prediction": "winner weight equals MWPM's, N=8",
+   "predicted": 0.99,
+   "range": [
+    0.95,
+    0.999
+   ],
+   "result": 0.9965788066067727,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "E",
+   "prediction": "E1 stranded flags at start with a misread path",
+   "predicted": 0.35,
+   "range": [
+    0.2,
+    0.55
+   ],
+   "result": 0.2792349946069282,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "E",
+   "prediction": "E1 Step 3 uses with a misread path",
+   "predicted": 0.4,
+   "range": [
+    0.2,
+    0.6
+   ],
+   "result": 0.41161704611792177,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "E",
+   "prediction": "E1 Step 4 uses with a misread path",
+   "predicted": 0.2,
+   "range": [
+    0.08,
+    0.4
+   ],
+   "result": 0.1248780487804878,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "E",
+   "prediction": "E1 Promatch failures with a misread path (at a stranded or Step 3/4 flag)",
+   "predicted": 0.25,
+   "range": [
+    0.1,
+    0.5
+   ],
+   "result": 0.29651293588301464,
+   "hit": true,
+   "note": "anywhere in the block: 0.422"
+  },
+  {
+   "part": "E",
+   "prediction": "E2 oracle cut in excess errors, d=11, p=1e-3",
+   "predicted": 0.3,
+   "range": [
+    0.1,
+    0.5
+   ],
+   "result": 0.29877626414223046,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "E",
+   "prediction": "E2 oracle change in Step 3 uses",
+   "predicted": -0.35,
+   "range": [
+    -0.6,
+    -0.15
+   ],
+   "result": -0.8095154699357852,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "E",
+   "prediction": "E2 oracle change in Step 4 uses",
+   "predicted": -0.2,
+   "range": [
+    -0.45,
+    -0.05
+   ],
+   "result": -0.624390243902439,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "E",
+   "prediction": "E2 oracle change in mean cycles",
+   "predicted": 0.03,
+   "range": [
+    -0.05,
+    0.15
+   ],
+   "result": 0.005063507257526467,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "E",
+   "prediction": "E3 stop rule passes",
+   "predicted": true,
+   "range": null,
+   "result": true,
+   "hit": true,
+   "note": ""
+  },
+  {
+   "part": "F",
+   "prediction": "share of oracle gain kept, model f_hard = 0",
+   "predicted": 0.6,
+   "range": [
+    0.35,
+    0.85
+   ],
+   "result": 1.0046367851622875,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "F",
+   "prediction": "share of oracle gain kept, model f_hard = 0.5",
+   "predicted": 0.3,
+   "range": [
+    0.12,
+    0.5
+   ],
+   "result": 0.5425038639876353,
+   "hit": false,
+   "note": ""
+  },
+  {
+   "part": "F",
+   "prediction": "share of oracle gain kept, model f_hard = 0.85",
+   "predicted": 0.08,
+   "range": [
+    -0.05,
+    0.2
+   ],
+   "result": 0.12287480680061824,
+   "hit": true,
+   "note": ""
+  }
+ ],
+ "by_part": {
+  "A": {
+   "hits": 11,
+   "misses": 0
+  },
+  "C1": {
+   "hits": 13,
+   "misses": 14
+  },
+  "C2": {
+   "hits": 7,
+   "misses": 8
+  },
+  "C3": {
+   "hits": 5,
+   "misses": 2
+  },
+  "C4": {
+   "hits": 2,
+   "misses": 0
+  },
+  "D": {
+   "hits": 9,
+   "misses": 2
+  },
+  "B": {
+   "hits": 4,
+   "misses": 3
+  },
+  "K1": {
+   "hits": 4,
+   "misses": 1
+  },
+  "K2": {
+   "hits": 3,
+   "misses": 0
+  },
+  "E": {
+   "hits": 7,
+   "misses": 2
+  },
+  "F": {
+   "hits": 1,
+   "misses": 2
+  }
+ }
+}

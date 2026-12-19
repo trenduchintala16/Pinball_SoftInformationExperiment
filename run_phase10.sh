@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Phase 10 (Promatch study): reruns everything. Finished points are skipped (delete artifacts/phase10/{main,
-# chain,soft}/<point>.json to redo one). About 6.5 hours on 46 cores. Everything runs under nice.
+# chain,soft,extra}/<point>.json to redo one). About 8 hours on 46 cores. Everything runs under nice.
 #
 #   ./run_phase10.sh            all steps
 #   ./run_phase10.sh summary    only the summary, tables and figures from the stored results
@@ -58,4 +58,5 @@ fi
 
 nice "$PY" -W ignore promatch_study/summarize.py 2>&1 | tee logs/phase10/summarize.log
 nice "$PY" -W ignore promatch_study/tables.py 2>&1 | tee -a logs/phase10/summarize.log
+nice "$PY" -W ignore promatch_study/score.py 2>&1 | tee -a logs/phase10/summarize.log
 nice "$PY" -W ignore promatch_study/figures.py 2>&1 | tee -a logs/phase10/summarize.log

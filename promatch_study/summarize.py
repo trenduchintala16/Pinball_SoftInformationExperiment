@@ -611,6 +611,19 @@ def main():
     cuts = {k: v["E2_oracle_cut_in_excess_errors"]["point"] for k, v in res["soft"].items()}
     res["E3"] = {"oracle_cut_by_point": cuts,
                  "passes": bool(any(c is not None and c >= 0.2 for c in cuts.values())) if cuts else None}
+    # compute actually used (46 worker processes per run)
+    def hours(folder):
+        return sum(json.load(open(f))["seconds"] for f in glob.glob(path.join(ART, folder, "*.json"))) * 46 / 3600
+    comp = {k: round(hours(k), 1) for k in ("main", "chain", "soft", "extra")}
+    comp["soft_first_run_lost_to_bug_estimate"] = 20
+    comp["gates_upstream_diagnostics_estimate"] = 4
+    comp["total_core_hours"] = round(sum(comp.values()))
+    comp["wall_clock_hours"] = 9
+    res["compute_core_hours"] = comp
+    res["blocks_compared_with_upstream_A3"] = sum(res["A"][k]["blocks_with_more_than_10_flags"]
+                                                  for k in ("a3_d11", "a3_d13") if k in res["A"])
+    res["context_from_earlier_phases"] = {"share_of_misreads_that_look_confident_on_the_real_device": 0.85,
+                                          "source": "phases 8, 9 and 9b (RESULTS.md)"}
     with open(path.join(ART, "results.json"), "w") as f:
         json.dump(res, f, indent=1, default=lambda o: o.item() if hasattr(o, "item") else str(o))
     print("wrote results.json")

@@ -144,6 +144,7 @@ def fig3(R):
             ys.append(y)
             labs.append(lab)
         ax.axvline(1, color=INK2, linestyle="--", linewidth=1.2)
+        ax.text(1.06, -0.5, "MWPM", color=INK2, fontsize=8, va="bottom")
         ax.set_xscale("log")
         ax.set_yticks(ys)
         ax.set_yticklabels(labs)

@@ -2995,3 +2995,510 @@ error; it does not yet pin the device's number down.
 
 Compute: sweep 42 core-hours, variant A 27, gates, part B and the extra point about 3; 72 core-hours in
 about 2 hours of wall time, at nice priority on at most 48 processes.
+
+# Phase 10: what limits a Promatch-style predecoder (speed, state, accuracy), soft information, chaining (branch `promatch-study`)
+
+Code: `promatch_study/` (nothing from phases 1 to 9 and nothing upstream was modified). Results:
+`artifacts/phase10/` (`results.json` has every number below; `tables.md` has the full tables; `score.md` the
+predictions against results). Rerun: `./run_phase10.sh`. Predictions were committed before any phase 10 code
+or run (`artifacts/phase10/predictions.json`, commit f9d1651).
+
+**Bottom line.** For a superconducting (SFQ) implementation, accuracy is the limit that bites first, not
+speed and not state. At p = 1e-3 Promatch needs tens of cycles per block (at most 1,128 seen), so any clock
+from about 1 GHz removes every timeout; its state is 1.07 Mbit at d = 11, almost all of it one look-up table
+that can be dropped for 3% more errors. But Promatch followed by an exact matcher makes 12.9 times MWPM's
+logical errors at d = 11, p = 1e-3 with the paper's cap of 10 (3.4 times at d = 9, 1.2 times at d = 7), and
+6.0 times at cap 14, the largest whose exact matcher fits in the time budget under our timing model. On the
+paper's 250 MHz FPGA speed does bite first at d = 11 and 13. Readout confidence removes up to 30% of the
+excess errors (about 4% when nine misreads in ten give no warning, close to the real device); a team of 8 copies removes 26%; putting
+Pinball in front removes 2%.
+
+| limit | measured (d = 11, p = 1e-3 unless stated) | where it bites |
+|---|---|---|
+| speed | mean 19 cycles per block, 99.99th percentile 262, max 716 (d = 13: 41 / 451 / 1,128). At 240 cycles 0.016% of blocks are over budget (d = 13: 0.39%), 5 times more errors; at 1,000 cycles none | first on the 250 MHz FPGA at d = 11 and 13; not at 1 GHz and above |
+| state | 1.07 Mbit (d = 13: 2.82 Mbit), 97% to 98% in the Step 3 path table; 2.6 mm^2 with a dense cell, 669 mm^2 with standard cells; 0.08 or 21 mm^2 without the table, at 2.7% more errors | only with standard SFQ cells and the path table kept |
+| accuracy | 12.9x MWPM at cap 10, 6.0x at cap 14, at any cycle budget from 1,000 up | first at every SFQ clock rate, at every point where most blocks have more than 10 flags |
+
+**Terms.** *Flag* = detection event. *Block* = one memory experiment of d rounds. *Promatch* (Alavisamani et
+al., ASPLOS 2024) = a predecoder that pairs up neighbouring flags, most reliable pairs first, and stops as
+soon as at most *cap* flags are left (10 in the paper); the leftover flags go to an *exact matcher* (here
+PyMatching on the leftover flags, standing in for Astrea). *Subgraph* = the flags of a block, with an edge
+wherever two flags are neighbours in the decoding graph. *Stranded flag* = a flag with no flagged
+neighbour. *Step 1* pairs two flags that have only each other as neighbours; *Step 2* pairs two neighbours
+if that strands no third flag; *Step 3* pairs a stranded flag with the nearest other flag using a table of
+path lengths; *Step 4* pairs neighbours even if that strands a flag. *Cycle* = one subgraph edge examined;
+one scan over the subgraph costs one cycle per edge (in a Step 3 scan: the larger of the number of edges
+and the number of stranded-flag-to-flag paths). *MWPM* = PyMatching on the whole untouched block.
+*Excess errors* = logical errors of a decoder minus MWPM's on the same blocks. *Ratio* = errors divided by
+MWPM's errors on the same blocks.
+
+**Setup.** Only the check type that can flip the logical observable is decoded: X-check detectors of the
+memory-X experiment in our regime (SI1000 noise, `utils.generate_stim_circuit`), Z-check detectors of stim's
+`rotated_memory_z` in the paper regime (the same uniform noise p on every gate, reset, readout and idle
+step, as the upstream code uses). Blocks are sampled from the detector error model, as in earlier phases.
+Every decoder sees the same blocks. Intervals are 95% from a paired bootstrap over blocks. Error-rate
+comparisons are stated only where MWPM has at least 200 logical errors; other points are marked
+"operational". The per-block Promatch loop is C++ (`promatch_study/core/promatch_core.cpp`), about 10,000
+blocks per second per core at d = 11, p = 1e-3 with all sixteen decoder variants.
+
+Figures (`artifacts/phase10/plots/`): `fig1_error_vs_budget.png` (error rate against cycle budget, one
+line per cap), `fig2_cycles_per_block.png` (cycles per block against error rate and distance),
+`fig3_partB_variants.png` (Part B), `fig4_team_size.png` (error rate against team size).
+
+## Part A: gates
+
+| gate | result |
+|---|---|
+| A2 boundary | Upstream adds the boundary as one extra vertex of the subgraph whenever the number of flags is odd, so one flag per block can be pre-matched to the boundary. Followed. A variant that leaves all boundary matches to the exact matcher differs little (d = 11, p = 1e-3: 12,524 errors against 13,125). |
+| A3 upstream builds and runs | yes (cmake and make, exit 0), unmodified, driven by a small added program that calls its own functions |
+| A3 shot by shot, our copy of upstream's control flow | 385,658 blocks above 10 flags at d = 11 and 366,108 at d = 13 (upstream's own sampler, 6 to 30 injected faults): pre-matched pairs, cycle counts on both of upstream's clocks, number of scans, deepest step and final cap identical in 100% of blocks; logical outcome identical in all but 1 block |
+| A3 shot by shot, Algorithm 1 as specified in the prompt | same pre-matched pairs as upstream in 85.3% (d = 11) and 92.4% (d = 13) of those blocks, same logical outcome in 99.83% and 99.995%, "Step 1 only" classification identical in 100%. On these (very noisy) blocks: 1,479 errors against upstream's 1,434 and MWPM's 207 at d = 11 |
+| graph | stim's standard `rotated_memory_z` circuit gives the same decoding graph as upstream's circuit (same 3,487 / 5,889 edges, probabilities equal to 1e-15) |
+| A4 Step 1 only, p = 1e-4 | **pass.** Direct sampling: 0.99479 at d = 11 (14,973 blocks above 10 flags out of 476 M; paper 0.9956) and 0.99849 at d = 13 (74,961 out of 149 M; paper 0.9983). With upstream's own estimator over fault-count buckets: 0.99503 and 0.99855. The share needing more than Step 1 is 1.18 and 0.89 times the paper's (tolerance fixed in advance: a factor 2.5) |
+| A4 flags after predecoding | **pass.** At most 10 in every block, every point |
+| A4 mean latency at 4 ns per cycle | **not reproduced, explained in part.** 29.5 ns (d = 11) and 28.1 ns (d = 13) with the prompt's cycle count; 41.5 and 40.1 ns with upstream's serial clock (3 extra cycles per scan); 24.9 and 24.6 ns with upstream's four-pipeline clock. Paper: 68.2 and 70.0 ns. Upstream's own code gives the same 41.5 / 24.9 ns when its buckets are weighted by their probability |
+| A4 Table 2 | not reproduced and not attempted: it needs about 1e8 blocks per bucket |
+| A5 | **pass.** With the cap set so high that Promatch never acts, outcomes and total weights equal MWPM's on every block (1.1 million blocks over six points) |
+
+**Why the latency differs.** A block just above 10 flags has about 7 edges, so one scan is about 7 cycles,
+28 ns. That is what a block with more than 10 flags typically looks like at p = 1e-4, and no way of counting
+cycles gets the average to 68 ns. Upstream simulates buckets with a fixed number k of injected faults; the
+mean latency grows with k and passes 68 ns only at k = 11 (serial clock) or k = 15 (four-pipeline clock) at
+d = 11, buckets with probability 5e-11 and 2e-16 (`gates/a4_latency_by_bucket.json`). So the paper's
+average seems to weight rare, heavy buckets far above their probability. This is a plausible reading, not a
+verified one; the gate was judged not to block the study because the algorithm itself matches upstream block
+by block.
+
+Upstream differs from Algorithm 1 in four ways (found by reading the code): it skips a candidate pair whose
+edge is unlikely compared with the other edges at its two flags; Step 3 pairs several stranded flags per
+scan and orders them by hop count; Steps 2.2 and 4.2 prefer low-degree flags; and the cap drops from 10 to 8
+and 6 as the cycle count passes 126 and 220. All numbers below use Algorithm 1 as specified; a column
+"upstream control flow" is our verified copy of upstream's logic, on the same blocks.
+
+## Part C: speed
+
+### C1. Flags and cycles per block (cap 10)
+
+| point | blocks | flags per block: mean / 99th / 99.99th / max | above 10 flags | cycles, blocks above 10 flags: mean / 99th / 99.99th / max |
+|---|---|---|---|---|
+| ours d = 7, p = 3e-4 | 1,126 M | 1.6 / 7 / 12 / 20 | 0.020% | 9.8 / 19 / 58 / 95 |
+| ours d = 7, p = 5e-4 | 154 M | 2.7 / 9 / 14 / 22 | 0.27% | 10.1 / 28 / 72 / 130 |
+| ours d = 7, p = 1e-3 | 18 M | 5.3 / 14 / 20 / 27 | 5.7% | 11.1 / 38 / 107 / 208 |
+| ours d = 9, p = 3e-4 | 1,894 M | 3.5 / 10 / 16 / 30 | 0.97% | 8.4 / 16 / 51 / 129 |
+| ours d = 9, p = 5e-4 | 1,713 M | 5.8 / 15 / 22 / 35 | 7.9% | 9.0 / 25 / 73 / 262 |
+| ours d = 9, p = 1e-3 | 62 M | 11.4 / 23 / 32 / 43 | 54% | 11.8 / 53 / 155 / 432 |
+| ours d = 11, p = 3e-4 | 235 M | 6.4 / 16 / 23 / 36 | 11% | 8.1 / 16 / 53 / 187 |
+| ours d = 11, p = 5e-4 | 402 M | 10.6 / 22 / 31 / 45 | 46% | 9.4 / 29 / 89 / 300 |
+| ours d = 11, p = 1e-3 | 323 M | 20.8 / 36 / 47 / 67 | 96% | 19.3 / 98 / 262 / 716 |
+| ours d = 13, p = 1e-3 | 268 M | 34.4 / 54 / 68 / 89 | 99.97% | 40.9 / 192 / 451 / 1,128 |
+| paper d = 11, p = 1e-4 | 476 M | 1.1 / 6 / 10 / 18 | 0.0031% | 7.4 / 13 / 23 / 25 |
+| paper d = 11, p = 3e-4 | 135 M | 3.4 / 10 / 16 / 26 | 0.88% | 7.6 / 14 / 33 / 62 |
+| paper d = 11, p = 5e-4 | 319 M | 5.6 / 14 / 22 / 33 | 7.4% | 8.0 / 15 / 47 / 128 |
+| paper d = 13, p = 1e-4 | 149 M | 1.9 / 8 / 12 / 20 | 0.050% | 7.0 / 12 / 17 / 24 |
+| paper d = 13, p = 3e-4 | 65 M | 5.7 / 14 / 22 / 32 | 7.5% | 7.5 / 14 / 33 / 91 |
+| paper d = 13, p = 5e-4 | 158 M | 9.4 / 20 / 29 / 43 | 36% | 8.4 / 17 / 54 / 166 |
+
+The prompt expected thousands of cycles per block at p = 1e-3. The count is tens on average and about one
+thousand at most (the largest block seen in 268 M at d = 13 needs 1,128 cycles), because Step 1 clears every
+isolated pair in one scan and a scan costs about one cycle per flag. At p = 1e-3 Step 1 alone is enough in
+70% of the blocks above 10 flags at d = 11 and 41% at d = 13; at p = 1e-4 in 99.5% and 99.8%.
+
+### C2. Error rate against cap and cycle budget
+
+A block that needs more cycles than the budget counts as a logical error. Cells: logical errors, and in
+brackets the ratio to MWPM with its 95% interval. "Over budget" is the share of all blocks.
+
+**d = 11, p = 1e-3** (323 M blocks, MWPM 1,015 errors, 3.15e-6 per block):
+
+| cap | 240 cycles | over budget at 240 | 1,000 cycles and more (10,000, 100,000, no limit are identical) |
+|---|---|---|---|
+| 6 | 110,138 (109x) | 2.4e-4 | 34,671 (34.2x [32.3, 36.3]) |
+| 10 | 65,769 (64.8x [61, 69]) | 1.6e-4 | 13,125 (12.9x [12.2, 13.7]) |
+| 12 | 50,275 (49.5x) | 1.3e-4 | 9,015 (8.9x [8.4, 9.4]) |
+| 14 | 36,641 (36.1x) | 9.5e-5 | 6,073 (6.0x [5.7, 6.4]) |
+| 16 | 25,826 (25.4x) | 6.7e-5 | 4,186 (4.1x [3.9, 4.4]) |
+
+**d = 9, p = 1e-3** (62 M blocks, MWPM 1,192 errors): no limit 9.3x / 3.44x [3.27, 3.63] / 2.25x / 1.61x /
+1.25x for caps 6 / 10 / 12 / 14 / 16; at 240 cycles cap 10 has 4,248 errors against 4,104 (2.4e-6 of
+blocks over budget). **d = 9, p = 5e-4** (1,713 M blocks, MWPM 909): 10.3x / 2.17x [2.07, 2.28] / 1.38x /
+1.10x / 1.02x; one block in 1.7e9 over 240 cycles. **d = 7** (MWPM about 1,000 to 2,100 errors per point):
+cap 10 gives 1.21x [1.18, 1.23] at 1e-3, 1.04x at 5e-4, 1.02x at 3e-4; no block over 240 cycles.
+
+**d = 13, p = 1e-3, operational** (268 M blocks; MWPM made 158 errors, fewer than 200, so no ratio is
+claimed): cap 10 makes 5,889 errors with no limit and 1,046,011 at 240 cycles (0.39% of blocks over budget);
+10 blocks exceed 1,000 cycles, none exceeds 10,000. Caps 6 / 12 / 14 / 16 with no limit: 18,463 / 4,234 /
+3,153 / 2,287 errors. **d = 11, p = 5e-4, operational** (402 M blocks, MWPM 16 errors): cap 10 makes 174
+errors (cap 16: 28), 14 blocks over 240 cycles. **Paper regime, p = 5e-4, operational:** d = 11: 8 errors
+against MWPM's 2 in 319 M blocks; d = 13: 0 against 0 in 158 M; no block over 240 cycles.
+
+Discordant counts for every point and cap are in `tables.md` (for example d = 11, p = 1e-3, cap 10:
+Promatch wrong where MWPM is right in 12,431 blocks, right where MWPM is wrong in 321).
+
+Two things stand out. The cycle budget matters only between 240 and 1,000 cycles: from 1,000 cycles up
+nothing changes at any point. And the error rate at any budget is far above MWPM's once most blocks have
+more than 10 flags; the gap grows with distance (1.2x, 3.4x, 12.9x at d = 7, 9, 11 for cap 10 at p = 1e-3)
+and shrinks as the cap rises.
+
+### C3. Technology table (d = 11, p = 1e-3)
+
+Modelling assumptions, not measurements: the predecoder examines one edge per clock cycle at every clock
+rate; the exact matcher needs 456 ns for 10 flags on the FPGA (the paper's Astrea figure), time proportional
+to the number of ways to pair up `cap` flags (15, 945, 10,395, 135,135, 2,027,025 for cap 6 to 16) and
+inversely proportional to the clock rate; predecoder plus matcher must finish in 960 ns.
+
+| technology | cycles left for the predecoder (cap 6 / 10 / 12 / 14) | caps that do not fit | best cap | errors per block | over budget | ratio to MWPM |
+|---|---|---|---|---|---|---|
+| FPGA, 250 MHz | 238 / 126 / - / - | 12, 14, 16 | 6 | 3.5e-4 | 2.5e-4 | 112x [106, 120] |
+| SFQ, 20 GHz | 19,198 / 19,086 / 17,946 / 2,898 | 16 | 14 | 1.9e-5 | 0 | 6.0x [5.7, 6.4] |
+| SFQ, 50 GHz | 47,998 / 47,886 / 46,746 / 31,698 | 16 | 14 | 1.9e-5 | 0 | 6.0x |
+| SFQ, 90 GHz library | 86,398 / 86,286 / 85,146 / 70,098 | 16 | 14 | 1.9e-5 | 0 | 6.0x |
+
+The same table for every point is in `tables.md`. The pattern is the same everywhere: the FPGA is held back
+by the cycle budget (best cap 6 or 10), every SFQ clock gives the same result, cap 14, because 20 GHz
+already removes every timeout, and cap 16 never fits because the exact matcher alone would need 2.7
+microseconds even at 90 GHz. At d = 9, p = 1e-3 the best-cap ratio to MWPM is 9.6x on the FPGA and 1.61x on
+SFQ; at d = 13, p = 1e-3 (operational) 0.53% of blocks are lost on the FPGA.
+
+Upstream's own design softens the FPGA row in two ways that the cycle definition of the prompt does not
+include: four pipelines in parallel and a cap that drops to 8 and 6 when time runs short. With both (our
+verified copy of its logic), 198 blocks in 323 M exceed 240 cycles at d = 11, p = 1e-3 (6e-7) instead of
+1.6e-4, and 5.5e-5 instead of 3.9e-3 at d = 13.
+
+### C4. Verdict (rule fixed in advance)
+
+**Speed matters.** Going from 240 cycles to the 90 GHz budget (86,400 cycles) cuts the error rate, timeouts
+included, by 5.0x at d = 11, p = 1e-3 with cap 10 (65,769 to 13,125 errors; MWPM has 1,015), and by 18.8x
+when each technology uses its best cap and the matcher time is charged (114,119 to 6,073). At d = 13 the
+factor is 178x (operational). At d = 7 and d = 9 with cap 10 it is 1.0x to 1.04x. But the whole effect is
+reached at 1,000 cycles, about 1 GHz: beyond that, more speed buys only a larger cap, and no more than cap
+14.
+
+## Part D: state
+
+### D1. Bits
+
+Sizing: working arrays for the 99.99th percentile flag count F at p = 1e-3; vertex array F entries of a
+node number plus a valid bit; neighbour array F rows of 13 slots (12 neighbours and the boundary), each an
+index into the vertex array; degree and dependents arrays 4 bits per entry; edge table 8 bits per edge of
+the decoding graph (this reproduces the paper's 3.6 KB at d = 11); path table 2 bits for each ordered pair
+of nodes (reproduces the paper's 129 KB and 345 KB).
+
+| d (ours, p = 1e-3) | nodes | edges | F | vertex | neighbour | degree + dependents | edge table | path table | total | without path table |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 7 | 192 | 883 | 20 | 180 | 1,300 | 160 | 7,064 | 73,728 | 82,432 | 8,704 |
+| 9 | 400 | 1,945 | 32 | 320 | 2,496 | 256 | 15,560 | 320,000 | 338,632 | 18,632 |
+| 11 | 720 | 3,631 | 47 | 517 | 3,666 | 376 | 29,048 | 1,036,800 | 1,070,407 | 33,607 |
+| 13 | 1,176 | 6,085 | 68 | 816 | 6,188 | 544 | 48,680 | 2,765,952 | 2,822,180 | 56,228 |
+
+The path table is 89% (d = 7) to 98% (d = 13) of all bits and grows with the sixth power of the distance (the number of nodes squared).
+The state that depends on the flags (everything but the two tables) is under 8,000 bits at d = 13.
+
+### D2. Replacing the path table by a computed estimate
+
+The estimate uses the row, column and round offsets of the two nodes and each node's distance to the
+boundary (five fitted constants), and is cut into the same four groups. The paper gives no group boundaries;
+we used 2.5, 3.5 and 4.5 times the median edge weight.
+
+| | d = 9, p = 1e-3 | d = 11, p = 1e-3 | d = 13, p = 1e-3 (operational) |
+|---|---|---|---|
+| pairs of nodes in the same group as the table | 76.0% | 77.6% | 83.5% |
+| pairs off by more than one group | 1.0% | 1.0% | 0.7% |
+| blocks above 10 flags that use Step 3 | 671 of 33.6 M | 44,210 of 309 M (0.014%) | 260,723 of 267 M (0.10%) |
+| of those: same matches as with the table | 76.2% | 83.7% | 85.9% |
+| logical errors: table / estimate | 4,104 / 4,120 | 13,125 / 13,473 | 5,889 / 6,425 |
+| estimate minus table [95%] | +16 [7, 26] | +348 [307, 392] | +536 [488, 590] |
+
+The estimate agrees with the table for only about three quarters of all node pairs, but Step 3 is so rare
+that dropping the table costs 0.4% more errors at d = 9, 2.7% at d = 11 and 9% at d = 13. Full path weights
+instead of four groups would save 1.8% at d = 11 (12,886 errors against 13,125), so the 2-bit grouping is not
+the weak point either. At d = 7 and in the paper regime Step 3 was used in at most 7 blocks per point and no
+difference is visible.
+
+### D3. Area
+
+Storage only, bits times cell area: 2.4 square microns per bit for the dense flip-flop of Razmkhah and
+Pedram 2024 (simulation only, not fabricated), 625 for a standard SFQ flip-flop, and 5 as our own cautious
+estimate for a dense cell.
+
+| mm^2 | d = 9 | d = 11 | d = 13 |
+|---|---|---|---|
+| dense 2.4, with path table / without | 0.81 / 0.045 | 2.57 / 0.081 | 6.77 / 0.135 |
+| 5 (our estimate), with / without | 1.69 / 0.093 | 5.35 / 0.168 | 14.1 / 0.281 |
+| standard 625, with / without | 212 / 11.6 | 669 / 21.0 | 1,764 / 35.1 |
+
+Logic is not included: we did not synthesize the pipeline, so we have no gate count. For scale, every
+10,000 logic gates would add 0.093 mm^2 at 9.3 square microns per gate (dense, simulation only) or 25 mm^2
+at 2,500 (standard); the paper reports 3% of the look-up tables of its FPGA for the pipeline, without naming
+the part.
+
+With standard cells the path table alone is several chips' worth of area (669 mm^2 at d = 11); with the
+dense cell or without the table the state is small.
+
+## Part B: which rule carries the safety
+
+Cap 10, no cycle limit, same blocks for every row of a point. "No stranded-flag rule": always pair the most
+likely neighbouring pair, whatever it strands. "No early stop": keep pairing until no neighbouring flags
+are left. "No rescan": apply every Step 2 candidate found in a scan before scanning again (in more than
+99.9% of blocks the first scan then decides everything; a strict single-scan version is in the supplementary
+table below). "Phase 5 partial forwarding": the unchanged phase 5 code; Pinball's pairings are kept and
+only the flags it leaves go to MWPM.
+
+Ratio to MWPM [95% interval], on the blocks of the chain runs (which include phase 5 partial forwarding):
+
+| variant | d = 7, p = 1e-3 (9.1 M blocks, MWPM 1,023) | d = 9, p = 1e-3 (26 M, MWPM 507) | d = 11, p = 1e-3 (83 M, MWPM 251) |
+|---|---|---|---|
+| full Promatch | 1.20x (+203 errors) | 3.43x (+1,232) | 13.6x (+3,154 [3,040, 3,260]) |
+| no rescan | 1.21x (+217) | 3.34x (+1,186) | 10.1x (+2,295 [2,200, 2,390]) |
+| no stranded-flag rule | 3.51x (+2,569) | 17.6x (+8,423) | 74x (+18,332 [18,100, 18,600]) |
+| no early stop | 2.98x (+2,027) | 14.6x (+6,909) | 43x (+10,638 [10,400, 10,800]) |
+| phase 5 partial forwarding | 17.4x (+16,777) | 78x (+39,127) | 201x (+50,116 [49,700, 50,600]) |
+
+The main pass repeats the four Promatch rows on ten times more blocks with the same result (d = 11,
+p = 1e-3, 323 M blocks, MWPM 1,015: 12.9x, 9.6x, 71x, 42x; d = 9, p = 5e-4, 1,713 M blocks, MWPM 909: 2.17x,
+2.17x, 19.0x, 20.1x). Operational points agree in direction: d = 13, p = 1e-3 (268 M blocks, MWPM 158):
+5,889 / 3,416 / 29,490 / 12,990 errors for full / no rescan / no stranded-flag rule / no early stop;
+paper regime d = 11, p = 5e-4 (319 M blocks, MWPM 2): 8 / 8 / 310 / 214.
+
+- **The stranded-flag rule and the early stop carry the safety, about equally.** Removing either multiplies
+  the excess errors by 3 to 6 at d = 11, p = 1e-3 and by more where Promatch's own excess is small (15 to
+  16 times at d = 9, p = 5e-4). The stranded-flag rule matters more at d = 7 and at p = 1e-3; the early stop
+  slightly more at d = 9 and 11 below p = 1e-3. We predicted the early stop first.
+- **The rescan carries none.** Applying all Step 2 candidates of a scan at once is as good at d = 7 and 9
+  and clearly better at d = 11 and 13 (excess errors down 28% and 43%), and it needs fewer cycles (14.5
+  against 19.3 on average at d = 11). A likely reason, not tested: after a rescan, pairs that became
+  "isolated" only because their neighbours were just removed are taken first, and those are weaker
+  evidence than candidates of the original subgraph.
+- **Phase 5 partial forwarding is 15 times worse than Promatch at d = 11** and worse than every crippled
+  Promatch variant. It has neither rule: Pinball pairs greedily everywhere and what it has paired cannot be
+  reopened.
+- Upstream's control flow (our verified copy) is within 6% of Algorithm 1 everywhere (12,561 against
+  13,125 errors at d = 11, p = 1e-3).
+
+**Where the extra errors come from** (diagnostic, d = 11, p = 1e-3, 20 M blocks, 738 blocks where Promatch
+is wrong and MWPM right): blocks where Step 1 was enough are 70% of the blocks and 5% of the failures (3
+per million); blocks that needed Step 2.1 are 27% and 52%; blocks that needed Step 2.2 are 2.2% and 37%
+(640 per million); blocks that needed Step 3 are 0.014% and 5% (1.4% of them fail). The risk is in the
+blocks where Promatch has to go beyond isolated pairs, and those blocks become common at p = 1e-3.
+
+## Part K: chaining
+
+### K1. Pinball first, then Promatch on the untouched block
+
+If Pinball resolves the block, its answer is final; otherwise the untouched block goes to Promatch (cap 10)
+and the exact matcher. p = 1e-3.
+
+| | d = 7 | d = 9 | d = 11 | d = 13 (operational) |
+|---|---|---|---|---|
+| blocks | 9.1 M | 26 M | 83 M | 5.6 M |
+| resolved by Pinball | 92.4% | 83.4% | 70.7% | 55.4% |
+| forwarded with at most 10 flags (exact matcher only) | 6.1% | 4.1% | 0.4% | 0.0% |
+| reach Promatch | 1.4% | 12.5% | 29.0% | 44.6% |
+| Promatch alone would act on | 5.7% | 53.9% | 96.0% | 100% |
+| errors: MWPM | 1,023 | 507 | 251 | 1 |
+| errors: Pinball then MWPM | 1,080 | 515 | 251 | 1 |
+| errors: Promatch alone | 1,226 | 1,739 | 3,405 | 131 |
+| errors: chain | 1,259 | 1,695 | 3,336 | 128 |
+| chain minus Promatch alone [95%] | +33 [12, 55] | -44 [-59, -30] | -69 [-85, -53] | -3 [-7, 0] |
+| chain / Pinball then MWPM | 1.17x | 3.29x | 13.3x | - |
+| blocks reaching Promatch: flags mean / 99.99th | 12.7 / 24 | 15.7 / 34 | 23.3 / 49 | 36.5 / 69 |
+| same, Promatch alone | 12.5 / 24 | 14.7 / 33 | 21.3 / 47 | 34.4 / 68 |
+| blocks reaching Promatch: cycles mean / 99th / 99.99th / max | 12.6 / 51 / 128 / 200 | 14.6 / 71 / 187 / 347 | 25.4 / 124 / 304 / 831 | 50.6 / 222 / 488 / 1,041 |
+| same, Promatch alone | 11.1 / 39 / 113 / 200 | 11.8 / 53 / 154 / 347 | 19.3 / 98 / 262 / 831 | 40.9 / 192 / 450 / 1,041 |
+| blocks over 240 cycles: chain / alone | 0 / 0 | 60 / 79 | 10,771 / 13,428 | 17,740 / 21,931 |
+
+The d = 11 column merges two runs (125 and 30 minutes); the first alone had 183 MWPM errors.
+
+- **The chain cuts Promatch's workload, not its errors.** At d = 11 Pinball takes 71% of the blocks, so
+  Promatch runs on 29% of blocks instead of 96%. But the chain makes 3,336 errors against 3,405 for
+  Promatch alone: 2% fewer. The blocks Pinball resolves are the ones Promatch also gets right; in 83 M blocks
+  Promatch alone failed on 69 blocks that Pinball resolved, and the chain never failed where Promatch alone
+  succeeded.
+- **The slow blocks are not removed either.** The blocks that reach Promatch are the hard ones (more flags,
+  30% more cycles on average), and four fifths of the blocks that exceed 240 cycles are still there (10,771
+  against 13,428 at d = 11).
+- Against the upstream scheme (Pinball, then MWPM for everything unresolved), the chain is 13 times worse at
+  d = 11 and 3.3 times worse at d = 9. Pinball in front of MWPM costs nothing measurable at d = 9 and 11 (+8
+  and +0 errors); Promatch in the middle is what costs.
+- At d = 7 the chain is slightly worse than Promatch alone (+33 errors), because Pinball's own 160 errors in
+  resolved blocks outweigh what it saves.
+
+### K2. A team of N copies with a referee
+
+Copy 0 is plain Promatch (cap 10); the other copies multiply every edge weight used for choosing by a
+random factor between 0.9 and 1.1 (fixed per copy and edge). Each copy's leftovers go to the exact matcher
+and the referee keeps the answer with the lowest total weight (true weights).
+
+| | d = 7, p = 1e-3 | d = 9, p = 5e-4 | d = 9, p = 1e-3 | d = 11, p = 1e-3 | d = 13, p = 1e-3 (operational) |
+|---|---|---|---|---|---|
+| blocks; MWPM errors | 18 M; 2,100 | 1,713 M; 909 | 62 M; 1,192 | 323 M; 1,015 | 268 M; 158 |
+| N = 1: errors (ratio to MWPM) | 2,535 (1.21x) | 1,975 (2.17x) | 4,104 (3.44x) | 13,125 (12.9x) | 5,889 |
+| N = 2 | 2,451 (1.17x) | 1,790 (1.97x) | 3,756 (3.15x) | 11,683 (11.5x) | 5,112 |
+| N = 4 | 2,387 (1.14x) | 1,648 (1.81x) | 3,449 (2.89x) | 10,559 (10.4x) | 4,555 |
+| N = 8 | 2,360 (1.12x) | 1,539 (1.69x) | 3,267 (2.74x) | 9,940 (9.8x) | 4,288 |
+| excess removed by N = 8 [95%] | 40% [35, 46] | 41% [38, 44] | 29% [27, 31] | 26% [25, 27] | 28% [26, 29] |
+| winner's weight equals MWPM's, N = 1 / N = 8 (blocks above 10 flags, supplementary pass) | 99.60% / 99.81% | 99.96% / 99.99% | 99.69% / 99.85% | 99.25% / 99.66% | 97.86% / 99.02% |
+
+Eight copies remove a quarter to two fifths of the excess errors, with diminishing returns after four. The
+team does not bring Promatch near MWPM at d = 11 (9.8x). Whenever Promatch's answer differed from MWPM's,
+its total weight was higher (0 exceptions in 5,101 such blocks at d = 11), so a weight referee is sound; the
+limit is that all copies tend to make the same early mistake.
+
+### K3. Which limit the chain reaches first
+
+At 240 cycles (the FPGA budget) and d = 11, p = 1e-3 the chain loses 1.3e-4 of blocks to timeouts, three
+times its own accuracy errors (4.0e-5) and forty times MWPM's rate (3.0e-6): speed first. From 1,000 cycles
+(about 1 GHz) no block times out and accuracy is the limit (13x the upstream Pinball-then-MWPM scheme). State
+is the same as for Promatch alone, since the chain needs the whole Promatch state for the blocks it gets,
+plus Pinball's.
+
+## Part E: are wrong readouts behind Promatch's failures?
+
+Our regime, cap 10, no cycle limit. A *misread* is a readout flipped by an odd number of pure measurement
+faults in the true fault record (this class also holds reset-type faults that look the same, so the numbers
+are an upper bound, as in earlier phases). A *misread path* joins two flags that are not neighbours through
+one unflagged node, where one of the two links is a misread. The oracle adds an "honorary neighbour" edge
+for every misread path.
+
+### E1. How often a misread path is present (d = 11, p = 1e-3; 118 M blocks, MWPM 382 errors)
+
+| | count | share with a misread path |
+|---|---|---|
+| stranded flags at the start | 64.7 M | 27.9% |
+| flags stranded by Step 4 | 1,671 | 19.5% |
+| Step 3 uses | 17,130 | 41.2% |
+| Step 4 uses | 1,025 | 12.5% |
+| Promatch failures (wrong where MWPM is right): path at a stranded flag or a Step 3/4 flag | 4,445 | 29.7% |
+| same failures: path anywhere in the block | 4,445 | 42.2% |
+| for comparison, all blocks above 10 flags: at a stranded or Step 3/4 flag / anywhere | 113 M | 9.0% / 10.8% |
+
+Failures are three to four times more likely than an average block to contain a misread path. d = 9:
+27.3% of stranded flags, 39.8% of Step 3 uses, 22.9% of failures (6.0% of all blocks). d = 13
+(operational): 29.8%, 41.6%, 37.8% (14.5%).
+
+### E2. Oracle: honorary neighbour edges
+
+| p = 1e-3 | d = 9 (51 M blocks, MWPM 1,005) | d = 11 (118 M, MWPM 382) | d = 13 (32 M, MWPM 10; operational) |
+|---|---|---|---|
+| plain Promatch: errors (excess) | 3,438 (+2,433) | 4,713 (+4,331) | 690 (+680) |
+| oracle: errors (excess) | 2,762 (+1,757) | 3,419 (+3,037) | 457 (+447) |
+| **excess errors removed [95%]** | **27.8% [25.7, 29.8]** | **29.9% [28.3, 31.5]** | 34.3% [30.4, 38.3] |
+| Step 3 uses, plain to oracle | 560 to 116 | 17,130 to 3,263 (-81%) | 34,498 to 6,419 |
+| Step 4 uses | 76 to 33 | 1,025 to 385 (-62%) | 1,335 to 489 |
+| stranded flags at start | -27% | -28% | -30% |
+| mean cycles | 11.82 to 11.91 | 19.34 to 19.44 (+0.5%) | 40.91 to 40.99 |
+| oracle plus (also near-zero weight for a misread link between two flags): excess removed | 41.6% [39.4, 43.8] | 41.5% [39.8, 43.2] | 45.4% |
+
+At d = 11, p = 5e-4 (operational, 21 Promatch errors in 57 M blocks) the oracle removes 4 errors.
+
+### E3. Stop rule
+
+**Passed:** the oracle removes 28% to 30% of the excess errors at the two points with enough MWPM errors
+(the rule needed 20% at one point). Part F was therefore run. (It was computed in the same pass as E, on the
+same blocks; the rule was applied before its numbers were read.)
+
+## Part F: one confidence bit per readout
+
+Existing readout model (`src/soft_readout.py`, Gaussian, readout error p), one bit: "low confidence" when
+the analog value is within a threshold that flags 1% of correct readouts. The model parameter f_hard is the
+share of misreads drawn as fully confident; even at f_hard = 0 a misread can land outside the threshold, so
+the measured share of misreads that look confident is given too. Promatch gets an honorary edge for every
+path whose middle readout is low-confidence, and a low-confidence link between two flags gets the weight
+that follows from the warning. The exact matcher and MWPM stay on hard decisions.
+
+| p = 1e-3 | measured share of misreads that look confident | d = 9: excess removed | d = 11: excess removed | d = 11: share of oracle gain kept | d = 11: share of oracle-plus gain kept |
+|---|---|---|---|---|---|
+| oracle | 0 | 27.8% | 29.9% | 100% | 72% |
+| model f_hard = 0 | 29% | 30.7% [28.6, 32.9] | 30.0% [28.4, 31.6] | 100% [96, 105] | 72% [70, 75] |
+| model f_hard = 0.5 | 64% | 16.8% [14.8, 18.8] | 16.2% [14.7, 17.7] | 54% [50, 59] | 39% [36, 42] |
+| model f_hard = 0.85 | 88.5% | 3.4% [1.9, 4.9] | 3.7% [2.5, 4.8] | 12% [8, 16] | 9% [6, 12] |
+
+Step 3 uses at d = 11 fall from 17,130 to 4,793 / 9,116 / 14,106 for the three rows; mean cycles rise by
+1.8% / 1.4% / 1.1% (1.5% / 1.3% / 1.1% of readouts are flagged low-confidence). d = 13 (operational):
+32.9% / 20.6% / 2.4% of the excess removed.
+
+- With a warning on most misreads, one bit does as well as the oracle's honorary edges. It keeps 72% of
+  what an oracle that also reweights flagged links gets, because it both misses 29% of misreads and raises
+  1% false alarms.
+- The gain falls in step with the share of misreads that give a warning. The share measured on the real
+  device in phases 8 and 9 (about 0.85 confident) lies between the last two rows, close to the last: a few
+  percent of the excess errors.
+- Even the oracle leaves 70% of Promatch's excess errors, so wrong readouts are a real but minor part of
+  why Promatch fails.
+
+## Supplementary pass (not in the prompt)
+
+Run after the main pass on fresh blocks (`pm_extra.py`), for two reasons. (1) The main pass compared total
+weights with a tolerance of 1e-6, below the rounding of PyMatching's reported weights, so its "weight equals
+MWPM's" shares were too low and its referee broke exact ties by rounding noise; the shares quoted in K2 come
+from this pass (tolerance 1e-4). Logical error counts of the main pass are not affected in any systematic
+way: the team results of the two passes agree (d = 11, p = 1e-3: 26% and 27% of the excess removed by N = 8).
+(2) "No rescan" was better than Promatch, so a stricter version was added: one scan only, then hand over
+whatever is left.
+
+| d = 11, p = 1e-3 (128 M blocks, MWPM 393) | errors | minus full Promatch [95%] | blocks left above 10 flags |
+|---|---|---|---|
+| full Promatch | 5,220 (13.3x) | | 0 |
+| no rescan (as in Part B) | 3,990 (10.2x) | -1,230 [-1,350, -1,100] | 0 |
+| single scan only | 3,875 (9.9x) | -1,345 [-1,470, -1,210] | 11,127 (0.009%) |
+
+The first scan settles more than 99.9% of blocks, so the two versions are almost the same decoder. At d = 9,
+p = 1e-3 no rescan saves 144 errors [59, 226] of 3,778; at d = 7 and at p = 5e-4 the difference is not
+resolved; at d = 13 (operational) it nearly halves the errors (1,866 to 1,022).
+
+## Unexpected
+
+1. Promatch needs tens of cycles per block at p = 1e-3, not thousands (largest seen: 1,128).
+2. Its accuracy, not its speed, is the problem at p = 1e-3: 12.9 times MWPM's errors at d = 11 with the
+   paper's cap of 10, and still 6.0 times at the largest cap whose exact matcher fits (14).
+3. The rescan after every match, which the paper presents as part of the design, lowers accuracy at d = 11
+   and 13 and costs a third more cycles.
+4. Putting Pinball in front removes 70% of Promatch's blocks and 2% of its errors.
+5. One confidence bit matches the honorary-edge oracle when most misreads give a warning; we predicted 60%.
+6. The paper's mean latency (68 to 70 ns) is not reproduced by its own code under probability-weighted
+   averaging (41 ns serial, 25 ns with four pipelines).
+
+## Prediction score
+
+66 hits and 34 misses out of 100 scored predictions (`artifacts/phase10/score.md`). By part: gates 11 of
+11; C1 13 of 27; C2 7 of 15; C3 5 of 7; C4 2 of 2; D 9 of 11; B 4 of 7; K 7 of 8; E 7 of 9; F 1 of 3.
+
+- Right: every gate outcome, including that the latency would not reproduce; the cycle distributions at
+  d = 11 and 13 (mean, 99th, 99.99th, max all inside the ranges); timeout shares at 240 cycles; "speed
+  matters"; all bit counts and areas; the chain barely changing Promatch's errors (0.98, predicted 0.9);
+  the team of 8 (26%, predicted 40% with range 10 to 70); the oracle cut (29.9%, predicted 30%); E3 passing.
+- Wrong, same direction every time: I underestimated the number of flags per block by a factor of about 1.6
+  at every point (10 misses), and with it how often Promatch acts and how much accuracy it loses: predicted
+  3 times MWPM at d = 11, p = 1e-3, measured 12.9 (all five caps missed low). So "accuracy at SFQ speeds"
+  was predicted as the limit, but its size was not.
+- Wrong: the best FPGA cap (6, not 10); the stranded-flag rule, not the early stop, matters most at
+  p = 1e-3; removing the rescan helps instead of hurting a little; the computed path estimate agrees with
+  the table for 78% of node pairs, not 97%, and its cost in errors is resolved (+2.7%); the oracle removes
+  81% of Step 3 uses, not 35%; one bit keeps 100% and 54% of the oracle gain at f_hard 0 and 0.5, not 60%
+  and 30%; chain against Pinball-then-MWPM is 13x, not 2.7x.
+
+## Deviations from the prompt, and what could not be verified
+
+1. Blocks are sampled from the detector error model (as in earlier phases), not from the circuit.
+2. 46 worker processes. Deadlines shorter than 25 minutes at points that cannot reach 200 MWPM errors and in
+   the paper regime (2 to 12 minutes). Longer for the d = 11 chain run: 125 minutes, then 30 more on fresh
+   blocks after the first stopped at 183 MWPM errors; Pinball runs at about 220 blocks per second per core.
+3. d = 13, p = 1e-3 was run in every part but is operational everywhere (158 MWPM errors in 268 M blocks in
+   the main pass after the full 25 minutes).
+4. A Step 3 scan is charged the larger of edges and paths (the paper's rule), not edges plus that.
+5. The four path groups, the size of the weight perturbation in K2 (10%) and the D1 array layouts are our
+   choices; the paper gives none of them.
+6. Pinball, the chain and phase 5 partial forwarding exist only for our regime (the Pinball code is written
+   for this repository's memory-X layout), so Part B in the paper regime has the three Promatch variants
+   only.
+7. Parts E and F were computed in one pass (see E3). The first run of that pass lost MWPM's errors for
+   blocks above 10 flags through a bug in the bookkeeping; it was fixed and the whole pass rerun.
+8. The supplementary pass and the failure diagnostic were not asked for. `pm_run.py` keeps the weight
+   tolerance it was run with, with a note, so that stored results can be reproduced.
+9. Not verified: the paper's latency averages (Tables 4 and 5), its Table 2 logical error rates, the SFQ
+   cell areas (taken from the literature, simulation only), the gate count of the pipeline, and the
+   exact-matcher timing model (456 ns at cap 10, scaled by pairings and clock). The technology table is a
+   model, not a measurement. No experiment here uses real hardware or real readout data.
+
+Compute: about 350 core-hours in 9 hours of wall time (main pass 117, chain 154, misread and soft pass 37
+plus 20 lost to the bug, supplementary 18, gates and upstream about 4), at nice priority on at most 48
+processes.
