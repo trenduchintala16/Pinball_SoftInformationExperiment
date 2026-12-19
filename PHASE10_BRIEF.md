@@ -3,7 +3,7 @@
 **Bottom line.** For a superconducting-logic (SFQ) version, **accuracy bites first**, not speed and not state.
 At error rate 1e-3, Promatch followed by an exact matcher makes **12.9 times** the logical errors of full
 matching at distance 11 (3.4 times at distance 9, 1.2 times at 7). It needs only tens of cycles per block, so
-any clock from about 1 GHz removes every timeout, and almost all of its state is one table that can be dropped
+any clock from about 1 GHz removes practically every timeout, and almost all of its state is one table that can be dropped
 for 3% more errors. Readout confidence, a team of copies and chaining after Pinball each recover a third of the
 gap at most.
 
@@ -35,13 +35,13 @@ not attempted.
 | flags per block, mean; share of blocks above 10 flags | 11; 54% | 21; 96% | 34; 100% |
 | cycles per block above 10 flags: mean / 99.99th percentile / largest | 12 / 155 / 432 | 19 / 262 / 716 | 41 / 451 / 1,128 |
 | blocks over 240 cycles (the paper's budget at 250 MHz) | 0.0002% | 0.016% | 0.39% |
-| ratio to MWPM at 240 cycles / at 1,000 cycles or more | 3.6 / 3.4 | 65 / 12.9 [12.2, 13.7] | 1,046,011 / 5,889 errors, MWPM 158 |
+| ratio to MWPM at 240 cycles / with no cycle limit | 3.6 / 3.4 | 65 / 12.9 [12.2, 13.7] | 1,046,011 / 5,889 errors, MWPM 158 |
 | best cap that fits and its ratio: FPGA 250 MHz / SFQ 20, 50 or 90 GHz (timing model) | 6: 9.6 / 14: 1.6 | 6: 112 / 14: 6.0 | 6 / 14 |
 
 Larger caps help (d = 11: cap 6, 10, 12, 14, 16 give 34, 12.9, 8.9, 6.0, 4.1 times MWPM), but cap 16 never fits:
 its exact matcher alone would take 2.7 microseconds at 90 GHz. **C4 verdict: speed matters**, by the rule fixed
-in advance (240 cycles to the 90 GHz budget cuts errors 5.0 times at d = 11). All of it is gained by 1,000
-cycles. In the paper's own regime (p up to 5e-4) no block exceeded 240 cycles.
+in advance (240 cycles to the 90 GHz budget cuts errors 5.0 times at d = 11). Practically all of it is gained
+by 1,000 cycles. In the paper's own regime (p up to 5e-4) no block exceeded 240 cycles.
 
 **State (Part D).** 1.07 million bits at d = 11 and 2.82 million at d = 13; 97% to 98% is the table of path
 lengths used by Step 3. Area for storage: 2.6 and 6.8 mm^2 with a dense cell (2.4 square microns per bit,
@@ -90,7 +90,7 @@ failures have a second flag two links away through a truly wrong readout (9% of 
 
 | which limit bites first | evidence | where |
 |---|---|---|
-| speed | tens of cycles on average, 1,128 at most; timeouts vanish at 1,000 cycles | only on the 250 MHz FPGA, d = 11 and 13 |
+| speed | tens of cycles on average, 1,128 at most; at 1,000 cycles 10 blocks in 268 M time out (d = 13), else none | only on the 250 MHz FPGA, d = 11 and 13 |
 | state | 1 to 3 million bits, nearly all one table that costs 3% to 9% to drop | only with standard SFQ cells |
 | **accuracy** | 12.9 times MWPM at cap 10, 6.0 at cap 14, 9.8 with 8 copies, at any speed | **first at every SFQ clock rate** |
 

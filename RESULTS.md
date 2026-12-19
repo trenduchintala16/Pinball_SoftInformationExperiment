@@ -3005,7 +3005,7 @@ or run (`artifacts/phase10/predictions.json`, commit f9d1651).
 
 **Bottom line.** For a superconducting (SFQ) implementation, accuracy is the limit that bites first, not
 speed and not state. At p = 1e-3 Promatch needs tens of cycles per block (at most 1,128 seen), so any clock
-from about 1 GHz removes every timeout; its state is 1.07 Mbit at d = 11, almost all of it one look-up table
+from about 1 GHz removes practically every timeout; its state is 1.07 Mbit at d = 11, almost all of it one look-up table
 that can be dropped for 3% more errors. But Promatch followed by an exact matcher makes 12.9 times MWPM's
 logical errors at d = 11, p = 1e-3 with the paper's cap of 10 (3.4 times at d = 9, 1.2 times at d = 7), and
 6.0 times at cap 14, the largest whose exact matcher fits in the time budget under our timing model. On the
@@ -3135,7 +3135,7 @@ Discordant counts for every point and cap are in `tables.md` (for example d = 11
 Promatch wrong where MWPM is right in 12,431 blocks, right where MWPM is wrong in 321).
 
 Two things stand out. The cycle budget matters only between 240 and 1,000 cycles: from 1,000 cycles up
-nothing changes at any point. And the error rate at any budget is far above MWPM's once most blocks have
+nothing changes at any point, apart from 10 blocks in 268 M at d = 13 that need up to 1,128. And the error rate at any budget is far above MWPM's once most blocks have
 more than 10 flags; the gap grows with distance (1.2x, 3.4x, 12.9x at d = 7, 9, 11 for cap 10 at p = 1e-3)
 and shrinks as the cap rises.
 
