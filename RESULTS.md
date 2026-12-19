@@ -3393,8 +3393,8 @@ At d = 11, p = 5e-4 (operational, 21 Promatch errors in 57 M blocks) the oracle 
 ### E3. Stop rule
 
 **Passed:** the oracle removes 28% to 30% of the excess errors at the two points with enough MWPM errors
-(the rule needed 20% at one point). Part F was therefore run. (It was computed in the same pass as E, on the
-same blocks; the rule was applied before its numbers were read.)
+(the rule needed 20% at one point). Part F is therefore reported. It was computed in the same pass as E, on
+the same blocks, so its numbers were visible together with E's; had E3 failed, F would have been dropped.
 
 ## Part F: one confidence bit per readout
 
@@ -3490,7 +3490,7 @@ resolved; at d = 13 (operational) it nearly halves the errors (1,866 to 1,022).
 6. Pinball, the chain and phase 5 partial forwarding exist only for our regime (the Pinball code is written
    for this repository's memory-X layout), so Part B in the paper regime has the three Promatch variants
    only.
-7. Parts E and F were computed in one pass (see E3). The first run of that pass lost MWPM's errors for
+7. Parts E and F were computed in one pass, so the stop rule E3 did not save any compute (see E3). The first run of that pass lost MWPM's errors for
    blocks above 10 flags through a bug in the bookkeeping; it was fixed and the whole pass rerun.
 8. The supplementary pass and the failure diagnostic were not asked for. `pm_run.py` keeps the weight
    tolerance it was run with, with a note, so that stored results can be reproduced.
@@ -3499,6 +3499,6 @@ resolved; at d = 13 (operational) it nearly halves the errors (1,866 to 1,022).
    exact-matcher timing model (456 ns at cap 10, scaled by pairings and clock). The technology table is a
    model, not a measurement. No experiment here uses real hardware or real readout data.
 
-Compute: about 350 core-hours in 9 hours of wall time (main pass 117, chain 154, misread and soft pass 37
+Compute: about 350 core-hours in 8.5 hours of wall time (main pass 117, chain 154, misread and soft pass 37
 plus 20 lost to the bug, supplementary 18, gates and upstream about 4), at nice priority on at most 48
 processes.

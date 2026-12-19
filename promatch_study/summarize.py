@@ -618,7 +618,7 @@ def main():
     comp["soft_first_run_lost_to_bug_estimate"] = 20
     comp["gates_upstream_diagnostics_estimate"] = 4
     comp["total_core_hours"] = round(sum(comp.values()))
-    comp["wall_clock_hours"] = 9
+    comp["wall_clock_hours"] = 8.5
     res["compute_core_hours"] = comp
     res["blocks_compared_with_upstream_A3"] = sum(res["A"][k]["blocks_with_more_than_10_flags"]
                                                   for k in ("a3_d11", "a3_d13") if k in res["A"])

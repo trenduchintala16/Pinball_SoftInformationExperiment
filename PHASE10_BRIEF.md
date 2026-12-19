@@ -3,8 +3,8 @@
 **Bottom line.** For a superconducting-logic (SFQ) version, **accuracy bites first**, not speed and not state.
 At error rate 1e-3, Promatch followed by an exact matcher makes **12.9 times** the logical errors of full
 matching at distance 11 (3.4 times at distance 9, 1.2 times at 7). It needs only tens of cycles per block, so
-any clock from about 1 GHz removes practically every timeout, and almost all of its state is one table that can be dropped
-for 3% more errors. Readout confidence, a team of copies and chaining after Pinball each recover a third of the
+any clock from about 1 GHz removes practically every timeout, and almost all of its state is one table that can
+be dropped for 3% more errors. Readout confidence, a team of copies and chaining after Pinball each recover a third of the
 gap at most.
 
 **Limits.** Simulation only. "Our regime" is the SI1000 noise model; the technology rows rest on a timing model,
@@ -16,7 +16,8 @@ a predecoder (Alavisamani et al. 2024) that pairs neighbouring flags, safest pai
 on the whole block. *Cycle* = one neighbouring pair of flags examined. *Stranded flag* = a flag with no flagged
 neighbour. *Step 1* = pairing two flags that are each other's only flagged neighbour. *Step 3* = pairing a
 stranded flag with the nearest flag, from a table of path lengths. *Rescan* = recomputing who neighbours whom
-after each pairing. *Pinball* = the small predecoder of the earlier phases. *Excess errors* = logical errors minus MWPM's on the same blocks. *Ratio* = errors divided by MWPM's.
+after each pairing. *Pinball* = the small predecoder of the earlier phases. *Excess errors* = logical errors
+minus MWPM's on the same blocks. *Ratio* = errors divided by MWPM's.
 Brackets are 95% intervals. *Operational* = MWPM made fewer than 200 errors there, so no ratio is claimed.
 
 **Gates.** Upstream Promatch builds and runs unmodified. Our copy of its control flow agrees with it on pairs,
@@ -100,10 +101,10 @@ oracle when most wrong readouts give a warning.
 
 **Deviations.** Shorter deadlines at points that cannot reach 200 MWPM errors; the d = 11 chain run took 155
 minutes in two runs to pass 200. d = 13 is operational everywhere. Pinball and partial forwarding exist only in
-our regime. Parts E and F ran in one pass (rule applied before reading F) and were rerun after a bookkeeping
-bug lost MWPM's errors. A supplementary pass redid the weight comparisons of the team (the main pass used too
+our regime. Parts E and F ran in one pass, so F's numbers were seen together with E's (E3 passed anyway); the
+pass was rerun after a bookkeeping bug lost MWPM's errors. A supplementary pass redid the weight comparisons of the team (the main pass used too
 tight a tolerance) and added a stricter no-rescan variant. Path-length groups, perturbation size (10%) and
-array layouts are our choices. 46 processes, about 350 core-hours, 9 hours.
+array layouts are our choices. 46 processes, about 350 core-hours, 8.5 hours.
 **Not verified:** the paper's latency and Table 2; SFQ cell areas and the exact-matcher timing model (taken
 from the literature and the prompt); logic area. Predictions, written first: 66 of 100 right; the misses are
 mostly one error, 1.6 times too few flags per block and so too small an accuracy gap.
