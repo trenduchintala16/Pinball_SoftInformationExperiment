@@ -1,0 +1,106 @@
+{
+ "written": "2026-12-29, after reading the phase 10 brief, RESULTS.md section, code and results.json, before any phase 11 code was written and before any phase 11 block was sampled",
+ "known_when_written": [
+  "phase 10, d = 11, p = 1e-3: baseline 12.9x MWPM [12.2, 13.7]; cap 12 / 14 / 16: 8.9 / 6.0 / 4.1; no rescan 9.6x (28% fewer excess errors); single scan only 9.9x with 0.009% of blocks left above 10 flags (129 of 128 M left with 15 or more); team of 8: 9.8x; formula +2.7%",
+  "phase 10, other points: d = 9, p = 1e-3: cap 10 / 14 = 3.44 / 1.61; d = 13, p = 1e-3 (158 MWPM errors in 268 M blocks): cap 10 / 14 / no rescan / team 8 = 5,889 / 3,153 / 3,416 / 4,288 errors; d = 11, p = 5e-4 (16 MWPM errors in 402 M): cap 10 / 14 = 174 / 47",
+  "phase 10 confidence bit at cap 10: 30% of excess removed when 29% of wrong readouts look confident, 3.7% at 88.5%"
+ ],
+ "definitions_fixed_now": {
+  "single_lever_and_ladder_designs": "design = (pass style, cap, team size N, path lengths, confidence bit). Baseline = (full, 10, 1, table, none). FULL = (single pass, 14, 8, formula, none).",
+  "timing_per_block": "phase 10 model, applied per block: time = cycles / f + 456 ns * pairings(flags left) / 945 * (250 MHz / f); over time if above 960 ns; an over-time block is a logical error. pairings(k) = (k - 1)!! for even k and k!! for odd k (the boundary is the extra partner), so 945, 10,395, 135,135, 2,027,025 for 10, 12, 14, 16 as in phase 10. Blocks at or below the cap have 0 cycles and their own flag count. Phase 10 charged the exact matcher at the cap for every block; here it is charged at the flags actually left (prompt), which can only lower the time of a block that ends below the cap.",
+  "team_time": "all N copies must report before the referee decides: the block's time is that of its slowest copy (not the sum)",
+  "referee": "phase 10: lowest total weight (true weights), tolerance 1e-4, ties keep the earlier copy; copy 0 unperturbed, copies 1..7 perturbed by 10% with phase 10 seeds 1..7; team of N = the first N copies",
+  "formula": "phase 10 Part D2 estimate used as the Step 3 ordering key; as in phase 10 the weight and parity of a Step 3 pair are still those of the true shortest path",
+  "confidence_bit": "phase 10 Part F (honorary neighbour edges through low-confidence readouts, low-confidence time edges reweighted), model settings f_hard = 0 (29% of wrong readouts look confident) and f_hard = 0.85 (88.5%), applied on top of FULL; exact matcher and MWPM stay on hard decisions",
+  "G1_pass_rule": "each new value lies inside the phase 10 95% interval, or differs from the phase 10 value by at most 2 combined standard errors (both intervals / 3.92, added in quadrature)",
+  "partA_rule": "pilot of 20 M blocks, cap 14, N = 1, table. Primary metric: logical errors with over-time blocks counted, at SFQ 20 GHz (the slowest SFQ clock; the verdict of Part C is about designs that fit there). The style with the fewest such errors is chosen unless a style with fewer scans (one scan only < no rescan < full) is within the paired 95% interval of it, in which case the simpler one is chosen. Errors with no time limit are reported next to it.",
+  "combine_rule": "on excess errors over MWPM at the main point, no time limit: g(X) = excess(design X) / excess(baseline). Compare g(FULL) with g(single pass alone) * g(cap 14 alone) * g(team of 8 alone) * g(formula alone), all on the same blocks. 'add up' if the paired 95% bootstrap interval of g(FULL) / product contains 1; 'overlap' if it lies above 1; 'help each other' if it lies below 1.",
+  "best_design_for_partC": "among designs without the confidence bit and with cap at most 14, the one with the fewest logical errors at SFQ 20 GHz (over-time blocks counted) at d = 11, p = 1e-3; its ratio and interval are taken at 20 GHz"
+ },
+ "gates": {
+  "G1_baseline_ratio": {"point": 12.9, "range": [12.0, 13.9], "pass": true},
+  "G1_cap14_ratio": {"point": 6.0, "range": [5.5, 6.5], "pass": true},
+  "G1_no_rescan_excess_removed": {"point": 0.28, "range": [0.24, 0.32], "pass": true},
+  "G1_team8_ratio": {"point": 9.8, "range": [9.0, 10.6], "pass": true},
+  "G1_formula_more_errors": {"point": 0.027, "range": [0.018, 0.036], "pass": true},
+  "G2_equals_mwpm_exactly": {"point": true}
+ },
+ "partA_pilot_d11_p1e-3_cap14_N1_20M_blocks": {
+  "mwpm_errors": {"point": 63, "range": [45, 82]},
+  "errors_no_time_limit": {"full": {"point": 380, "range": [320, 440]}, "no_rescan": {"point": 300, "range": [240, 360]}, "single_scan": {"point": 295, "range": [235, 355]}},
+  "single_scan_blocks_left_above_14_flags": {"point": 400, "range": [100, 1500], "note": "each is over time at every clock (16 flags would need 12 microseconds at 20 GHz)"},
+  "errors_at_SFQ_20GHz": {"full": {"point": 380, "range": [320, 440]}, "no_rescan": {"point": 300, "range": [240, 360]}, "single_scan": {"point": 700, "range": [340, 1850]}},
+  "chosen_style": {"point": "no rescan", "confidence": 0.75, "alternatives": "one scan only (0.15) if it leaves almost no block above 14 flags; full (0.10)"}
+ },
+ "B1_ladder_ratio_to_MWPM_no_time_limit": {
+  "note": "at the SFQ clocks I expect the same numbers as with no time limit (no block over time) unless 'one scan only' is chosen",
+  "d11_p1e-3": {
+   "baseline": {"point": 12.9, "range": [12.0, 13.9]},
+   "plus_single_pass": {"point": 9.7, "range": [8.8, 10.6]},
+   "plus_cap14": {"point": 4.8, "range": [4.0, 5.6]},
+   "plus_team8": {"point": 3.8, "range": [2.9, 4.8]},
+   "plus_formula_FULL": {"point": 3.9, "range": [2.9, 5.0]},
+   "FULL_plus_confidence_29pct": {"point": 3.2, "range": [2.4, 4.2], "excess_removed_vs_FULL": {"point": 0.25, "range": [0.12, 0.38]}},
+   "FULL_plus_confidence_88.5pct": {"point": 3.8, "range": [2.8, 4.9], "excess_removed_vs_FULL": {"point": 0.03, "range": [-0.02, 0.09]}},
+   "excess_removed_by_FULL_vs_baseline": {"point": 0.76, "range": [0.66, 0.84]}
+  },
+  "d9_p1e-3": {"baseline": {"point": 3.44, "range": [3.2, 3.7]}, "FULL": {"point": 1.40, "range": [1.2, 1.55]}},
+  "d13_p1e-3": {"mwpm_errors": {"point": 330, "range": [200, 520]}, "operational": {"point": false, "confidence": 0.7}, "baseline": {"point": 37, "range": [28, 48]}, "FULL": {"point": 8.5, "range": [5, 14]}},
+  "d11_p7e-4": {"mwpm_errors": {"point": 200, "range": [110, 340]}, "operational": {"point": "about even", "confidence": 0.5}, "baseline": {"point": 11, "range": [7, 15]}, "FULL": {"point": 2.2, "range": [1.4, 3.4]}},
+  "d11_p5e-4": {"operational": {"point": true}, "mwpm_errors": {"point": 15, "range": [6, 28]}, "baseline_errors_over_mwpm_errors": {"point": 11, "range": [5, 25]}, "FULL_errors_over_baseline_errors": {"point": 0.17, "range": [0.1, 0.3]}}
+ },
+ "B2_leave_one_out_d11_p1e-3_ratio_to_MWPM": {
+  "FULL": {"point": 3.9, "range": [2.9, 5.0]},
+  "without_single_pass": {"point": 4.6, "range": [3.6, 5.8]},
+  "without_cap14_(cap10)": {"point": 7.6, "range": [6.4, 9.0]},
+  "without_team_(N1)": {"point": 4.9, "range": [4.0, 5.7]},
+  "without_formula_(table)": {"point": 3.8, "range": [2.9, 4.8]},
+  "largest_single_contribution": {"point": "cap 14", "confidence": 0.9},
+  "smallest_single_contribution_in_size": {"point": "formula (costs 1% to 4%)", "confidence": 0.8}
+ },
+ "B3_grid_d11_p1e-3_single_pass_formula_ratio_to_MWPM": {
+  "cap10": {"N1": 9.9, "N4": 8.1, "N8": 7.6},
+  "cap12": {"N1": 6.8, "N4": 5.6, "N8": 5.2},
+  "cap14": {"N1": 4.9, "N4": 4.1, "N8": 3.9},
+  "cap16_reference_does_not_fit": {"N1": 3.4, "N8": 2.8},
+  "range": "each within +-20%",
+  "N4_gets_share_of_N8_gain": {"point": 0.8, "range": [0.65, 0.92]}
+ },
+ "combine": {
+  "g_FULL_over_product_of_single_gains": {"point": 1.08, "range": [0.9, 1.35]},
+  "statement": {"point": "overlap (mildly)", "confidence": 0.5, "alternatives": "add up 0.35, help each other 0.15"}
+ },
+ "timing": {
+  "share_over_time_FULL_d11_p1e-3": {"FPGA_250MHz": {"point": 0.96, "range": [0.9, 0.99], "note": "every block that leaves 11 or more flags is over time on the FPGA"}, "SFQ_20GHz": {"point": 0, "range": [0, 1e-7]}, "SFQ_50GHz": {"point": 0, "range": [0, 1e-7]}, "SFQ_90GHz": {"point": 0, "range": [0, 1e-7]}},
+  "share_over_time_baseline_d11_p1e-3_FPGA": {"point": 1e-3, "range": [3e-4, 4e-3], "note": "more than 126 cycles"},
+  "share_over_time_FULL_d13_p1e-3_SFQ_20GHz": {"point": 0, "range": [0, 1e-6]},
+  "cap16_over_time_at_every_clock": {"point": true, "share_over_time_at_90GHz": {"point": 0.85, "range": [0.6, 0.97]}}
+ },
+ "weight_equals_mwpm_share_of_engaged_blocks_d11_p1e-3": {
+  "baseline": {"point": 0.9925, "range": [0.991, 0.994]},
+  "FULL": {"point": 0.999, "range": [0.998, 0.9997]}
+ },
+ "C_verdict": {
+  "best_design": {"point": "FULL without the formula (single pass, cap 14, N = 8, table), with FULL within 3% of it", "confidence": 0.7},
+  "d11_p1e-3": {"point": "marginal", "confidence": 0.5, "alternatives": "not viable 0.45, viable 0.05", "ratio": {"point": 3.8, "range": [2.9, 4.8]}},
+  "d11_p7e-4": {"point": "marginal", "confidence": 0.45, "alternatives": "viable 0.35, not viable 0.05, no ratio because operational 0.5 (independent of the others)", "ratio": {"point": 2.2, "range": [1.4, 3.4]}},
+  "d11_to_d13": {"point": "still growing", "confidence": 0.9}
+ },
+ "D_hardware": {
+  "D1_state_bits_per_copy_without_path_table_d11": {"point": 33607, "range": [30000, 37000], "note": "phase 10 layout, sized for the 99.99th percentile flag count"},
+  "D1_state_bits_8_copies_d11": {"point": 268856, "range": [240000, 296000]},
+  "D2_flags_left_FULL_copy0_d11_p1e-3": {"mean": {"point": 13.6, "range": [13.2, 13.9]}, "p9999": {"point": 14, "range": [14, 14]}, "max": {"point": 14, "range": [14, 14]}},
+  "D2_matcher_time_ns_14_flags": {"20GHz": 815.1, "50GHz": 326.0, "90GHz": 181.1, "note": "model, not a prediction"},
+  "D2_predecoder_cycles_FULL_copy0_d11_p1e-3": {"mean": {"point": 10, "range": [5, 16]}, "max": {"point": 400, "range": [150, 900]}},
+  "D3_change_in_logical_errors_FULL": {"8_bits": {"point": 0.0, "range": [-0.03, 0.03]}, "6_bits": {"point": 0.01, "range": [-0.03, 0.06]}, "4_bits": {"point": 0.15, "range": [0.0, 0.6]}, "3_bits": {"point": 0.6, "range": [0.1, 3.0]}},
+  "D4_share_of_engaged_blocks_where_all_8_copies_have_the_same_weight": {"point": 0.994, "range": [0.985, 0.998]},
+  "D4_share_where_lowest_weight_is_shared_by_copies_with_different_answers": {"point": 0, "range": [0, 1e-5]}
+ },
+ "E_groups_exploratory": {
+  "will_be_run": {"point": true, "confidence": 0.55},
+  "grouped_weight_equals_pymatching_share_at_largest_T": {"point": 0.999, "range": [0.99, 1.0]},
+  "grouped_weight_equals_pymatching_share_at_smallest_T": {"point": 0.97, "range": [0.85, 0.999]},
+  "errors_of_FULL_with_group_handover_over_FULL": {"point": 0.7, "range": [0.45, 0.95]}
+ },
+ "throughput": {"blocks_per_second_per_core_main_point_full_design_list": {"point": 1200, "range": [500, 2500]}}
+}
