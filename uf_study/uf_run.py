@@ -59,13 +59,19 @@ def worker(args):
             out[f"s/{k}/pairings_sum"] = float(np.minimum(pb, 1e30).sum())
             for lim in PAIR_LIMITS:
                 out[f"s/{k}/blocks_above_{lim}_pairings"] = int((pb > lim).sum())
-    match, nuniq = uf.finish_match(outs, n)
+    match, nuniq = uf.finish_match(outs, n, cap=U.MATCH_CAP)
+    allnames = U.NAMES + U.NAMES_CAP
     out["rows_to_pymatching"] = int(nuniq)
     for (o, l), r, m in zip(cfgs, outs, match):
         for cname, pred in (("peel", r["peel"]), ("match", m)):
             name = f"{o}_{l}_{cname}"
-            mask |= (pred != obs).astype(np.int64) << U.NAMES.index(name)
+            mask |= (pred != obs).astype(np.int64) << allnames.index(name)
             out[f"s/{name}/differs_from_mwpm"] = int((pred != mw).sum())
+        if o == "a":
+            name = f"a_{l}_cap{U.MATCH_CAP}"
+            mask |= (r["capped"] != obs).astype(np.int64) << allnames.index(name)
+            out[f"s/{name}/differs_from_mwpm"] = int((r["capped"] != mw).sum())
+            out[f"s/{name}/differs_from_match"] = int((r["capped"] != m).sum())
     out["pat"] = PP.sparse_hist(mask[mask != 0])
     return out
 
@@ -99,10 +105,12 @@ def main():
         return PP.pattern_errors(acc["pat"], 0) >= a.target
 
     acc, nch, reason, secs = PP.pool_run(worker, make, a.minutes, a.workers, done, a.max_chunks)
-    names = [x for x in U.NAMES if x == "mwpm" or x[0] in a.orders]
+    allnames = U.NAMES + U.NAMES_CAP
+    names = [x for x in allnames if x == "mwpm" or x[0] in a.orders]
     out = {"tag": a.tag, "d": a.d, "p": a.p, "shots": int(acc["n"]), "shots_soft": 0, "chunk": chunk,
            "chunks": nch, "stopped_by": reason, "seconds": round(secs, 1), "workers": a.workers,
-           "minutes_limit": a.minutes, "orders": a.orders, "names_hard": U.NAMES, "names_run": names,
+           "minutes_limit": a.minutes, "orders": a.orders, "names_hard": allnames, "names_run": names,
+           "match_cap": U.MATCH_CAP,
            "graph": {"N": uf.N, "interior_edges": uf.EI, "boundary_edges": uf.NB,
                      "max_degree": int(np.diff(uf.G.nptr).max() + 1), "w_min": uf.wmin, "w_max": uf.wmax,
                      "levels": {k: {int(x): int(c) for x, c in zip(*np.unique(q, return_counts=True))}
@@ -122,7 +130,7 @@ def main():
         json.dump(out, f)
     os.replace(fn + ".tmp", fn)
     pat = acc["pat"]
-    msg = " ".join(f"{k}={PP.pattern_errors(pat, i)}" for i, k in enumerate(U.NAMES) if k in names)
+    msg = " ".join(f"{k}={PP.pattern_errors(pat, i)}" for i, k in enumerate(allnames) if k in names)
     print(f"{a.tag} {name}: {out['shots']:,} blocks in {secs:.0f}s ({reason}); invalid corrections "
           f"{out['invalid']}; errors: {msg}", flush=True)
 

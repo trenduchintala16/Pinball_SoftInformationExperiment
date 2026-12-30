@@ -94,7 +94,8 @@ void uf_graph_free(void* h) { delete (Graph*)h; }
 //   opts bit 0: collect Part B statistics;  bit 1: produce the matching outputs (pred_match, rows)
 //   T1 (N), T2 (N * N): PyMatching's answer for a syndrome of one / two flags; if null, every cluster is a row
 //   rows: clusters handed to the caller: row_block, row_ptr (CSR into row_flags), row_hash (same flags in the
-//         same block give the same hash, whatever the configuration)
+//         same block give the same hash, whatever the configuration), row_peel (the peeling answer of that
+//         cluster alone, for a matcher that is capped: clusters above the cap keep the peeling answer)
 //   pair_block (n, double): sum over the block's clusters of pairings(flags in the cluster)
 //   fmax_block (n): flags in the block's largest cluster;  steps_block (n): unit steps
 int64_t uf_decode(void* h, const int32_t* len, int32_t mode, int32_t opts, int64_t n, const int64_t* fptr,
@@ -102,7 +103,7 @@ int64_t uf_decode(void* h, const int32_t* len, int32_t mode, int32_t opts, int64
                   const uint8_t* T2, int64_t* row_block, int64_t* row_ptr, int32_t* row_flags,
                   uint64_t* row_hash, int64_t* nrows_out, int64_t* h_steps, int64_t* h_ncl, int64_t* h_fpc,
                   int64_t* h_diam, int64_t* h_vpc, int64_t* cnt_out, double* pair_block, int32_t* fmax_block,
-                  int32_t* steps_block) {
+                  int32_t* steps_block, uint8_t* row_peel) {
     const Graph& g = *(Graph*)h;
     const int N = g.N, E = g.E;
     const bool stats = opts & 1, domatch = opts & 2;
@@ -279,15 +280,17 @@ int64_t uf_decode(void* h, const int32_t* len, int32_t mode, int32_t opts, int64
                 }
             }
             if ((int)q.size() != sz[r]) bad = true;
+            uint8_t cp = 0;                              // this cluster's peeling answer
             for (int qi = (int)q.size() - 1; qi >= 0; qi--) {
                 int v = q[qi];
                 if (!res[v]) continue;
                 res[v] = 0;
                 if (pe[v] < 0) { bad = true; continue; }
-                pp ^= g.epar[pe[v]];
+                cp ^= g.epar[pe[v]];
                 corr.push_back(pe[v]);
                 if (pv[v] >= 0) res[pv[v]] ^= 1;
             }
+            pp ^= cp;
             // (b) exact matching inside the cluster: tables for one and two flags, otherwise a row
             if (domatch) {
                 cflags.clear();
@@ -299,6 +302,7 @@ int64_t uf_decode(void* h, const int32_t* len, int32_t mode, int32_t opts, int64
                     for (int v : cflags) { row_flags[rowpos++] = v; hh += mix64((uint64_t)b * 65536ULL + (uint64_t)v); }
                     row_block[nrows] = b;
                     row_hash[nrows] = hh;
+                    if (row_peel) row_peel[nrows] = cp;
                     row_ptr[++nrows] = rowpos;
                 }
             }

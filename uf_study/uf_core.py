@@ -35,7 +35,7 @@ from promatch_study import pm_graph, pm_core   # noqa: E402
 SRC = path.join(HERE, "core", "uf_core.cpp")
 LIB = path.join(HERE, "core", "libuf.so")
 CACHE = path.join(REPO, "cache", "phase12")
-ART = path.join(REPO, "artifacts", "phase12")
+ART = os.environ.get("P12_ART") or path.join(REPO, "artifacts", "phase12")   # P12_ART: dry runs only
 
 ORDERS = ("a", "b", "c")
 MODE = {"a": 0, "b": 1, "c": 2}
@@ -43,6 +43,10 @@ LENGTHS = ("eq", "q2", "q3", "q4", "full")
 CORR = ("peel", "match")
 CONFIGS = [(o, l) for o in ORDERS for l in LENGTHS]
 NAMES = ["mwpm"] + [f"{o}_{l}_{c}" for o, l in CONFIGS for c in CORR]     # bit order of the error patterns
+# added during the run (see RESULTS.md, Phase 12, deviations): exact matching inside a cluster only when the
+# cluster has at most MATCH_CAP flags (135,135 pairings, the phase 11 matcher), peeling for larger clusters
+MATCH_CAP = 14
+NAMES_CAP = [f"a_{l}_cap{MATCH_CAP}" for l in LENGTHS]
 BITS = {"eq": 0, "q2": 2, "q3": 3, "q4": 4, "full": 16}
 CNT_NAMES = {0: "clusters_joined", 1: "vertices_claimed", 2: "vertex_races", 3: "three_at_one_vertex",
              4: "three_or_more_clusters_into_one", 5: "blocks_with_vertex_race",
@@ -71,7 +75,7 @@ def lib():
         _lib.uf_graph_new.argtypes = [C.c_int32, C.c_int32, C.c_void_p, C.c_void_p, C.c_void_p, C.c_int32,
                                       C.c_void_p, C.c_void_p]
         _lib.uf_decode.restype = C.c_int64
-        _lib.uf_decode.argtypes = [C.c_void_p, C.c_void_p, C.c_int32, C.c_int32, C.c_int64] + [C.c_void_p] * 20
+        _lib.uf_decode.argtypes = [C.c_void_p, C.c_void_p, C.c_int32, C.c_int32, C.c_int64] + [C.c_void_p] * 21
         _lib.uf_rows_dense.argtypes = [C.c_int64, C.c_void_p, C.c_void_p, C.c_int32, C.c_void_p]
         _lib.uf_hist_sizes.argtypes = [C.c_void_p]
     return _lib
@@ -154,6 +158,7 @@ class UF:
         rp = np.zeros(tot + 2, np.int64) if match else None
         rf = np.zeros(tot + 1, np.int32) if match else None
         rh = np.zeros(tot + 1, np.uint64) if match else None
+        rpe = np.zeros(tot + 1, np.uint8) if match else None
         nrows = np.zeros(1, np.int64)
         H = [np.zeros(s, np.int64) for s in self.hs] if stats else [None] * 6
         want_pb = per_block or stats
@@ -165,12 +170,12 @@ class UF:
         inv = lib().uf_decode(self.h, _p(ln), MODE[order], (1 if stats else 0) | (2 if match else 0),
                               n, _p(fptr), _p(fidx), _p(o["peel"]), _p(pm), _p(T1), _p(T2), _p(rb), _p(rp), _p(rf),
                               _p(rh), _p(nrows), _p(H[0]), _p(H[1]), _p(H[2]), _p(H[3]), _p(H[4]), _p(H[5]),
-                              _p(pb), _p(fm), _p(sb))
+                              _p(pb), _p(fm), _p(sb), _p(rpe))
         o["invalid"] = int(inv)
         if match:
             k = int(nrows[0])
             o["match_partial"] = pm
-            o["rows"] = (rb[:k], rp[:k + 1], rf[:int(rp[k])], rh[:k])
+            o["rows"] = (rb[:k], rp[:k + 1], rf[:int(rp[k])], rh[:k], rpe[:k])
         if stats:
             o["h_steps"], o["h_clusters"], o["h_flags_per_cluster"], o["h_diameter"], o["h_vertices"] = H[:5]
             o["counters"] = H[5]
@@ -185,13 +190,18 @@ class UF:
             lib().uf_rows_dense(k, _p(np.ascontiguousarray(ptr)), _p(np.ascontiguousarray(flags)), self.N, _p(out))
         return out
 
-    def finish_match(self, outs, n):
+    def finish_match(self, outs, n, cap=None):
         '''Exact matching inside the clusters for several configurations at once: the rows of all of them are
         pooled, equal rows are decoded once by PyMatching, and each configuration's answer is the XOR of its
-        table answers and its rows. -> list of (n,) uint8, and the number of rows PyMatching decoded.'''
+        table answers and its rows. -> list of (n,) uint8, and the number of rows PyMatching decoded.
+        With cap, each o in outs also gets o["capped"]: the same, except that a cluster with more than cap
+        flags keeps its peeling answer (a matcher that cannot take more than cap flags).'''
         hs = [o["rows"][3] for o in outs]
         allh = np.concatenate(hs) if hs else np.zeros(0, np.uint64)
         if len(allh) == 0:
+            if cap is not None:
+                for o in outs:
+                    o["capped"] = o["match_partial"].copy()
             return [o["match_partial"].copy() for o in outs], 0
         uh, first, inv = np.unique(allh, return_index=True, return_inverse=True)
         # CSR of the unique rows, taken from wherever each was first seen
@@ -212,6 +222,10 @@ class UF:
             pos += k
             par = (np.bincount(o["rows"][0], weights=x, minlength=n).astype(np.int64) & 1).astype(np.uint8)
             res.append(o["match_partial"] ^ par)
+            if cap is not None:
+                xc = np.where(np.diff(o["rows"][1]) > cap, o["rows"][4].astype(np.int64), x)
+                parc = (np.bincount(o["rows"][0], weights=xc, minlength=n).astype(np.int64) & 1).astype(np.uint8)
+                o["capped"] = o["match_partial"] ^ parc
         return res, len(uh)
 
 

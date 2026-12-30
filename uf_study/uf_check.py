@@ -99,7 +99,7 @@ def main():
             ln = uf.len[lname] if ov is None else ov
             o = uf.decode(fptr, fidx, order, "eq" if ov is not None else lname, match=True, use_tables=False,
                           len_override=ov, per_block=True)
-            rb, rp, rf, _ = o["rows"]
+            rb, rp, rf = o["rows"][:3]
             bad = 0
             for b in range(min(n, a.naive_blocks)):
                 fl = fidx[fptr[b]:fptr[b + 1]]
