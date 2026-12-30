@@ -3502,3 +3502,395 @@ resolved; at d = 13 (operational) it nearly halves the errors (1,866 to 1,022).
 Compute: about 350 core-hours in 8.5 hours of wall time (main pass 117, chain 154, misread and soft pass 37
 plus 20 lost to the bug, supplementary 18, gates and upstream about 4), at nice priority on at most 48
 processes.
+
+# Phase 11: do the Promatch fixes combine? (branch `promatch-combined`)
+
+Code: `promatch_combined/` (nothing from phases 1 to 10 and nothing upstream was modified; every decoder is
+the phase 10 code, imported). Results: `artifacts/phase11/` (`results.json` has every number below,
+`tables.md` the full tables, `score.md` the predictions against results). Rerun: `./run_phase11.sh`.
+Predictions and the decision rules were committed before any phase 11 code or run
+(`artifacts/phase11/predictions.json`, commit 95fd427); the pass style was committed before the main pass
+(`partA_choice.json`, commit 5627b7b).
+
+**Bottom line.** The fixes combine, but they overlap, and together they are not enough. At d = 11,
+p = 1e-3 the best design that fits the timing model at an SFQ clock (no rescan, cap 14, team of 8) makes
+4.53 times MWPM's logical errors [4.29, 4.80], down from 13.1 for baseline Promatch. Had the single gains
+multiplied it would be at 3.9. By the rule fixed in advance: **Design is not viable at p = 1e-3.** At
+p = 7e-4 it is at 3.01 [2.80, 3.24]: **marginal.** From d = 11 to d = 13 the gap is **still growing** (4.5 to
+12.6 times MWPM). The cap of the exact matcher carries half of the gain and is the lever that cannot be
+pushed further in the timing model (cap 16 would give 3.3 but needs 12 microseconds at 20 GHz).
+
+**Terms** are those of phase 10. *Flag* = detection event. *Block* = one memory experiment of d rounds.
+*Promatch* = predecoder that pairs neighbouring flags and stops when at most *cap* flags are left; the
+*exact matcher* (PyMatching on the leftover flags) pairs the rest. *MWPM* = PyMatching on the untouched
+block. *Rescan* = recomputing who neighbours whom after each pairing. *Excess errors* = logical errors minus
+MWPM's on the same blocks. *Ratio* = errors divided by MWPM's, stated only where MWPM has at least 200
+errors (otherwise the point is *operational*). Brackets are 95% paired bootstrap intervals over blocks.
+*Over time* = predecoder time plus exact-matcher time above 960 ns under the phase 10 timing model; such a
+block counts as a logical error at that clock.
+
+**Design** = (pass style, cap, team size N, path lengths, confidence bit). Baseline = (full Promatch, 10, 1,
+table, none). *Full combination* = (no rescan, 14, 8, formula, none). Pass styles: full Promatch; *no
+rescan* (every Step 2 candidate of a scan is applied, then a new scan; phase 10 Part B); *one scan only*
+(phase 10 supplementary pass). Team: copy 0 plain, copies 1 to 7 with weights perturbed by 10% (phase 10
+seeds), referee keeps the lowest total weight, tolerance 1e-4, ties keep the earlier copy. Formula = the
+phase 10 Part D2 estimate as the Step 3 ordering key. Confidence bit = phase 10 Part F at model settings
+f_hard = 0 and 0.85 (29% and 88.5% of wrong readouts look confident at p = 1e-3), exact matcher and MWPM on
+hard decisions.
+
+**Timing, per block.** time = cycles / f + 456 ns x pairings(flags left) / 945 x (250 MHz / f), with
+pairings(k) = (k - 1)!! for even k and k!! for odd k (945, 10,395, 135,135, 2,027,025 for 10, 12, 14, 16
+flags, as in phase 10). A team's time is that of its slowest copy. Phase 10 charged the exact matcher at the
+cap for every block; here it is charged at the flags the block actually left, as the prompt asks. For the
+SFQ clocks this changes nothing (see below).
+
+Figures (`artifacts/phase11/plots/`): `fig1_ladder.png` (the ladder at each point),
+`fig2_ratio_vs_p_and_d.png` (ratio to MWPM against error rate and distance, baseline and best design),
+`fig3_weight_precision.png` (logical errors against weight precision).
+
+## Gates
+
+**G1, pass.** Dedicated run on new seeds, d = 11, p = 1e-3, 176.7 M blocks, MWPM 550 errors; rule: inside the
+phase 10 interval, or within 2 combined standard errors.
+
+| number | phase 10 | phase 11, gate run | phase 11, main pass (329 M blocks) |
+|---|---|---|---|
+| baseline, ratio to MWPM | 12.93 [12.17, 13.73] | 12.82 [11.85, 13.97] | 13.06 [12.29, 13.91] |
+| cap 14, ratio | 5.98 [5.65, 6.37] | 6.00 [5.56, 6.49] | 6.15 [5.81, 6.54] |
+| no rescan, excess errors removed | 28.1% [26.7, 29.5] | 28.8% [26.9, 30.7] | 26.6% [25.2, 28.0] |
+| team of 8, ratio | 9.79 [9.21, 10.39] | 9.55 [8.82, 10.39] | 9.92 [9.34, 10.51] |
+| formula, more errors | 2.65% [2.34, 2.99] | 2.65% [2.23, 3.09] | 2.37% [2.06, 2.70] |
+
+All ten new values pass (largest difference 1.5 combined standard errors). Before the gate run, the phase 11
+chunk decoder was compared with the phase 10 workers (`pm_extra.py`, `pm_run.py`) on the same 150,000 blocks:
+errors, total weights, cycles, flags left and referee counts were identical for every shared decoder.
+
+**G2, pass.** With a cap of one million, Promatch makes no match and outcome and total weight equal MWPM's
+on every block: 900,000 blocks over the five points, three pass styles, each plain, perturbed and with the
+formula.
+
+**Confidence sampler (not a named gate).** The confidence rungs need a confidence value per readout. Phase
+10 drew them in a per-block Python loop; phase 11 draws the same one-bit law in vectorized form. Check at
+cap 10, one copy, table, 88 M blocks: excess removed 29.4% [27.4, 31.4] and 3.0% [1.7, 4.4] (phase 10: 30.0%
+[28.4, 31.6] and 3.7% [2.5, 4.8]); 28.8% and 88.5% of wrong readouts look confident, 1.54% and 1.08% of
+readouts are flagged (phase 10: 29%, 88.5%, 1.5%, 1.1%).
+
+## Part A: the pass style, chosen on a pilot
+
+Pilot: 20 M blocks at d = 11, p = 1e-3, cap 14, one copy, seeds not used anywhere else. Rule (written
+before the pilot): fewest logical errors at SFQ 20 GHz with over-time blocks counted; a style with fewer
+scans is preferred if it is within the paired interval of the best.
+
+| pass style | errors, no time limit | errors at SFQ 20 GHz | blocks left above 14 flags | mean cycles (blocks above 14 flags) |
+|---|---|---|---|---|
+| full Promatch | 362 | 362 | 0 | 18.0 |
+| no rescan | 337 | 337 | 0 | 15.5 |
+| one scan only | 337 | 362 | 25 | 15.5 |
+
+MWPM: 51 errors. Full minus no rescan: +25 [-5, 55]. One scan only minus no rescan at 20 GHz: +25 [16, 35]:
+it decodes every block as no rescan does, but the 25 blocks it leaves above 14 flags are over time at every
+clock (16 flags need 12 microseconds at 20 GHz). **Chosen: no rescan.** The main pass confirms it on 329 M
+blocks at cap 14, one copy: full 6,258, no rescan 5,602, one scan only 5,595 with no time limit and 5,934 at
+20 GHz (339 blocks over time).
+
+At cap 14 the gain of no rescan over full Promatch is 12% of the excess errors, not the 27% it has at
+cap 10.
+
+## Part B: ladder, leave-one-out, grid
+
+### B1. Ladder at the main point (d = 11, p = 1e-3; 329.3 M blocks, MWPM 1,017 errors)
+
+Every design decodes the same blocks. At the three SFQ clocks no block of any ladder design is over time,
+so errors and ratios at 20, 50 and 90 GHz equal those with no time limit.
+
+| design | errors | ratio to MWPM | excess removed vs baseline | this step removes | over time, FPGA 250 MHz / SFQ | winner's weight = MWPM's (blocks above the cap) |
+|---|---|---|---|---|---|---|
+| baseline (full Promatch, cap 10, one copy, table) | 13,281 | 13.06 [12.29, 13.91] | | | 0.38% / 0 | 99.25% |
+| + no rescan | 10,018 | 9.85 [9.30, 10.45] | 27% [25, 28] | 27% [25, 28] | 2.9e-6 / 0 | 98.54% |
+| + cap 14 | 5,602 | 5.51 [5.21, 5.84] | 63% [62, 64] | 49% [48, 50] | 96.0% / 0 | 99.58% |
+| + team of 8 | 4,612 | 4.53 [4.29, 4.80] | 71% [70, 72] | 22% [20, 23] | 96.0% / 0 | 99.80% |
+| + formula (full combination) | 4,616 | 4.54 [4.29, 4.80] | 71% [70, 72] | -0.1% [-0.3, 0] | 96.0% / 0 | 99.80% |
+| full combination + confidence bit, 29% look confident | 3,755 | 3.69 [3.49, 3.91] | 78% [77, 79] | 24% [22, 26] | 96.0% / 0 | |
+| full combination + confidence bit, 88.5% look confident | 4,545 | 4.47 [4.22, 4.73] | 71% [70, 72] | 2.0% [1, 3] | 96.0% / 0 | |
+
+On the 250 MHz FPGA every block that hands 11 or more flags to the exact matcher is over time (12 flags
+need 5 microseconds), so no cap-14 design fits there. The winner's weight equals MWPM's less often after "no
+rescan" (98.54%) although errors fall: the single pass makes more non-minimal choices, but fewer of them
+change the logical outcome.
+
+### B1. The other points
+
+| point | blocks | MWPM errors | baseline | + no rescan | + cap 14 | + team of 8 | full combination | excess removed by the full combination |
+|---|---|---|---|---|---|---|---|---|
+| d = 9, p = 1e-3 | 59 M | 1,082 | 3.62 [3.43, 3.82] | 3.50 | 1.71 | 1.49 | 1.49 [1.43, 1.54] | 81% [80, 83] |
+| d = 13, p = 1e-3 | 1,013 M | 469 | 49.0 [45.0, 54.0] | 27.6 | 15.4 | 12.6 | 12.7 [11.7, 13.9] | 76% [75, 76] |
+| d = 11, p = 7e-4 | 1,465 M | 514 | 11.3 [10.4, 12.4] | 8.76 | 3.66 | 3.01 | 3.01 [2.80, 3.24] | 81% [79, 82] |
+| d = 11, p = 5e-4, operational | 1,176 M | 45 | 505 errors | 399 | 146 | 108 | 108 errors; 0.21 of baseline [0.18, 0.25] | 86% [83, 89] |
+
+No block of a ladder design is over time at an SFQ clock at any point (largest block time of the full
+combination at 20 GHz: 834 ns at d = 11, 857 ns at d = 13). Share of blocks above 14 flags: 23% (d = 9), 84%
+(d = 11), 99.7% (d = 13) at p = 1e-3; 48% and 18% at p = 7e-4 and 5e-4.
+
+Confidence rungs on top of the full combination (decoded on every block at d = 9, on a quarter of the
+blocks at the other three points; compared with the full combination on the same blocks):
+
+| point | blocks | errors: full combination / + bit (f_hard = 0) / + bit (f_hard = 0.85) | excess removed, f_hard = 0 | excess removed, f_hard = 0.85 | measured share of wrong readouts that look confident |
+|---|---|---|---|---|---|
+| d = 9, p = 1e-3 | 59 M | 1,607 / 1,454 / 1,600 | 29% [24, 34] | 1.3% [-2, 4] | 28.8% / 88.5% |
+| d = 13, p = 1e-3 | 253 M | 1,477 / 1,070 / 1,485 | 30% [27, 33] | -0.6% [-3, 2] | 28.8% / 88.5% |
+| d = 11, p = 7e-4 | 366 M | 370 / 307 / 358 | 26% [19, 32] | 4.9% [0, 10] | 21.0% / 87.3% |
+| d = 11, p = 5e-4 | 294 M | 25 / 22 / 25 | not resolved | not resolved | 14.9% / 86.4% |
+
+The same model settings give a different share of confident-looking misreads at lower p, because the
+readout model's separation depends on p.
+
+### B2. Leave one out of the full combination
+
+Cells: ratio to MWPM, and the share of the excess errors that the lever removes inside the full combination
+(excess of the full combination against the design without the lever).
+
+| removed lever | d = 11, p = 1e-3 | d = 9, p = 1e-3 | d = 13, p = 1e-3 | d = 11, p = 7e-4 | d = 11, p = 5e-4 (errors) |
+|---|---|---|---|---|---|
+| none (full combination) | 4.54 (4,616 errors) | 1.49 (1,607) | 12.7 (5,958) | 3.01 (1,545) | 108 |
+| no rescan (full Promatch instead) | 4.67; 4% [1, 6] | 1.42; -16% [-24, -8] | 18.4; 33% [31, 35] | 2.99; -1% [-5, 4] | 109; not resolved |
+| cap 14 (cap 10 instead) | 8.25; 51% [50, 53] | 2.95; 75% [73, 77] | 23.6; 48% [47, 49] | 7.11; 67% [65, 69] | 315; 77% [71, 82] |
+| team of 8 (one copy instead) | 5.51; 22% [20, 23] | 1.71; 32% [28, 35] | 15.5; 19% [18, 21] | 3.66; 25% [22, 27] | 146; 38% [27, 48] |
+| formula (table instead) | 4.53; -0.1% | 1.49; 0 | 12.6; -0.7% [-1.0, -0.5] | 3.01; 0 | 108; 0 |
+
+- **Cap 14 is the largest lever everywhere** (half to three quarters of the excess errors).
+- **The team is second at d = 9 and 11** (a fifth to a third), with 77% of the gain of eight copies reached
+  by four.
+- **No rescan depends on distance.** Inside the full combination it removes 33% at d = 13, 4% at d = 11,
+  nothing at p = 7e-4, and at d = 9 it costs 5% more errors (1,607 against 1,536). Alone on the baseline it
+  removes 45%, 27%, 25% and 5% at those points.
+- **The formula is free inside the full combination**: 4 more errors in 4,616 at d = 11 and 40 more in 5,918
+  at d = 13 (0.7%), against 2.4% and 9% at cap 10 in phase 10. Step 3, the only user of path lengths, runs
+  in 410 of 277 M blocks at cap 14 with no rescan (44,934 of 316 M for the baseline).
+
+### Do the levers add up, overlap or help each other?
+
+Rule (fixed in advance): g(X) = excess errors of X / excess errors of the baseline on the same blocks, no
+time limit; compare g(full combination) with the product of the four single-lever g's.
+
+| lever | alone on the baseline: excess errors times | inside the full combination: times | inside / alone |
+|---|---|---|---|
+| no rescan | 0.734 [0.720, 0.748] | 0.964 [0.937, 0.991] | 1.31 [1.27, 1.35] |
+| cap 14 | 0.427 [0.417, 0.438] | 0.488 [0.474, 0.502] | 1.14 [1.11, 1.18] |
+| team of 8 | 0.739 [0.730, 0.748] | 0.784 [0.769, 0.799] | 1.06 [1.04, 1.08] |
+| formula | 1.026 [1.022, 1.029] | 1.001 [1.000, 1.003] | 0.98 [0.97, 0.98] |
+
+Full combination: 0.293 [0.284, 0.303]. Product of the four: 0.238 [0.229, 0.247]. Ratio 1.23 [1.19, 1.27]:
+**the levers overlap.** If the gains had multiplied the full combination would be at 3.87 times MWPM; it
+is at 4.54. Most of the overlap is between no rescan and cap 14: both remove errors made in the later,
+riskier matches, and with cap 14 Promatch stops before most of them. The confidence bit does not overlap
+with the others: it removes 24% [22, 26] on top of the full combination, against 29% alone at cap 10.
+
+### B3. Grid at the main point (no rescan, formula; ratio to MWPM, same at every SFQ clock)
+
+| cap | N = 1 | N = 4 | N = 8 |
+|---|---|---|---|
+| 10 | 10.07 [9.49, 10.71] | 8.64 [8.15, 9.17] | 8.25 [7.77, 8.77] |
+| 12 | 7.39 [6.97, 7.86] | 6.41 [6.04, 6.80] | 6.12 [5.78, 6.50] |
+| 14 | 5.51 [5.22, 5.84] | 4.76 [4.51, 5.04] | 4.54 [4.29, 4.80] |
+| 16, reference, does not fit | 4.07 [3.86, 4.30] | | 3.33 [3.16, 3.52] |
+
+Cap 16 with no time limit; under the timing model 84% of blocks are over time at every SFQ clock (16 flags:
+2,027,025 pairings, 12.2 / 4.9 / 2.7 microseconds at 20 / 50 / 90 GHz). Each two flags of cap multiply the
+errors by about 0.74, at every N; four copies reach 77% to 79% of the gain of eight.
+
+## Part C: verdict (rule fixed in advance)
+
+Best design that fits the timing model at an SFQ clock and does not use the confidence bit, chosen as the
+one with the fewest errors at SFQ 20 GHz at the main point: **no rescan, cap 14, team of 8, with the path
+table**: 4,612 errors. The same design with the formula has 4,616 (difference 4 [0, 9]).
+
+- d = 11, p = 1e-3: 4.53 times MWPM [4.29, 4.80]. **Design is not viable at p = 1e-3.**
+- d = 11, p = 7e-4: 3.01 times MWPM [2.80, 3.24] (1,545 errors, MWPM 514). **Marginal.**
+- d = 11 to d = 13 at p = 1e-3: 4.53 to 12.62 [11.58, 13.85], a factor 2.78 [2.50, 3.09]. **Still growing.**
+  (d = 9: 1.49 [1.43, 1.54].)
+
+The numbers are the same at 20, 50 and 90 GHz. With one confidence bit and 29% of wrong readouts looking
+confident the design would be at 3.69 [3.49, 3.91]; at the real device's level (about 88.5%) at 4.47.
+Neither is part of the verdict.
+
+## Part D: what the hardware would have to do
+
+For the full combination (the formula variant of the best design: 4 more errors in 4,616, 94% fewer bits).
+No synthesis, no gate counts.
+
+### D1. State
+
+Phase 10 layout (`state_bits`), working arrays sized for the 99.99th percentile flag count at p = 1e-3. The
+working arrays (vertex, neighbour, degree, dependents) are per copy. The edge table (8 bits per edge) is
+needed once if a copy derives its 10% perturbation from the edge number, and once per copy if each copy
+stores its own perturbed weights; both are given.
+
+| bits | d = 9 | d = 11 | d = 13 |
+|---|---|---|---|
+| flags the arrays are sized for | 32 | 47 | 68 |
+| working arrays, one copy | 3,072 | 4,559 | 7,548 |
+| edge table | 15,560 | 29,048 | 48,680 |
+| one copy, formula | 18,632 | 33,607 | 56,228 |
+| 8 copies, formula, edge table per copy | 149,056 | 268,856 | 449,824 |
+| 8 copies, formula, one shared edge table | 40,136 | 65,520 | 109,064 |
+| path table (2 bits per pair of nodes), if kept, shared | 320,000 | 1,036,800 | 2,765,952 |
+| area, 8 copies, formula, edge table per copy: dense cell 2.4 / our 5 / standard 625 square microns per bit | 0.36 / 0.75 / 93 mm^2 | 0.65 / 1.3 / 168 mm^2 | 1.08 / 2.2 / 281 mm^2 |
+| same with one shared edge table | 0.10 / 0.20 / 25 mm^2 | 0.16 / 0.33 / 41 mm^2 | 0.26 / 0.55 / 68 mm^2 |
+
+Not counted, as in phase 10: logic, and whatever the exact matcher itself stores (it needs a path weight
+for every pair of leftover flags; eight matchers run in parallel).
+
+### D2. Exact-matcher work per block (d = 11, p = 1e-3, 329 M blocks)
+
+| | value | source |
+|---|---|---|
+| flags handed to the exact matcher, per block: mean / 99.99th percentile / largest | 13.3 / 14 / 14 (13.6 on blocks above 14 flags) | measured |
+| predecoder cycles, blocks above 14 flags: mean / 99.99th percentile / largest | 15.5 / 47 / 384 (baseline: 19.3 / 262 / 733) | measured |
+| pairings examined per block, per copy / all 8 copies | 124,000 / 992,000 | measured flags, pairings formula |
+| pairings at 10 / 12 / 14 / 16 flags | 945 / 10,395 / 135,135 / 2,027,025 | model |
+| work per pairing at 14 flags | 6 additions and 1 comparison (k/2 - 1 additions for k flags) | model |
+| exact-matcher time at 14 flags: FPGA / 20 / 50 / 90 GHz | 65,208 / 815 / 326 / 181 ns | model |
+| whole block, slowest copy, 20 / 50 / 90 GHz: mean | 749 / 299 / 166 ns | model on measured blocks |
+| whole block, slowest copy, 20 / 50 / 90 GHz: largest (window 960 ns) | 834 / 334 / 185 ns | model on measured blocks |
+
+At 20 GHz the exact matcher takes 85% of the window and the predecoder at most 19 ns of it. The margin at
+20 GHz is 126 ns: a matcher 15% slower than the model assumes would not fit.
+
+### D3. Weight precision (separate pass, 316.8 M blocks, MWPM 1,003 errors)
+
+Every edge weight becomes an integer from 1 to 2^b - 1 (uniform step from zero to the largest weight). The
+exact matcher works on the integer weights, the referee compares integer totals. The decoding graph has
+edge weights from 4.15 to 8.23 and only 23 distinct values.
+
+| bits | distinct levels used | team of 8: errors | change | one copy: errors | change | referee ties between copies with different answers (267 M blocks) | bits for a total weight |
+|---|---|---|---|---|---|---|---|
+| unquantized | | 4,462 | | 5,315 | | 0 | |
+| 3 | 4 | 4,641 | +4.0% [2.5, 5.5] | 5,581 | +5.0% [3.7, 6.3] | 261 | 8 |
+| 4 | 8 | 4,499 | +0.8% [-0.2, 1.9] | 5,379 | +1.2% [0.2, 2.2] | 141 | 9 |
+| 6 | 15 | 4,459 | -0.1% [-0.6, 0.4] | 5,303 | -0.2% [-0.7, 0.2] | 28 | 11 |
+| 8 | 23 | 4,456 | -0.1% [-0.4, 0.1] | 5,311 | -0.1% [-0.3, 0.1] | 8 | 13 |
+
+Six bits per edge weight lose nothing measurable; four bits cost about 1%; three bits 4%. The predecoder's
+own ordering of candidate pairs was not quantized.
+
+A design without the path table has no true path weight for a Step 3 pair. With the referee charging such a
+pair by the formula's estimate instead: 4,461 errors against 4,462; a Step 3 pair exists in 432 blocks and
+the answer changes in 1.
+
+### D4. Referee work
+
+Eight total weights and seven comparisons per block. In the main pass, of the 277 M blocks above 14 flags:
+all eight copies have the same total weight in 99.34%; the winner is not the unperturbed copy in 0.25%;
+some copy has a different weight in 0.66%; the lowest weight is shared by two or more copies in 99.93%. Two
+copies never shared the lowest weight with different answers (0 blocks in 277 M) at full precision, so the
+tie rule does not matter there. Whenever a design's answer had a weight different from MWPM's it was
+higher (0 blocks below).
+
+## Part E (exploratory, not part of the verdict): hand over by groups
+
+The leftover flags are split into groups such that two flags in different groups are farther apart than T
+(path weight inside the lattice, not through the boundary). Each group is matched exactly on its own
+(PyMatching on that group's flags; every flag may match the boundary), and the predecoder hands over as soon
+as the sum over groups of pairings(group size) is at most 135,135. Blocks that end with at most 14 flags
+are matched in one piece. The predecoder is the phase 10 loop, copied by a script into
+`promatch_combined/core/pc_core.cpp` with this one stop test added; with the test switched off the copy is
+identical to phase 10 on every output (24 variant combinations, 20,000 blocks). T in units of the typical
+edge weight (6.18), the phase 10 path-group limits. d = 11, p = 1e-3, 177.2 M blocks, MWPM 597 errors; the
+full combination on these blocks: 2,483 errors, 4.16 [3.88, 4.49]; all designs are no rescan, team of 8,
+formula.
+
+| T | blocks above 14 flags handed over untouched | flags left: mean / largest | groups per block | grouped answer has the same total weight as PyMatching on all leftover flags | errors (ratio to MWPM) | against the full combination | same leftovers matched in one piece (not affordable) |
+|---|---|---|---|---|---|---|---|
+| 2.5 | 85.5% | 21.5 / 55 | 6.4 | 99.914% (126,356 blocks differ) | 29,001 (48.6 [44.9, 52.7]) | 11.7 times | 1,211 (2.03 [1.91, 2.16]) |
+| 3.5 | 44.5% | 18.6 / 44 | 3.8 | 99.9964% (4,694 differ) | 3,053 (5.11 [4.77, 5.50]) | 1.23 times [1.19, 1.27] | 1,761 (2.95 [2.76, 3.16]) |
+| 4.5 | 14.9% | 15.8 / 37 | 2.4 | 99.99976% (201 differ) | 2,231 (3.74 [3.50, 4.01]) | 0.90 times [0.88, 0.92] | 2,185 (3.66 [3.43, 3.93]) |
+
+No block is over time at an SFQ clock (the pairings are capped at 135,135 by construction; the time to form
+the groups is not in the timing model).
+
+- The grouped answer almost always has the minimum weight, but "almost" is not enough at T = 2.5: one block
+  in 1,200 gets a heavier answer, about 210 such blocks for every logical error of MWPM, and the design
+  ends at 49 times MWPM.
+- At T = 4.5 the group rule beats the fixed cap by 10% [8, 12] (3.74 against 4.16 on the same blocks). It
+  hands over only 15% of blocks untouched, so most of the possible gain is not reached.
+- The last column is what an exact matcher would get on what the group rule hands over: 2.0 times MWPM at
+  T = 2.5, where 86% of the blocks are never touched by the predecoder. So the errors of the full combination come
+  from the predecoder's pairings, and a matcher that could take about 22 flags in groups without losing the
+  minimum would halve them. A grouping test that is exact (rather than a distance threshold) was not tried.
+
+## Unexpected
+
+1. No rescan, the cheapest lever, contributes almost nothing inside the full combination at d = 11 (4%
+   [1, 6] of the excess, against 27% alone), costs 5% at d = 9, and is the second-largest lever at d = 13
+   (33%).
+2. No rescan nearly removes the FPGA's timeouts at cap 10: at d = 11, p = 1e-3 it leaves 960 blocks in 329 M
+   above the 126-cycle budget of the 250 MHz FPGA (baseline: 1.26 M), which gives 10.8 times MWPM on the
+   FPGA (9.5 with a team of 8) against 1,254 for baseline Promatch at cap 10 and 112 for the best FPGA
+   design of phase 10. At d = 13: 195 against 84,900.
+3. "One scan only" leaves just 25 blocks in 20 M above 14 flags (predicted: 400), yet that is enough to
+   lose to "no rescan" once those blocks count as errors.
+4. The formula costs nothing once the cap is 14 and the rescan is gone (Step 3 runs in 1.5 blocks per
+   million).
+5. Four bits per weight are nearly enough; the graph has only 23 distinct edge weights.
+6. Part E: an exact matcher on what a group rule hands over would be at 2.0 times MWPM, but a distance
+   threshold that makes this affordable is wrong once in 1,200 blocks and ruins it.
+
+## Prediction score
+
+88 hits and 7 misses out of 95 scored predictions (`artifacts/phase11/score.md`). By part: gates 11 of 11; A
+8 of 9; ladder at the main point 10 of 10; leave-one-out 5 of 5; grid 12 of 12; combine 2 of 2; timing 7 of
+7; weights 2 of 2; other points 10 of 13; verdict 5 of 6; hardware 12 of 13; Part E 3 of 4; throughput 1 of
+1.
+
+- The ranges were wide, and many hits sit in the upper half: the full combination was predicted at 3.9
+  times MWPM (range 2.9 to 5.0) and came out at 4.54. So the one miss that matters is the verdict at
+  p = 1e-3: predicted "marginal" (50%, with "not viable" at 45%), measured not viable.
+- Other misses: blocks that "one scan only" leaves above 14 flags (25, predicted 400); the baseline at
+  d = 13 (49 times MWPM, predicted 37); MWPM errors collected at p = 7e-4 and 5e-4 (514 and 45, predicted
+  200 and 15: the decoder ran 3 times faster than assumed); 3-bit weights (+4%, predicted +60%); the share
+  of grouped answers with minimum weight at the smallest T (99.91%, predicted 97%).
+- Right: every gate; the pass style; all rungs and all grid cells within 20%; cap 14 as the largest
+  lever; "overlap"; "marginal" at p = 7e-4; "still growing"; that the table variant would be best by a hair.
+
+## Deviations from the prompt, and what could not be verified
+
+1. Preflight: `git status` showed no change to any tracked file and no job was running, but untracked log
+   folders of phases 3, 4, 4b and 10 and `phase10.log` were present (last written on 18 December), and the
+   branch `promatch-combined` already existed at 2e2eb88 with no commits of its own. The run went ahead on
+   that branch; the old logs were left untouched and are not committed.
+2. Timing: the exact matcher is charged at the flags a block actually leaves (prompt), where phase 10
+   charged it at the cap for every block. A team's time is that of its slowest copy. Both are stated in
+   `predictions.json`. At the SFQ clocks no result depends on either choice.
+3. The Part A rule (errors at SFQ 20 GHz with over-time blocks counted) is our reading of "compare the three
+   pass styles"; it was written down before the pilot. With errors under no time limit as the metric, "one
+   scan only" and "no rescan" tie and the fewer-scans rule would have picked "one scan only".
+4. G1 was checked on a dedicated 12-minute run before the pilot, and again on the main pass.
+5. The best design by the Part C rule keeps the path table (4 errors fewer than with the formula). Part D
+   is given for the formula variant, with the table's bits listed beside it.
+6. The confidence rungs were decoded on every block at d = 11, p = 1e-3 and d = 9, and on every fourth chunk
+   of blocks at the other three points (they need the true fault record, which is slower to sample). They
+   are compared with the full combination on those same blocks. Confidence values come from a vectorized
+   re-implementation of the phase 10 sampler (checked above). For the confidence designs the referee
+   compares totals in which honorary and low-confidence pairs carry the weights the predecoder used.
+7. "29%" and "88.5%" are the phase 10 model settings f_hard = 0 and 0.85; the measured shares are 28.8% and
+   88.5% at p = 1e-3 but 21% and 87% at p = 7e-4 and 15% and 86% at p = 5e-4.
+8. As in phase 10, the formula replaces the path table only as the ordering key of Step 3. The weight and
+   the logical parity of a Step 3 pair are still those of the true shortest path, and the referee uses true
+   total weights. Hardware without the table would have to compute both from coordinates; only the
+   referee's side of this was tested (D3: 1 answer changes in 317 M blocks).
+9. Deadlines: d = 11, p = 1e-3 stopped at 1,000 MWPM errors after 75 minutes and d = 9 after 4 minutes; the
+   other three points ran to their deadlines. d = 11, p = 5e-4 is operational (45 MWPM errors).
+10. Weight precision (D3): uniform quantization from zero to the largest weight; the predecoder's own
+    ordering weights were left unquantized; MWPM stays unquantized.
+11. Part E: T is in units of the typical edge weight, distances are lattice paths not through the boundary,
+    blocks that end with at most 14 flags are matched in one piece, and the time to form groups is not
+    modelled. The stop test needed a copy of the phase 10 loop (new file, generated, verified identical with
+    the test off); `promatch_study/` is unchanged.
+12. Not verified: the timing model itself (456 ns at 10 flags, scaling with pairings and clock; from the
+    paper and the phase 10 prompt), SFQ cell areas (literature, simulation only), logic area, the exact
+    matcher's own storage, and anything on real hardware or real readout data. Blocks are sampled from the
+    detector error model, one check type, as in phase 10.
+
+Compute: 339 core-hours in the stored runs (gate 9, pilot 0.5, main 58, other points 222, weight precision
+19, groups 31), 46 processes at nice priority, 7.6 hours of wall time from the first command to the last
+run, plus the write-up.

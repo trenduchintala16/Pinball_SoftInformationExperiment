@@ -1,0 +1,1058 @@
+{
+ "hits": 88,
+ "scored": 95,
+ "not_measured": 0,
+ "by_part": {
+  "gates": {
+   "hits": 11,
+   "scored": 11
+  },
+  "A": {
+   "hits": 8,
+   "scored": 9
+  },
+  "B1 main": {
+   "hits": 10,
+   "scored": 10
+  },
+  "B2": {
+   "hits": 5,
+   "scored": 5
+  },
+  "B3": {
+   "hits": 12,
+   "scored": 12
+  },
+  "combine": {
+   "hits": 2,
+   "scored": 2
+  },
+  "timing": {
+   "hits": 7,
+   "scored": 7
+  },
+  "weights": {
+   "hits": 2,
+   "scored": 2
+  },
+  "B1 other": {
+   "hits": 10,
+   "scored": 13
+  },
+  "C": {
+   "hits": 5,
+   "scored": 6
+  },
+  "D": {
+   "hits": 12,
+   "scored": 13
+  },
+  "E": {
+   "hits": 3,
+   "scored": 4
+  },
+  "throughput": {
+   "hits": 1,
+   "scored": 1
+  }
+ },
+ "rows": [
+  {
+   "part": "gates",
+   "what": "G1_baseline_ratio",
+   "predicted": 12.9,
+   "range": [
+    12.0,
+    13.9
+   ],
+   "result": 12.816363636363636,
+   "outcome": "hit"
+  },
+  {
+   "part": "gates",
+   "what": "G1_baseline_ratio passes",
+   "predicted": true,
+   "range": null,
+   "result": true,
+   "outcome": "hit"
+  },
+  {
+   "part": "gates",
+   "what": "G1_cap14_ratio",
+   "predicted": 6.0,
+   "range": [
+    5.5,
+    6.5
+   ],
+   "result": 6.0,
+   "outcome": "hit"
+  },
+  {
+   "part": "gates",
+   "what": "G1_cap14_ratio passes",
+   "predicted": true,
+   "range": null,
+   "result": true,
+   "outcome": "hit"
+  },
+  {
+   "part": "gates",
+   "what": "G1_no_rescan_excess_removed",
+   "predicted": 0.28,
+   "range": [
+    0.24,
+    0.32
+   ],
+   "result": 0.28773657485767046,
+   "outcome": "hit"
+  },
+  {
+   "part": "gates",
+   "what": "G1_no_rescan_excess_removed passes",
+   "predicted": true,
+   "range": null,
+   "result": true,
+   "outcome": "hit"
+  },
+  {
+   "part": "gates",
+   "what": "G1_team8_ratio",
+   "predicted": 9.8,
+   "range": [
+    9.0,
+    10.6
+   ],
+   "result": 9.55090909090909,
+   "outcome": "hit"
+  },
+  {
+   "part": "gates",
+   "what": "G1_team8_ratio passes",
+   "predicted": true,
+   "range": null,
+   "result": true,
+   "outcome": "hit"
+  },
+  {
+   "part": "gates",
+   "what": "G1_formula_more_errors",
+   "predicted": 0.027,
+   "range": [
+    0.018,
+    0.036
+   ],
+   "result": 0.026528585614980837,
+   "outcome": "hit"
+  },
+  {
+   "part": "gates",
+   "what": "G1_formula_more_errors passes",
+   "predicted": true,
+   "range": null,
+   "result": true,
+   "outcome": "hit"
+  },
+  {
+   "part": "gates",
+   "what": "G2 equals MWPM exactly",
+   "predicted": true,
+   "range": null,
+   "result": true,
+   "outcome": "hit"
+  },
+  {
+   "part": "A",
+   "what": "MWPM errors in the pilot",
+   "predicted": 63,
+   "range": [
+    45,
+    82
+   ],
+   "result": 51,
+   "outcome": "hit"
+  },
+  {
+   "part": "A",
+   "what": "errors, no time limit, full",
+   "predicted": 380,
+   "range": [
+    320,
+    440
+   ],
+   "result": 362,
+   "outcome": "hit"
+  },
+  {
+   "part": "A",
+   "what": "errors at SFQ 20 GHz, full",
+   "predicted": 380,
+   "range": [
+    320,
+    440
+   ],
+   "result": 362,
+   "outcome": "hit"
+  },
+  {
+   "part": "A",
+   "what": "errors, no time limit, no_rescan",
+   "predicted": 300,
+   "range": [
+    240,
+    360
+   ],
+   "result": 337,
+   "outcome": "hit"
+  },
+  {
+   "part": "A",
+   "what": "errors at SFQ 20 GHz, no_rescan",
+   "predicted": 300,
+   "range": [
+    240,
+    360
+   ],
+   "result": 337,
+   "outcome": "hit"
+  },
+  {
+   "part": "A",
+   "what": "errors, no time limit, single_scan",
+   "predicted": 295,
+   "range": [
+    235,
+    355
+   ],
+   "result": 337,
+   "outcome": "hit"
+  },
+  {
+   "part": "A",
+   "what": "errors at SFQ 20 GHz, single_scan",
+   "predicted": 700,
+   "range": [
+    340,
+    1850
+   ],
+   "result": 362,
+   "outcome": "hit"
+  },
+  {
+   "part": "A",
+   "what": "one scan only: blocks left above 14 flags",
+   "predicted": 400,
+   "range": [
+    100,
+    1500
+   ],
+   "result": 25,
+   "outcome": "miss"
+  },
+  {
+   "part": "A",
+   "what": "chosen style",
+   "predicted": "no rescan",
+   "range": null,
+   "result": "no rescan",
+   "outcome": "hit"
+  },
+  {
+   "part": "B1 main",
+   "what": "ratio to MWPM, baseline",
+   "predicted": 12.9,
+   "range": [
+    12.0,
+    13.9
+   ],
+   "result": 13.058997050147493,
+   "outcome": "hit"
+  },
+  {
+   "part": "B1 main",
+   "what": "ratio to MWPM, plus_single_pass",
+   "predicted": 9.7,
+   "range": [
+    8.8,
+    10.6
+   ],
+   "result": 9.850540806293019,
+   "outcome": "hit"
+  },
+  {
+   "part": "B1 main",
+   "what": "ratio to MWPM, plus_cap14",
+   "predicted": 4.8,
+   "range": [
+    4.0,
+    5.6
+   ],
+   "result": 5.5083579154375615,
+   "outcome": "hit"
+  },
+  {
+   "part": "B1 main",
+   "what": "ratio to MWPM, plus_team8",
+   "predicted": 3.8,
+   "range": [
+    2.9,
+    4.8
+   ],
+   "result": 4.534906588003933,
+   "outcome": "hit"
+  },
+  {
+   "part": "B1 main",
+   "what": "ratio to MWPM, plus_formula_FULL",
+   "predicted": 3.9,
+   "range": [
+    2.9,
+    5.0
+   ],
+   "result": 4.538839724680432,
+   "outcome": "hit"
+  },
+  {
+   "part": "B1 main",
+   "what": "excess removed by the full combination",
+   "predicted": 0.76,
+   "range": [
+    0.66,
+    0.84
+   ],
+   "result": 0.706539465101109,
+   "outcome": "hit"
+  },
+  {
+   "part": "B1 main",
+   "what": "ratio to MWPM, FULL_plus_confidence_29pct",
+   "predicted": 3.2,
+   "range": [
+    2.4,
+    4.2
+   ],
+   "result": 3.6922320550639136,
+   "outcome": "hit"
+  },
+  {
+   "part": "B1 main",
+   "what": "excess removed against the full combination, FULL_plus_confidence_29pct",
+   "predicted": 0.25,
+   "range": [
+    0.12,
+    0.38
+   ],
+   "result": 0.2392331203111976,
+   "outcome": "hit"
+  },
+  {
+   "part": "B1 main",
+   "what": "ratio to MWPM, FULL_plus_confidence_88.5pct",
+   "predicted": 3.8,
+   "range": [
+    2.8,
+    4.9
+   ],
+   "result": 4.469026548672566,
+   "outcome": "hit"
+  },
+  {
+   "part": "B1 main",
+   "what": "excess removed against the full combination, FULL_plus_confidence_88.5pct",
+   "predicted": 0.03,
+   "range": [
+    -0.02,
+    0.09
+   ],
+   "result": 0.01972770213948316,
+   "outcome": "hit"
+  },
+  {
+   "part": "B2",
+   "what": "ratio to MWPM, without_single_pass",
+   "predicted": 4.6,
+   "range": [
+    3.6,
+    5.8
+   ],
+   "result": 4.671583087512291,
+   "outcome": "hit"
+  },
+  {
+   "part": "B2",
+   "what": "ratio to MWPM, without_cap14_(cap10)",
+   "predicted": 7.6,
+   "range": [
+    6.4,
+    9.0
+   ],
+   "result": 8.251720747295968,
+   "outcome": "hit"
+  },
+  {
+   "part": "B2",
+   "what": "ratio to MWPM, without_team_(N1)",
+   "predicted": 4.9,
+   "range": [
+    4.0,
+    5.7
+   ],
+   "result": 5.513274336283186,
+   "outcome": "hit"
+  },
+  {
+   "part": "B2",
+   "what": "ratio to MWPM, without_formula_(table)",
+   "predicted": 3.8,
+   "range": [
+    2.9,
+    4.8
+   ],
+   "result": 4.534906588003933,
+   "outcome": "hit"
+  },
+  {
+   "part": "B2",
+   "what": "largest single contribution",
+   "predicted": "cap 14",
+   "range": null,
+   "result": "cap 14",
+   "outcome": "hit"
+  },
+  {
+   "part": "B3",
+   "what": "cap 10, N = 1",
+   "predicted": 9.9,
+   "range": [
+    7.920000000000001,
+    11.88
+   ],
+   "result": 10.06882989183874,
+   "outcome": "hit"
+  },
+  {
+   "part": "B3",
+   "what": "cap 10, N = 4",
+   "predicted": 8.1,
+   "range": [
+    6.48,
+    9.719999999999999
+   ],
+   "result": 8.641101278269419,
+   "outcome": "hit"
+  },
+  {
+   "part": "B3",
+   "what": "cap 10, N = 8",
+   "predicted": 7.6,
+   "range": [
+    6.08,
+    9.12
+   ],
+   "result": 8.251720747295968,
+   "outcome": "hit"
+  },
+  {
+   "part": "B3",
+   "what": "cap 12, N = 1",
+   "predicted": 6.8,
+   "range": [
+    5.44,
+    8.16
+   ],
+   "result": 7.3933136676499505,
+   "outcome": "hit"
+  },
+  {
+   "part": "B3",
+   "what": "cap 12, N = 4",
+   "predicted": 5.6,
+   "range": [
+    4.4799999999999995,
+    6.72
+   ],
+   "result": 6.411996066863323,
+   "outcome": "hit"
+  },
+  {
+   "part": "B3",
+   "what": "cap 12, N = 8",
+   "predicted": 5.2,
+   "range": [
+    4.16,
+    6.24
+   ],
+   "result": 6.12094395280236,
+   "outcome": "hit"
+  },
+  {
+   "part": "B3",
+   "what": "cap 14, N = 1",
+   "predicted": 4.9,
+   "range": [
+    3.9200000000000004,
+    5.88
+   ],
+   "result": 5.513274336283186,
+   "outcome": "hit"
+  },
+  {
+   "part": "B3",
+   "what": "cap 14, N = 4",
+   "predicted": 4.1,
+   "range": [
+    3.28,
+    4.919999999999999
+   ],
+   "result": 4.763028515240904,
+   "outcome": "hit"
+  },
+  {
+   "part": "B3",
+   "what": "cap 14, N = 8",
+   "predicted": 3.9,
+   "range": [
+    3.12,
+    4.68
+   ],
+   "result": 4.538839724680432,
+   "outcome": "hit"
+  },
+  {
+   "part": "B3",
+   "what": "cap 16 (no time limit), N = 1",
+   "predicted": 3.4,
+   "range": [
+    2.72,
+    4.08
+   ],
+   "result": 4.0688298918387416,
+   "outcome": "hit"
+  },
+  {
+   "part": "B3",
+   "what": "cap 16 (no time limit), N = 8",
+   "predicted": 2.8,
+   "range": [
+    2.2399999999999998,
+    3.36
+   ],
+   "result": 3.3343166175024583,
+   "outcome": "hit"
+  },
+  {
+   "part": "B3",
+   "what": "share of the N = 8 gain reached by N = 4 (cap 14)",
+   "predicted": 0.8,
+   "range": [
+    0.65,
+    0.92
+   ],
+   "result": 0.7699293642785066,
+   "outcome": "hit"
+  },
+  {
+   "part": "combine",
+   "what": "g(FULL) / product of single gains",
+   "predicted": 1.08,
+   "range": [
+    0.9,
+    1.35
+   ],
+   "result": 1.2338535584419126,
+   "outcome": "hit"
+  },
+  {
+   "part": "combine",
+   "what": "statement",
+   "predicted": "overlap",
+   "range": null,
+   "result": "overlap",
+   "outcome": "hit"
+  },
+  {
+   "part": "timing",
+   "what": "full combination, share over time, FPGA 250 MHz",
+   "predicted": 0.96,
+   "range": [
+    0.9,
+    0.99
+   ],
+   "result": 0.9595130883692682,
+   "outcome": "hit"
+  },
+  {
+   "part": "timing",
+   "what": "full combination, share over time, SFQ 20 GHz",
+   "predicted": 0,
+   "range": [
+    0,
+    1e-07
+   ],
+   "result": 0.0,
+   "outcome": "hit"
+  },
+  {
+   "part": "timing",
+   "what": "full combination, share over time, SFQ 50 GHz",
+   "predicted": 0,
+   "range": [
+    0,
+    1e-07
+   ],
+   "result": 0.0,
+   "outcome": "hit"
+  },
+  {
+   "part": "timing",
+   "what": "full combination, share over time, SFQ 90 GHz library",
+   "predicted": 0,
+   "range": [
+    0,
+    1e-07
+   ],
+   "result": 0.0,
+   "outcome": "hit"
+  },
+  {
+   "part": "timing",
+   "what": "baseline, share over time, FPGA",
+   "predicted": 0.001,
+   "range": [
+    0.0003,
+    0.004
+   ],
+   "result": 0.0038392225933798966,
+   "outcome": "hit"
+  },
+  {
+   "part": "timing",
+   "what": "cap 16, share over time at 90 GHz",
+   "predicted": 0.85,
+   "range": [
+    0.6,
+    0.97
+   ],
+   "result": 0.8417445733373823,
+   "outcome": "hit"
+  },
+  {
+   "part": "weights",
+   "what": "baseline: winner's weight equals MWPM's",
+   "predicted": 0.9925,
+   "range": [
+    0.991,
+    0.994
+   ],
+   "result": 0.9925463637639371,
+   "outcome": "hit"
+  },
+  {
+   "part": "weights",
+   "what": "full combination: winner's weight equals MWPM's",
+   "predicted": 0.999,
+   "range": [
+    0.998,
+    0.9997
+   ],
+   "result": 0.9980261303357615,
+   "outcome": "hit"
+  },
+  {
+   "part": "B1 other",
+   "what": "d9_p0.001: baseline ratio",
+   "predicted": 3.44,
+   "range": [
+    3.2,
+    3.7
+   ],
+   "result": 3.6192236598890943,
+   "outcome": "hit"
+  },
+  {
+   "part": "B1 other",
+   "what": "d9_p0.001: full combination ratio",
+   "predicted": 1.4,
+   "range": [
+    1.2,
+    1.55
+   ],
+   "result": 1.4852125693160814,
+   "outcome": "hit"
+  },
+  {
+   "part": "B1 other",
+   "what": "d13_p0.001: MWPM errors",
+   "predicted": 330,
+   "range": [
+    200,
+    520
+   ],
+   "result": 469,
+   "outcome": "hit"
+  },
+  {
+   "part": "B1 other",
+   "what": "d13_p0.001: baseline ratio",
+   "predicted": 37,
+   "range": [
+    28,
+    48
+   ],
+   "result": 49.03837953091684,
+   "outcome": "miss"
+  },
+  {
+   "part": "B1 other",
+   "what": "d13_p0.001: full combination ratio",
+   "predicted": 8.5,
+   "range": [
+    5,
+    14
+   ],
+   "result": 12.703624733475479,
+   "outcome": "hit"
+  },
+  {
+   "part": "B1 other",
+   "what": "d11_p0.0007: MWPM errors",
+   "predicted": 200,
+   "range": [
+    110,
+    340
+   ],
+   "result": 514,
+   "outcome": "miss"
+  },
+  {
+   "part": "B1 other",
+   "what": "d11_p0.0007: baseline ratio",
+   "predicted": 11,
+   "range": [
+    7,
+    15
+   ],
+   "result": 11.334630350194553,
+   "outcome": "hit"
+  },
+  {
+   "part": "B1 other",
+   "what": "d11_p0.0007: full combination ratio",
+   "predicted": 2.2,
+   "range": [
+    1.4,
+    3.4
+   ],
+   "result": 3.0058365758754864,
+   "outcome": "hit"
+  },
+  {
+   "part": "B1 other",
+   "what": "d13_p0.001 operational",
+   "predicted": false,
+   "range": null,
+   "result": false,
+   "outcome": "hit"
+  },
+  {
+   "part": "timing",
+   "what": "d = 13: full combination, share over time at 20 GHz",
+   "predicted": 0,
+   "range": [
+    0,
+    1e-06
+   ],
+   "result": 0.0,
+   "outcome": "hit"
+  },
+  {
+   "part": "B1 other",
+   "what": "d11_p0.0005 operational",
+   "predicted": true,
+   "range": null,
+   "result": true,
+   "outcome": "hit"
+  },
+  {
+   "part": "B1 other",
+   "what": "d11_p0.0005: MWPM errors",
+   "predicted": 15,
+   "range": [
+    6,
+    28
+   ],
+   "result": 45,
+   "outcome": "miss"
+  },
+  {
+   "part": "B1 other",
+   "what": "d11_p0.0005: baseline errors / MWPM errors",
+   "predicted": 11,
+   "range": [
+    5,
+    25
+   ],
+   "result": 11.222222222222221,
+   "outcome": "hit"
+  },
+  {
+   "part": "B1 other",
+   "what": "d11_p0.0005: full combination errors / baseline errors",
+   "predicted": 0.17,
+   "range": [
+    0.1,
+    0.3
+   ],
+   "result": 0.21386138613861386,
+   "outcome": "hit"
+  },
+  {
+   "part": "C",
+   "what": "verdict at d = 11, p = 1e-3",
+   "predicted": "marginal",
+   "range": null,
+   "result": "not viable",
+   "outcome": "miss"
+  },
+  {
+   "part": "C",
+   "what": "best design ratio at d = 11, p = 1e-3",
+   "predicted": 3.8,
+   "range": [
+    2.9,
+    4.8
+   ],
+   "result": 4.534906588003933,
+   "outcome": "hit"
+  },
+  {
+   "part": "C",
+   "what": "verdict at d = 11, p = 7e-4",
+   "predicted": "marginal",
+   "range": null,
+   "result": "marginal",
+   "outcome": "hit"
+  },
+  {
+   "part": "C",
+   "what": "best design ratio at d = 11, p = 7e-4",
+   "predicted": 2.2,
+   "range": [
+    1.4,
+    3.4
+   ],
+   "result": 3.0058365758754864,
+   "outcome": "hit"
+  },
+  {
+   "part": "C",
+   "what": "d = 11 to d = 13",
+   "predicted": "still growing",
+   "range": null,
+   "result": "still growing",
+   "outcome": "hit"
+  },
+  {
+   "part": "C",
+   "what": "best design is the full combination without the formula",
+   "predicted": "S_c14_n8",
+   "range": null,
+   "result": "S_c14_n8",
+   "outcome": "hit"
+  },
+  {
+   "part": "D",
+   "what": "state bits per copy without path table, d = 11",
+   "predicted": 33607,
+   "range": [
+    30000,
+    37000
+   ],
+   "result": 33607,
+   "outcome": "hit"
+  },
+  {
+   "part": "D",
+   "what": "state bits, 8 copies, d = 11",
+   "predicted": 268856,
+   "range": [
+    240000,
+    296000
+   ],
+   "result": 268856,
+   "outcome": "hit"
+  },
+  {
+   "part": "D",
+   "what": "flags handed to the exact matcher: mean (predicted for blocks above 14 flags)",
+   "predicted": 13.6,
+   "range": [
+    13.2,
+    13.9
+   ],
+   "result": 13.622736823304317,
+   "outcome": "hit"
+  },
+  {
+   "part": "D",
+   "what": "flags handed to the exact matcher: 99.99th percentile",
+   "predicted": 14,
+   "range": [
+    14,
+    14
+   ],
+   "result": 14,
+   "outcome": "hit"
+  },
+  {
+   "part": "D",
+   "what": "flags handed to the exact matcher: largest",
+   "predicted": 14,
+   "range": [
+    14,
+    14
+   ],
+   "result": 14,
+   "outcome": "hit"
+  },
+  {
+   "part": "D",
+   "what": "predecoder cycles, mean",
+   "predicted": 10,
+   "range": [
+    5,
+    16
+   ],
+   "result": 15.469142565131097,
+   "outcome": "hit"
+  },
+  {
+   "part": "D",
+   "what": "predecoder cycles, largest",
+   "predicted": 400,
+   "range": [
+    150,
+    900
+   ],
+   "result": 384,
+   "outcome": "hit"
+  },
+  {
+   "part": "D",
+   "what": "all 8 copies have the same weight (share of blocks above 14 flags)",
+   "predicted": 0.994,
+   "range": [
+    0.985,
+    0.998
+   ],
+   "result": 0.9934081238476531,
+   "outcome": "hit"
+  },
+  {
+   "part": "D",
+   "what": "lowest weight shared by copies with different answers (share)",
+   "predicted": 0,
+   "range": [
+    0,
+    1e-05
+   ],
+   "result": 0.0,
+   "outcome": "hit"
+  },
+  {
+   "part": "D",
+   "what": "change in logical errors at 8 bits",
+   "predicted": 0.0,
+   "range": [
+    -0.03,
+    0.03
+   ],
+   "result": -0.0013446884805020654,
+   "outcome": "hit"
+  },
+  {
+   "part": "D",
+   "what": "change in logical errors at 6 bits",
+   "predicted": 0.01,
+   "range": [
+    -0.03,
+    0.06
+   ],
+   "result": -0.0006723442402509772,
+   "outcome": "hit"
+  },
+  {
+   "part": "D",
+   "what": "change in logical errors at 4 bits",
+   "predicted": 0.15,
+   "range": [
+    0.0,
+    0.6
+   ],
+   "result": 0.008292245629762496,
+   "outcome": "hit"
+  },
+  {
+   "part": "D",
+   "what": "change in logical errors at 3 bits",
+   "predicted": 0.6,
+   "range": [
+    0.1,
+    3.0
+   ],
+   "result": 0.04011653966831008,
+   "outcome": "miss"
+  },
+  {
+   "part": "E",
+   "what": "Part E was run",
+   "predicted": true,
+   "range": null,
+   "result": true,
+   "outcome": "hit"
+  },
+  {
+   "part": "E",
+   "what": "grouped weight equals one-piece weight, largest T",
+   "predicted": 0.999,
+   "range": [
+    0.99,
+    1.0
+   ],
+   "result": 0.9999975852363513,
+   "outcome": "hit"
+  },
+  {
+   "part": "E",
+   "what": "grouped weight equals one-piece weight, smallest T",
+   "predicted": 0.97,
+   "range": [
+    0.85,
+    0.999
+   ],
+   "result": 0.9991392829149593,
+   "outcome": "miss"
+  },
+  {
+   "part": "E",
+   "what": "errors with group hand-over / full combination (best T)",
+   "predicted": 0.7,
+   "range": [
+    0.45,
+    0.95
+   ],
+   "result": 0.8985098670962546,
+   "outcome": "hit"
+  },
+  {
+   "part": "throughput",
+   "what": "blocks per second per core, main point",
+   "predicted": 1200,
+   "range": [
+    500,
+    2500
+   ],
+   "result": 1586.5903484428,
+   "outcome": "hit"
+  }
+ ]
+}
