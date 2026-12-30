@@ -48,4 +48,4 @@ Predictions were committed before any decoder code was written or run. **21 of 4
 | state bits at d = 11, equal lengths (growth and peeling) | 12000 [8000, 20000] | 16653 | yes |
 | share of blocks with a vertex race (equal lengths) | 0.5 [0.2, 0.8] | 0.151335 | **no** |
 | share of blocks with three or more clusters joined at one place in one step (equal lengths) | 0.05 [0.01, 0.2] | 0.727544 | **no** |
-| d = 15: not run or operational | not run or operational | not run | yes |
+| d = 15: not run or operational | not run or operational | operational | yes |

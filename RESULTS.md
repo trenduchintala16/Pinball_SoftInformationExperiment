@@ -3894,3 +3894,356 @@ the groups is not in the timing model).
 Compute: 339 core-hours in the stored runs (gate 9, pilot 0.5, main 58, other points 222, weight precision
 19, groups 31), 46 processes at nice priority, 7.6 hours of wall time from the first command to the last
 run, plus the write-up.
+
+# Phase 12: does a cluster-growing (union-find) decoder clear the accuracy bar? (branch `uf-baseline`)
+
+Code: `uf_study/` (nothing from phases 1 to 11 and nothing upstream was modified; graph, block sampling, MWPM
+and the statistics are the phase 10/11 code, imported). Results: `artifacts/phase12/` (`results.json` has
+every number below, `tables.md` the full tables for all 35 variants, `score.md` the predictions against
+results). Rerun: `./run_phase12.sh`. Predictions, the definition of every variant and the rule for choosing
+the "pulse-friendly" decoder were committed before any decoder code was written or run
+(`artifacts/phase12/predictions.json`, commits 219576d and 4703ab4).
+
+**Bottom line.** Union-find is accurate enough, provided the edges have weights. At d = 11, p = 1e-3, with all
+odd clusters growing at once, weights rounded to 3 bits and an exact matcher inside each cluster, it makes
+**1.09 times** MWPM's logical errors [1.06, 1.12] (1,510 against 1,389 on the same 458 M blocks). With the
+plain peeling step instead of the matcher and 4-bit weights: 1.29 [1.24, 1.35]. By the rule fixed in advance:
+**Union-find clears the bar at p = 1e-3**, and also at d = 11, p = 7e-4 (1.18 [1.12, 1.25]). From d = 11 to
+d = 13 the ratio is **level** (1.09 to 1.12; factor 1.03 [0.96, 1.11]), where the Promatch full combination
+went from 4.5 to 12.7 (factor 2.8; different blocks). With equal edge lengths and peeling, the simplest
+pulse design, it does **not** clear the bar: 4.76 times MWPM [4.52, 5.01], and that ratio grows with distance.
+
+**How many things were compared.** 35 union-find variants were decoded on every block: 3 growth orders x 5
+edge-length sets x 2 corrections (30), plus 5 variants with a capped matcher. The verdict uses one of them,
+chosen by a rule written down before the run from a pool of 8 (all clusters at once; equal lengths or 2, 3,
+4-bit weights; peeling or exact matching inside clusters): the one with the fewest errors at the main point.
+It is chosen on the same blocks it is scored on. The four matching variants of the pool lie between 1,510 and
+1,603 errors and the winner is 9 errors ahead of the runner-up (4-bit weights, 1,519; paired interval of the
+difference [-43, +24]), so "3 bits" against "4 bits" is not a finding. Every one of the four clears the bar,
+as do 3-bit and 4-bit peeling (1.43, 1.29), so the verdict does not depend on the choice. Two groups were
+added after the first test and are outside the pool: growth order c and the capped matcher (see Deviations).
+
+**Terms.** *Flag* = detection event. *Block* = one memory experiment of d rounds (SI1000 noise, X-check
+detectors, sampled from the error model, as in phases 10 and 11). *MWPM* = PyMatching on the whole block.
+*Cluster* = a connected set of vertices; it starts as one flag. *Odd cluster* = holds an odd number of flags
+and does not touch the boundary; only odd clusters grow. *Link* = an edge of the decoding graph. *Ratio* =
+logical errors divided by MWPM's on the same blocks, stated only where MWPM has at least 200 errors
+(otherwise the point is *operational*). Brackets are 95% paired bootstrap intervals over blocks.
+*Pairings* of k flags = the number of ways to pair them up, (k - 1)!! (k!! for odd k, the boundary being the
+extra partner); 14 flags give 135,135, the budget of the phase 11 exact matcher.
+
+**Variant names** `order_lengths_correction`.
+Order (V1): `a` all odd clusters grow in every step; `b` only the odd cluster with the fewest vertices grows,
+strictly one at a time, ties to the lowest vertex number (the definition committed before the run); `c` all
+odd clusters that share the fewest vertices grow together (added after the first test).
+Lengths (V2): `eq` every link is 2 units long, so a step is half a link; `q2`, `q3`, `q4` weight rounded to b
+bits by the phase 11 rule (q = round(weight / step), step = largest weight / (2^b - 1), at least 1), link
+length 2q units; `full` the same with 16 bits. The weights here run from 4.15 to 8.23, so 2 bits leave two
+levels (2, 3), 3 bits four (4 to 7), 4 bits eight (8 to 15).
+Correction (V3): `peel` the standard peeling step (spanning forest of each cluster, started from all of the
+cluster's boundary links at once; an edge is in the correction when an odd number of flags hangs below it);
+`match` PyMatching, with unrounded weights, on the flags of each cluster separately, answers combined by
+XOR; `cap14` the same, but a cluster with more than 14 flags keeps its peeling answer.
+
+**The mesh-style decoder** (`uf_study/core/uf_core.cpp`, C++). Vertex state: flag, occupied, cluster
+membership. Link state: a growth counter. One synchronous step: every link gains one unit for each of its ends
+that is occupied and belongs to an odd cluster; afterwards every link that reached its length is fused (its
+clusters join, an empty end becomes occupied, a fused boundary link puts the cluster at the boundary), then
+parities are recomputed. Every boundary link ends in its own boundary vertex. Nothing is sorted. The
+simulation skips steps in which no link completes and counts them. Self-check (`uf_study/uf_check.py`): a
+literal Python model that updates every link in every unit step and rebuilds the clusters from scratch gives
+the same clusters and the same step count on every block tried (360 blocks x 12 configurations, including
+random link lengths), for all three orders.
+
+**Reference implementation: fusion-blossom 0.2.13**, `SolverSerial(initializer, max_tree_size=0)`, its
+union-find mode (checked: its answer is heavier than its own exact matching on 1.2% of the d = 7 blocks and
+4.6% of the d = 11 blocks and never lighter; without the limit it gives PyMatching's outcome on all but 1 of
+78.9 M blocks). It grows
+all clusters at once on the weighted graph, so it corresponds to order `a`, not `b`. `ldpc` 2.4.1 does have
+`ldpc.union_find_decoder.UnionFindDecoder(pcm, uf_method)`, read from the installed `.pyx`; its C++ header
+is not shipped. Its peeling mode (`uf_method=""`; the default value `False` is rejected by the type check)
+does not return on some of our blocks (first seen: d = 7, flags at nodes 156, 159, 160). Its matrix-solve
+mode (`uf_method="inversion"`) returns valid corrections but is a different and much less accurate decoder
+here (12 to 36 times MWPM), and with `llrs` and `bits_per_step=1` it is wrong on 17% to 23% of blocks. It was
+run as a second reference and is not used for any conclusion.
+
+Figures (`artifacts/phase12/plots/`): `fig1_ratio_vs_distance.png` (ratio to MWPM against distance,
+union-find and the two Promatch designs), `fig2_steps_and_diameter.png` (growth steps and cluster diameter).
+
+## Gates
+
+**G1, pass.** MWPM at d = 11, p = 1e-3: 1,389 errors in 458.1 M blocks, 3.03e-6 per block, against 3.09e-6
+in phase 11 (1,017 in 329.3 M): 0.44 standard errors apart.
+
+**G2, pass.** Every peeling correction is replayed inside the compiled decoder and compared with the block's
+flags, for all 15 growth configurations: 0 invalid corrections in 112 M (d = 7), 154 M (d = 9), 458 M and
+812 M (d = 11), 518 M (d = 13) blocks.
+
+**G3, pass by the letter; the letter is weak, so here is the rest.** The gate asks that order b, full
+precision, peeling agree with the reference on the logical outcome in at least 99.5% of blocks. It does
+(99.985%, 99.997%, 99.9993% at d = 7, 9, 11). But logical errors are so rare that almost any two decoders
+agree that often, and the error rates do **not** agree: order b makes 6,279 / 1,287 / 176 errors where
+fusion-blossom makes 3,756 / 720 / 87 (38, 18 and 7 standard errors apart). The reason is the growth order,
+not a defect: fusion-blossom grows all clusters at once, and against the matching order the agreement is
+nearly exact.
+
+| same blocks, p = 1e-3 | d = 7 (28.8 M) | d = 9 (29.0 M) | d = 11 (21.1 M) |
+|---|---|---|---|
+| errors: MWPM / fusion-blossom union-find (full weights) | 3,213 / 3,756 | 568 / 720 | 66 / 87 |
+| `a_full_peel`: errors; blocks where it and fusion-blossom differ | 3,755; 11 | 718; 2 | 87; 0 |
+| `c_full_peel`: errors; blocks that differ | 3,729; 93 | 706; 28 | 86; 3 |
+| `b_full_peel` (the gate's variant): errors; blocks that differ | 6,279; 4,431 | 1,287; 1,009 | 176; 151 |
+| fusion-blossom, equal lengths / `a_eq_peel`: errors; blocks that differ | 8,771 / 8,987; 7,806 | 1,971 / 2,013; 1,760 | 287 / 326; 247 |
+
+With equal lengths there are many ties and the two decoders break them differently (fusion-blossom returns a
+matching inside its clusters, ours peels a tree); ours is 2.4, 1.0 and 2.5 standard errors worse. ldpc's
+matrix-solve mode on 5.3 M (d = 7) and 2.2 M (d = 9) blocks: 6,665 and 1,263 errors against 568 and 35 for
+MWPM. No existing, tested decoder with a strict smallest-first order on weighted half-link growth was
+available, so order b is checked only against the literal Python model.
+
+**G4, pass.** Every one of the 35 variants has a logical error rate that falls from d = 7 to 9 to 11 (and on
+to 13). Pulse-friendly decoder: 1.21e-4, 2.04e-5, 3.30e-6, 5.04e-7 per block at d = 7, 9, 11, 13; MWPM:
+1.16e-4, 1.91e-5, 3.03e-6, 4.48e-7.
+
+## Part A: accuracy
+
+Errors; ratio to MWPM [95% paired interval]. Same blocks within a column. Promatch rows are quoted from phase
+11 and were measured on **different blocks**.
+
+| decoder | d = 9, p = 1e-3 | d = 11, p = 1e-3 (main) | d = 13, p = 1e-3 | d = 11, p = 7e-4 |
+|---|---|---|---|---|
+| blocks | 154 M | 458 M | 518 M | 812 M |
+| MWPM errors | 2,943 | 1,389 | 232 | 261 |
+| `a_eq_peel` equal lengths, peeling | 10,523; 3.58 [3.45, 3.70] | 6,609; 4.76 [4.52, 5.01] | 1,448; 6.24 [5.52, 7.07] | 1,242; 4.76 [4.27, 5.36] |
+| `a_q2_peel` 2 bits, peeling | 6,692; 2.27 [2.20, 2.35] | 3,847; 2.77 [2.64, 2.91] | 790; 3.41 [3.03, 3.85] | 655; 2.51 [2.27, 2.81] |
+| `a_q3_peel` 3 bits, peeling | 4,020; 1.37 [1.33, 1.40] | 1,990; 1.43 [1.37, 1.49] | 346; 1.49 [1.35, 1.66] | 394; 1.51 [1.39, 1.66] |
+| `a_q4_peel` 4 bits, peeling (best with peeling) | 3,689; 1.25 [1.22, 1.28] | 1,797; 1.29 [1.24, 1.35] | 317; 1.37 [1.25, 1.50] | 349; 1.34 [1.23, 1.46] |
+| `a_full_peel` full precision, peeling (reference) | 3,548; 1.21 [1.18, 1.23] | 1,706; 1.23 [1.19, 1.27] | 303; 1.31 [1.20, 1.42] | 323; 1.24 [1.15, 1.33] |
+| `a_eq_match` equal lengths, matching in clusters | 3,149; 1.07 [1.06, 1.08] | 1,546; 1.11 [1.08, 1.14] | 282; 1.22 [1.13, 1.31] | 286; 1.10 [1.04, 1.15] |
+| `a_q2_match` 2 bits, matching | 3,253; 1.11 [1.09, 1.12] | 1,603; 1.15 [1.12, 1.19] | 290; 1.25 [1.16, 1.35] | 320; 1.23 [1.15, 1.31] |
+| **`a_q3_match` 3 bits, matching (pulse-friendly, used for the verdict)** | 3,144; 1.07 [1.05, 1.08] | **1,510; 1.09 [1.06, 1.12]** | 261; 1.12 [1.05, 1.21] | 308; 1.18 [1.12, 1.25] |
+| `a_q4_match` 4 bits, matching (runner-up) | 3,176; 1.08 [1.06, 1.09] | 1,519; 1.09 [1.07, 1.12] | 270; 1.16 [1.09, 1.25] | 301; 1.15 [1.09, 1.22] |
+| `a_full_match` full precision, matching (reference) | 3,257; 1.11 [1.09, 1.12] | 1,545; 1.11 [1.08, 1.14] | 280; 1.21 [1.13, 1.30] | 303; 1.16 [1.10, 1.23] |
+| `a_q3_cap14` 3 bits, matcher capped at 14 flags (added) | 3,187; 1.08 [1.07, 1.10] | 1,613; 1.16 [1.13, 1.20] | 304; 1.31 [1.20, 1.43] | 317; 1.21 [1.14, 1.29] |
+| `a_eq_cap14` equal lengths, capped matcher (added) | 3,874; 1.32 [1.29, 1.34] | 3,142; 2.26 [2.17, 2.36] | 984; 4.24 [3.78, 4.81] | 431; 1.65 [1.52, 1.80] |
+| `c_full_peel` smallest first, ties together (reference, added) | 3,511; 1.19 [1.17, 1.22] | 1,673; 1.20 [1.16, 1.25] | 296; 1.28 [1.18, 1.38] | 322; 1.23 [1.15, 1.33] |
+| `b_full_peel` smallest first, one at a time (reference) | 6,671; 2.27 [2.20, 2.34] | 3,800; 2.74 [2.60, 2.87] | 764; 3.29 [2.93, 3.72] | 789; 3.02 [2.74, 3.39] |
+| Promatch baseline (phase 11, different blocks) | 3.62 [3.43, 3.82] | 13.06 [12.29, 13.91] | 49.0 [45.0, 54.0] | 11.3 [10.4, 12.4] |
+| Promatch full combination (phase 11, different blocks) | 1.49 [1.43, 1.54] | 4.54 [4.29, 4.80] | 12.7 [11.7, 13.9] | 3.01 [2.80, 3.24] |
+
+Blocks where the decoder is wrong and MWPM right / right and MWPM wrong:
+
+| decoder | d = 9 | d = 11 | d = 13 | d = 11, p = 7e-4 |
+|---|---|---|---|---|
+| `a_eq_peel` | 8,544 / 964 | 5,749 / 529 | 1,307 / 91 | 1,069 / 88 |
+| `a_q3_peel` | 1,613 / 536 | 909 / 308 | 169 / 55 | 178 / 45 |
+| `a_q4_peel` | 1,201 / 455 | 679 / 271 | 128 / 43 | 128 / 40 |
+| `a_q3_match` | 335 / 134 | 216 / 95 | 52 / 23 | 54 / 7 |
+| `a_q4_match` | 377 / 144 | 239 / 109 | 59 / 21 | 53 / 13 |
+| `a_q3_cap14` | 398 / 154 | 362 / 138 | 109 / 37 | 68 / 12 |
+| `b_full_peel` | 4,302 / 574 | 2,726 / 315 | 607 / 75 | 579 / 51 |
+
+**How the ratio changes with distance** (p = 1e-3; factor = ratio at the larger distance over ratio at the
+smaller, interval from the two independent runs):
+
+| decoder | d = 9 | d = 11 | d = 13 | 11 over 9 | 13 over 11 |
+|---|---|---|---|---|---|
+| `a_eq_peel` | 3.58 | 4.76 | 6.24 | 1.33 [1.25, 1.42] | 1.31 [1.15, 1.51] |
+| `a_q2_peel` | 2.27 | 2.77 | 3.41 | 1.22 [1.15, 1.29] | 1.23 [1.09, 1.41] |
+| `a_q3_peel` | 1.37 | 1.43 | 1.49 | 1.05 [1.00, 1.10] | 1.04 [0.94, 1.17] |
+| `a_q4_peel` | 1.25 | 1.29 | 1.37 | 1.03 [0.99, 1.08] | 1.06 [0.96, 1.17] |
+| `a_q3_match` (pulse-friendly) | 1.07 | 1.09 | 1.12 | 1.02 [0.99, 1.05] | 1.03 [0.96, 1.11] |
+| `a_q4_match` | 1.08 | 1.09 | 1.16 | 1.01 [0.98, 1.04] | 1.06 [0.99, 1.15] |
+| `a_q3_cap14` | 1.08 | 1.16 | 1.31 | 1.07 [1.04, 1.11] | 1.13 [1.03, 1.24] |
+| `a_eq_cap14` | 1.32 | 2.26 | 4.24 | 1.72 [1.64, 1.80] | 1.88 [1.66, 2.15] |
+| Promatch baseline (phase 11) | 3.62 | 13.06 | 49.0 | 3.61 | 3.75 |
+| Promatch full combination (phase 11) | 1.49 | 4.54 | 12.7 | 3.05 | 2.80 |
+
+Readings:
+
+- **Weights are the lever.** With peeling: equal lengths 4.76, 2 bits 2.77, 3 bits 1.43, 4 bits 1.29, full
+  precision 1.23. Two bits leave only two length levels and are not enough. Equal lengths and 2 bits also
+  lose ground with distance (factor 1.2 to 1.3 per step of 2 in d); 3 bits and more do not, within the
+  intervals.
+- **An exact matcher inside the clusters removes most of what is left**: 1.07 to 1.25 at every point and
+  every edge-length set, equal lengths included (1.11 at the main point). It removes 15% of the errors of
+  4-bit peeling (1,797 to 1,519) and 77% of the errors of equal-length peeling.
+- **But the matcher must take whatever cluster it is given.** Capped at 14 flags per cluster (the phase 11
+  matcher's 135,135 pairings), with peeling for larger clusters: 1.16 with 3-bit weights at d = 11 and 1.31
+  at d = 13, still growing; with equal lengths 2.26 and 4.24, because equal lengths make larger clusters.
+- **Growth order.** All at once (a) and smallest first with ties together (c) are the same within 2%
+  (1,706 against 1,673 errors at full precision). Strict one-at-a-time smallest first (b) is far worse: 2.74
+  at full precision, 76 with equal lengths. A cluster that grows alone claims all its neighbours before the
+  others move, and then joins clusters it should not.
+- **Against Promatch** (different blocks): the full combination is at 1.49, 4.54, 12.7 for d = 9, 11, 13;
+  union-find with 3-bit weights is at 1.37, 1.43, 1.49 with peeling and 1.07, 1.09, 1.12 with the matcher.
+
+## Part B: what a pulse design would have to do
+
+Measured on every block of each run, for growth order a. First block: the pulse-friendly lengths (3 bits; a
+link is 8 to 14 units long, so 22 units are about two links). Second block: equal lengths (a link is 2 units).
+Each cell: mean / 99.99th percentile / largest.
+
+| 3-bit weights | d = 9 | d = 11 | d = 13 | d = 11, p = 7e-4 |
+|---|---|---|---|---|
+| B1 growth steps (units) | 6.96 / 22 / 38 | 7.62 / 22 / 42 | 8.12 / 24 / 48 | 7.03 / 20 / 40 |
+| B2 clusters per block | 5.64 / 15 / 21 | 10.18 / 22 / 30 | 16.67 / 32 / 42 | 7.34 / 18 / 26 |
+| B2 flags per cluster | 2.02 / 10 / 26 | 2.05 / 10 / 30 | 2.06 / 10 / 40 | 2.00 / 8 / 29 |
+| B2 cluster diameter (links) | 1.25 / 8 / 19 | 1.23 / 9 / 21 | 1.23 / 9 / 23 | 1.19 / 8 / 20 |
+| B3 pairings per cluster: 99.99th percentile / largest | 945 / 7.9e12 | 945 / 6.2e15 | 945 / 3.2e23 | 105 / 6.2e15 |
+| B3 pairings per block: median / 99th / 99.99th percentile | 6 / 24 / 10,403 | 11 / 114 / 135,145 | 19 / 127 / 135,260 | 8 / 24 / 960 |
+| B3 blocks above 135,135 pairings (the phase 11 budget) | 0.0070% | 0.0175% | 0.0346% | 0.0016% |
+| B4 state bits: growth only / with peeling / with stored lengths | 8,980 / 12,925 / 18,760 | 16,684 / 23,915 / 34,808 | 27,868 / 39,833 / 58,088 | as d = 11 |
+| B5 blocks with three clusters meeting at one vertex in one step | 21.1% | 36.1% | 53.1% | 20.3% |
+| B5 blocks with two fronts reaching the same empty vertex in one step | 4.3% | 7.7% | 12.3% | 4.0% |
+
+| equal lengths | d = 9 | d = 11 | d = 13 | d = 11, p = 7e-4 |
+|---|---|---|---|---|
+| B1 growth steps (half links) | 1.51 / 4 / 8 | 1.67 / 4 / 10 | 1.80 / 6 / 10 | 1.51 / 4 / 10 |
+| B2 clusters per block | 5.19 / 13 / 19 | 9.28 / 20 / 28 | 15.11 / 28 / 37 | 6.88 / 17 / 23 |
+| B2 flags per cluster | 2.19 / 12 / 30 | 2.24 / 14 / 41 | 2.28 / 14 / 44 | 2.14 / 10 / 28 |
+| B2 cluster diameter (links) | 1.40 / 10 / 20 | 1.40 / 10 / 23 | 1.40 / 10 / 25 | 1.30 / 8 / 20 |
+| B3 pairings per block: median / 99th / 99.99th percentile | 6 / 113 / 2,027,027 | 12 / 954 / 34,459,429 | 22 / 981 / 34,459,464 | 8 / 112 / 135,139 |
+| B3 blocks above 135,135 pairings | 0.040% | 0.109% | 0.229% | 0.012% |
+| B4 state bits: growth only / with peeling | 5,090 / 9,035 | 9,422 / 16,653 | 15,698 / 27,663 | as d = 11 |
+| B5 blocks with three clusters meeting at one vertex in one step | 49.1% | 72.8% | 89.2% | 49.4% |
+| B5 blocks with two fronts reaching the same empty vertex in one step | 8.4% | 15.1% | 23.9% | 8.0% |
+
+- **B1.** With equal lengths, 99.99% of blocks finish within 4 half-link steps at d = 11 and none of 458 M
+  needed more than 10. With 3-bit weights the counts are in finer units: 22 units at the 99.99th percentile,
+  42 at most. The number of steps barely moves with distance.
+- **B2.** The typical cluster is a pair of neighbouring flags (mean 2.05 flags, diameter 1.2 links), but the
+  tail is long: one cluster in 10,000 has 10 flags or a diameter of 9 links, and the largest seen at d = 11
+  had 30 flags and spanned 21 links. The odd-or-even signal has to cross that.
+- **B3.** The mean number of pairings is not a useful number: it is set by the single largest cluster (30
+  flags are 6.2e15 pairings). The median block needs 11 pairings, 99% of blocks need at most 114, against
+  135,135 for every block in the phase 11 design. One block in 5,700 at d = 11 (one in 2,900 at d = 13) is
+  above 135,135; those are the blocks the capped variant hands to peeling.
+- **B4** is a count of the state the decoder model uses, not a circuit and not measured in hardware. Per
+  vertex 3 bits for growth (flag, occupied, "my cluster is odd") and 5 more for peeling (leftover parity, and
+  4 bits for which of up to 13 links leads to the tree parent). Per link a growth counter (2 bits for equal
+  lengths, 4 for 3-bit weights) and 1 bit "in the correction"; 3 more if the length is stored and not wired.
+  Vertices / links: 400 / 1,945 (d = 9), 720 / 3,631 (d = 11), 1,176 / 6,085 (d = 13). Not counted: the
+  cluster bookkeeping of the software model (a 10-bit root pointer per vertex at d = 11; a pulse design
+  replaces it by the travelling parity signal), any control or arbiter logic, and the exact matcher. For
+  scale, the phase 11 design held 65,520 to 268,856 bits at d = 11.
+- **B5.** Two fronts meeting inside a link is the normal join (10.7 per block at d = 11) and needs no
+  arbiter. Joins that land on the same vertex in the same step are common, not rare: with 3-bit weights 36%
+  of blocks at d = 11 have at least one vertex where three clusters meet in one step (0.67 such vertices per
+  block; about 7% of all joins are of one of these two kinds), and 7.7% have an empty vertex reached by two different clusters in the same step.
+  Equal lengths make it worse (73% and 15%), because everything moves in the same two steps. Finer weights
+  spread the events in time (4 bits: 30% and 5.7%).
+
+## Part C: verdict (rule fixed in advance)
+
+Pulse-friendly decoder by the rule: all clusters at once, 3-bit weights, exact matching inside clusters
+(`a_q3_match`).
+
+- d = 11, p = 1e-3: 1,510 errors against 1,389 for MWPM on 458.1 M blocks, ratio 1.09 [1.06, 1.12]; wrong
+  where MWPM is right on 216 blocks, right where MWPM is wrong on 95. At most 2.0 with the interval below
+  3.0: **Union-find clears the bar at p = 1e-3.**
+- d = 11, p = 7e-4: 308 against 261 on 812.5 M blocks, ratio 1.18 [1.12, 1.25] (54 / 7 blocks):
+  **Union-find clears the bar at p = 7e-4.**
+- d = 11 to d = 13 at p = 1e-3: 1.09 to 1.12, factor 1.03 [0.96, 1.11]: **level** (the interval contains 1;
+  a growth of up to 11% per step of 2 in d is not excluded). Promatch full combination: 4.5 to 12.7, factor
+  2.8; baseline 13.1 to 49.0, factor 3.75 (different blocks).
+
+The same statements for the variants a reader may prefer: 4-bit weights with peeling only, no matcher: 1.29
+[1.24, 1.35] and 1.34 [1.23, 1.46], clears the bar at both, factor 11 to 13 of 1.06 [0.96, 1.17]. 3-bit
+weights with the matcher capped at 14 flags: 1.16 [1.13, 1.20] and 1.21 [1.14, 1.29], clears the bar at both,
+but its ratio is still growing (factor 1.13 [1.03, 1.24]). Equal lengths with peeling: 4.76 [4.52, 5.01] and
+4.76 [4.27, 5.36], which taken alone would be "does not clear the bar", still growing (1.31 [1.15, 1.51]).
+
+## d = 15, p = 1e-3 (operational: raw counts only)
+
+Started late and cut to 30 minutes (see Deviations). 141.5 M blocks, MWPM **8** errors, far below 200, so no
+ratio and no statement. 0 invalid corrections. Logical errors (wrong where MWPM right / right where MWPM
+wrong): verdict decoder `a_q3_match` 12 (5 / 1); `a_q4_match` 14 (6 / 0); `a_q3_cap14` 14 (7 / 1);
+`a_q3_peel` 16 (9 / 1); `a_q4_peel` 17 (9 / 0); `a_full_peel` 13 (6 / 1); `a_eq_match` 13 (6 / 1);
+`a_q2_peel` 53 (46 / 1); `a_eq_peel` 76 (72 / 4); `b_full_peel` 37 (31 / 2). The ordering is the one seen at
+the other distances; the counts are too small to say more. Part B at d = 15 (52.9 flags per block), 3-bit
+weights: growth steps 8.5 / 24 / 44 units, clusters per block 25.5 / 44 / 56, flags per cluster 2.08 / 10 /
+35, diameter 1.22 / 9 / 22 links, pairings per block median 29, 99th percentile 154, 99.99th 2,027,054,
+blocks above 135,135 pairings 0.059%, state 43,180 bits for growth and 61,591 with peeling (1,792 vertices,
+9,451 links), three clusters at one vertex in 69% of blocks, two fronts on one empty vertex in 18%. Equal
+lengths: 1.9 / 6 / 10 half-link steps, 0.41% of blocks above 135,135 pairings, three at one vertex in 97%.
+
+## Unexpected
+
+1. I expected union-find with weights at about 3 times MWPM and a "marginal" verdict. It is at 1.2 to 1.4
+   with peeling and 1.1 with the matcher, and the ratio hardly moves with distance.
+2. Equal lengths cost far more than expected (3.7 times the errors of 4-bit weights; I predicted 1.3 to
+   2.5), and 2 bits are not enough either. SI1000 has link weights from 4.15 to 8.23, and a decoder that
+   treats them as equal is a different decoder.
+3. The exact matcher inside clusters rescues even equal lengths (1.11), but only if it has no cap; with the
+   phase 11 cap of 14 flags equal lengths are back at 2.26.
+4. Strict smallest-first growth, the order I wrote down as "the original algorithm", is much worse than
+   growing everything at once, the opposite of my prediction. Serving ties together removes the whole
+   difference.
+5. Three clusters meeting at one vertex in the same step happens in a third to three quarters of all
+   blocks. An arbiter is the common case, not a corner case.
+6. The installed `ldpc` union-find decoder could not serve as the reference: its peeling mode hangs on some
+   blocks and its other mode is 10 to 36 times worse than MWPM.
+
+## Prediction score
+
+`artifacts/phase12/score.md`: **21 of 45 right.** The misses point one way. I was too pessimistic about
+union-find with weights: six ratio predictions for weighted or matched variants at the main point and the
+three for the other points were too high by a factor of 1.9 to 3.6 (predicted 2.0 to 4.0, measured 1.07 to
+1.43), and with them both verdicts ("marginal" predicted, "clears the bar" measured), the trend ("still
+growing" predicted, "level" measured) and the comparison with Promatch at d = 9. I was too optimistic about
+equal lengths relative to weights (3.7 times against a predicted 1.3 to 2.5) and wrong about the growth
+order (smallest first predicted "not worse", measured 2.2 times the errors). In Part B I overestimated the
+steps (1.7 half links against 3.0), underestimated the clusters per block (10.2 against 8.0) and badly
+underestimated three-way meetings (73% of blocks against 5%); my "mean pairings per block" was not a
+meaningful quantity. Right: the five gate predictions, equal-length peeling (4.76 against 5.0), 2-bit
+peeling (2.77 against 3.6), the share of peeling errors the matcher removes (15.5% against 15%), the tails
+of cluster size and diameter, the state count, the share of blocks above 135,135 pairings, and that
+union-find's ratio grows more slowly than Promatch's. The prediction for order b (2.9, measured 2.74) was
+right for the wrong reason.
+
+## Deviations from the prompt, and what could not be verified
+
+1. **Start.** Tracked files were clean and no run was active; old untracked logs of phases 3, 4 and 10 were
+   present. `uf-baseline` did not exist and was created from `promatch-combined`.
+2. **Reference.** fusion-blossom is the reference; ldpc's decoder was run but is not comparable (above).
+   fusion-blossom 0.2.13 was installed with `pip install --no-deps`; no other package was installed or changed.
+3. **G3** passes by its 99.5% wording, but that wording cannot fail at these error rates. The error rate of
+   the gate's own variant (order b) is not within 2 standard errors of the reference; the difference is
+   explained by the growth order and shown by order a, which differs from the reference on 13 blocks of 79 M.
+4. **Two groups of variants were added after the first test**, outside the pre-registered list: order c
+   (after order b came out far worse than order a at d = 7), and the capped matcher (after the dry run
+   showed how many pairings the largest clusters need). Both are reported, neither can be chosen as the
+   pulse-friendly decoder. The main run and all later runs contain them.
+5. **The pulse-friendly decoder was chosen on the blocks it is scored on** (fewest errors of 8 candidates
+   at the main point). The winner and the runner-up are 9 errors apart.
+6. **"Full precision" is 16-bit integers**, not floating point.
+7. **V3(b).** Clusters of one or two flags are answered from tables that PyMatching filled with exactly
+   those syndromes; larger clusters go to PyMatching directly, equal clusters once. Checked equal to
+   PyMatching on every cluster separately on all 24,000 blocks x 12 configurations tried. The matcher uses
+   unrounded weights even when growth uses rounded ones.
+8. **Peeling with several boundary links** in one cluster (0.5% of clusters): the tree is started from all
+   of them at once, so each flag is sent to the nearest one. The prompt does not say.
+9. **"Still growing / level / shrinking"** is decided by whether the interval of ratio(13) / ratio(11)
+   excludes 1 (written in `predictions.json` before the run).
+10. **B3**: percentiles instead of means for pairings; a per-block count above 4e18 is stored as 4e18.
+    **B4** is counted from the model, not measured.
+11. **Sizes.** Runs were sized from measured throughput (about 210 core-microseconds per block for all
+    variants at d = 11): main 35 minutes, d = 13 70 minutes, p = 7e-4 40 minutes, d = 9 6 minutes; d = 7 (2 minutes)
+    only for gate G4. MWPM errors: 1,389 / 2,943 / 232 / 261, all above the targets.
+12. **A watcher script of mine failed** (its process test matched its own command line), so the machine was
+    idle from 10:37 to 11:57 and the optional d = 15 run started late, with 91 minutes left, and was cut from
+    45 to 30 minutes.
+13. `.gitignore` (an existing file) was not changed; build products and logs are ignored through new
+    `.gitignore` files inside `uf_study/` and `logs/phase12/`. The palette checker of the plotting guide
+    needs node, which is not installed; the figures use its documented colour order unchecked.
+
+**Not verified:** anything about hardware (no pulse-level or SFQ model exists here; B4 and B5 describe the
+decoder model, not a circuit); timing (growth steps are counted, not converted to nanoseconds); the exact
+matcher's cost for the rare large clusters (the pairing count is a model of an exhaustive matcher, PyMatching
+does not work that way); order b against an independent implementation; ldpc's internal growth rule (source
+not shipped); real readout data; any noise model other than SI1000; the other check type.
+
+**Compute.** 46 worker processes under `nice`; 151 core-hours in the stored runs (main point 35 minutes, d = 13
+70, p = 7e-4 40, d = 15 30, d = 9 6, d = 7 2, gate G3 about 12). Wall clock 07:28 to about 12:45 of the 6 hours
+allowed, of which 80 minutes were idle (deviation 12).
