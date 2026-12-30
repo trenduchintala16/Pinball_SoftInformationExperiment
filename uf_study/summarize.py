@@ -432,6 +432,35 @@ def write_tables(res):
                      f"({100 * s['share_of_blocks_with_three_at_one_vertex']:.1f}%) | "
                      f"{s['three_or_more_clusters_into_one_per_block']:.3f} "
                      f"({100 * s['share_of_blocks_with_three_or_more_into_one']:.1f}%) |")
+    # compact tables for the brief
+    cols = [k for k in ("d9_p0.001", "d11_p0.001", "d13_p0.001", "d11_p0.0007", "d15_p0.001") if k in A]
+    rows = ["a_eq_peel", "a_q2_peel", "a_q3_peel", "a_q4_peel", "a_full_peel", "a_eq_match", "a_q2_match",
+            "a_q3_match", "a_q4_match", "a_full_match", "a_q3_cap14", "a_q4_cap14", "c_full_peel", "b_full_peel"]
+    L += ["", "## Compact accuracy table (errors; ratio to MWPM [95% interval]; operational points: errors only)", "",
+          "| decoder | " + " | ".join(cols) + " |", "|---|" + "---|" * len(cols),
+          "| blocks | " + " | ".join(f"{A[k]['blocks'] / 1e6:,.0f} M" for k in cols) + " |",
+          "| MWPM errors | " + " | ".join(f"{A[k]['mwpm_errors']:,}" for k in cols) + " |"]
+    for n in rows:
+        cells = []
+        for k in cols:
+            v = A[k]["variants"].get(n)
+            cells.append("-" if v is None else f"{v['errors']:,}" + (f"; {fr(v['ratio_to_mwpm'], v['ratio_to_mwpm_ci95'])}"
+                                                                     if v["compare_ok"] else ""))
+        L.append(f"| {n} | " + " | ".join(cells) + " |")
+    for key, lab in (("baseline", "Promatch baseline (phase 11, different blocks)"),
+                     ("full_combination", "Promatch full combination (phase 11, different blocks)")):
+        cells = []
+        for k in cols:
+            ph = A[k].get("phase11_promatch_different_blocks")
+            cells.append(fr(ph[key][0], ph[key][1:]) if ph else "-")
+        L.append(f"| {lab} | " + " | ".join(cells) + " |")
+    L += ["", "| decoder | wrong where MWPM right / right where MWPM wrong: " + " | ".join(cols) + " |",
+          "|---|" + "---|" * len(cols)]
+    for n in rows:
+        L.append(f"| {n} | " + " | ".join(
+            "-" if n not in A[k]["variants"] else
+            f"{A[k]['variants'][n]['wrong_where_mwpm_right']:,} / {A[k]['variants'][n]['right_where_mwpm_wrong']:,}"
+            for k in cols) + " |")
     G = res["gates"]
     if "G3" in G:
         L += ["", "## Gate G3: against existing union-find decoders (same blocks)", ""]
