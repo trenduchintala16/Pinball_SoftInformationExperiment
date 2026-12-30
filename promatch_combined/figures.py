@@ -18,6 +18,8 @@ from os import path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt   # noqa: E402
+import matplotlib.ticker   # noqa: E402,F401
+import matplotlib.transforms   # noqa: E402,F401
 
 REPO = path.abspath(path.join(path.dirname(__file__), ".."))
 sys.path.insert(0, REPO)
@@ -55,7 +57,8 @@ def fig1(R):
         ax.bar(x, vals, width=0.62, color=col, edgecolor="white", linewidth=1.0)
         m = P["mwpm_rate"]
         ax.axhline(m, color=INK2, linewidth=1.2, linestyle=(0, (4, 2)))
-        ax.text(len(vals) - 0.5, m, " MWPM", va="bottom", ha="right", color=INK2, fontsize=8)
+        ax.text(1.01, m, "MWPM", va="center", ha="left", color=INK2, fontsize=8,
+                transform=matplotlib.transforms.blended_transform_factory(ax.transAxes, ax.transData))
         ax.set_yscale("log")
         ax.set_xticks(list(x))
         ax.set_xticklabels(lab, rotation=90, fontsize=7.5)
@@ -68,9 +71,9 @@ def fig1(R):
         ax.set_title(f"d = {P['d']}, p = {P['p']:g}" + ("" if P["compare_ok"] else "\n(operational: MWPM < 200 errors)"),
                      fontsize=9, color=INK)
     axes[0].set_ylabel("logical errors per block, SFQ 20 GHz\n(over-time blocks counted)")
-    fig.suptitle("Ladder: one lever added at a time (labels: ratio to MWPM). Orange = baseline, blue = added levers, "
-                 "aqua = with one confidence bit (smaller sample)", fontsize=9, x=0.01, ha="left")
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.suptitle("Ladder: one lever added at a time (labels: ratio to MWPM, where MWPM has at least 200 errors).\n"
+                 "Orange = baseline, blue = levers added, aqua = with one confidence bit", fontsize=9, x=0.01, ha="left")
+    fig.tight_layout(rect=(0, 0, 1, 0.9), w_pad=2.5)
     fig.savefig(path.join(OUT, "fig1_ladder.png"))
     plt.close(fig)
 
@@ -105,14 +108,17 @@ def fig2(R):
         ax.set_xlabel(xl)
         if ax is axes[0]:
             ax.set_xscale("log")
+            ax.set_xlim(4.4e-4, 1.2e-3)
             ax.set_xticks(xs)
             ax.set_xticklabels([f"{x:g}" for x in xs])
-            ax.minorticks_off()
+            ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
             ax.set_ylabel("logical errors / MWPM's, SFQ 20 GHz")
-            ax.text(xs[0], 2.05, "marginal band (2x to 4x)", fontsize=7.5, color=INK2, va="bottom")
+            ax.text(4.5e-4, 2.08, "2x to 4x: 'marginal'", fontsize=7.5, color=INK2, va="bottom")
         else:
+            ax.set_xlim(8.3, 13.9)
             ax.set_xticks(xs)
-    axes[1].legend(frameon=False, fontsize=8, loc="upper left")
+        ax.set_ylim(0.8, None)
+    axes[0].legend(frameon=False, fontsize=8, loc="upper left")
     fig.suptitle("Ratio to MWPM against error rate and distance (bars: 95% intervals; dashed: MWPM)", fontsize=9,
                  x=0.01, ha="left")
     fig.tight_layout(rect=(0, 0, 1, 0.94))

@@ -48,8 +48,9 @@ def design_line(label, e, o=None):
     n, q = e["none"], e[SFQ]
     ot = e["over_time_share"]
     weq = e.get("weight_equals_mwpm_share_of_engaged")
+    fits = ot[SFQ] < 0.01
     return (f"| {label} | {n['errors']:,} | {ratio_cell(n)} | {removed_cell(n)} | {q['errors']:,} | "
-            f"{ratio_cell(q) if q['compare_ok'] else '-'} | {share(ot['FPGA 250 MHz'])} / {share(ot['SFQ 20 GHz'])} / "
+            f"{(ratio_cell(q) if q['compare_ok'] else '-') if fits else 'does not fit'} | {share(ot['FPGA 250 MHz'])} / {share(ot['SFQ 20 GHz'])} / "
             f"{share(ot['SFQ 50 GHz'])} / {share(ot['SFQ 90 GHz library'])} | "
             f"{(f'{100 * weq:.2f}%') if weq is not None else '-'} |")
 
