@@ -1,0 +1,331 @@
+{
+ "blocks": 20000000,
+ "point": "d = 11, p = 1e-3",
+ "cap": 14,
+ "N": 1,
+ "primary_metric": "SFQ 20 GHz",
+ "rule": "fewest errors at SFQ 20 GHz with over-time blocks counted; a style with fewer scans that is within the paired 95% interval of the best is preferred",
+ "styles": {
+  "full": {
+   "name": "full Promatch (rescan after each match)",
+   "none": {
+    "errors": 362,
+    "errors_mwpm": 51,
+    "ratio_to_mwpm": 7.098039215686274,
+    "ratio_to_mwpm_ci95": [
+     5.584583333333333,
+     9.538461538461538
+    ],
+    "excess": 311,
+    "excess_ci95": [
+     275.0,
+     348.0
+    ]
+   },
+   "FPGA 250 MHz": {
+    "errors": 19191022,
+    "errors_mwpm": 51,
+    "ratio_to_mwpm": 376294.54901960783,
+    "ratio_to_mwpm_ci95": [
+     295246.445,
+     505138.4960526316
+    ],
+    "excess": 19190971,
+    "excess_ci95": [
+     19182591.65,
+     19199358.45
+    ]
+   },
+   "SFQ 20 GHz": {
+    "errors": 362,
+    "errors_mwpm": 51,
+    "ratio_to_mwpm": 7.098039215686274,
+    "ratio_to_mwpm_ci95": [
+     5.584583333333333,
+     9.538461538461538
+    ],
+    "excess": 311,
+    "excess_ci95": [
+     275.0,
+     348.0
+    ]
+   },
+   "SFQ 50 GHz": {
+    "errors": 362,
+    "errors_mwpm": 51,
+    "ratio_to_mwpm": 7.098039215686274,
+    "ratio_to_mwpm_ci95": [
+     5.584583333333333,
+     9.538461538461538
+    ],
+    "excess": 311,
+    "excess_ci95": [
+     275.0,
+     348.0
+    ]
+   },
+   "SFQ 90 GHz library": {
+    "errors": 362,
+    "errors_mwpm": 51,
+    "ratio_to_mwpm": 7.098039215686274,
+    "ratio_to_mwpm_ci95": [
+     5.584583333333333,
+     9.538461538461538
+    ],
+    "excess": 311,
+    "excess_ci95": [
+     275.0,
+     348.0
+    ]
+   },
+   "blocks_left_above_14_flags": 0,
+   "over_time_blocks": {
+    "FPGA 250 MHz": 19191022,
+    "SFQ 20 GHz": 0,
+    "SFQ 50 GHz": 0,
+    "SFQ 90 GHz library": 0
+   },
+   "mean_cycles_engaged": 17.97855801350433,
+   "engaged_blocks": 16836080,
+   "cap10_errors_no_limit": 778
+  },
+  "nr": {
+   "name": "no rescan",
+   "none": {
+    "errors": 337,
+    "errors_mwpm": 51,
+    "ratio_to_mwpm": 6.607843137254902,
+    "ratio_to_mwpm_ci95": [
+     5.187395833333333,
+     8.769375000000002
+    ],
+    "excess": 286,
+    "excess_ci95": [
+     253.0,
+     322.0
+    ]
+   },
+   "FPGA 250 MHz": {
+    "errors": 19191022,
+    "errors_mwpm": 51,
+    "ratio_to_mwpm": 376294.54901960783,
+    "ratio_to_mwpm_ci95": [
+     295246.445,
+     505138.4960526316
+    ],
+    "excess": 19190971,
+    "excess_ci95": [
+     19182591.65,
+     19199358.45
+    ]
+   },
+   "SFQ 20 GHz": {
+    "errors": 337,
+    "errors_mwpm": 51,
+    "ratio_to_mwpm": 6.607843137254902,
+    "ratio_to_mwpm_ci95": [
+     5.187395833333333,
+     8.769375000000002
+    ],
+    "excess": 286,
+    "excess_ci95": [
+     253.0,
+     322.0
+    ]
+   },
+   "SFQ 50 GHz": {
+    "errors": 337,
+    "errors_mwpm": 51,
+    "ratio_to_mwpm": 6.607843137254902,
+    "ratio_to_mwpm_ci95": [
+     5.187395833333333,
+     8.769375000000002
+    ],
+    "excess": 286,
+    "excess_ci95": [
+     253.0,
+     322.0
+    ]
+   },
+   "SFQ 90 GHz library": {
+    "errors": 337,
+    "errors_mwpm": 51,
+    "ratio_to_mwpm": 6.607843137254902,
+    "ratio_to_mwpm_ci95": [
+     5.187395833333333,
+     8.769375000000002
+    ],
+    "excess": 286,
+    "excess_ci95": [
+     253.0,
+     322.0
+    ]
+   },
+   "blocks_left_above_14_flags": 0,
+   "over_time_blocks": {
+    "FPGA 250 MHz": 19191022,
+    "SFQ 20 GHz": 0,
+    "SFQ 50 GHz": 0,
+    "SFQ 90 GHz library": 0
+   },
+   "mean_cycles_engaged": 15.468274622121063,
+   "engaged_blocks": 16836080,
+   "cap10_errors_no_limit": 571
+  },
+  "ss": {
+   "name": "one scan only, then hand over",
+   "none": {
+    "errors": 337,
+    "errors_mwpm": 51,
+    "ratio_to_mwpm": 6.607843137254902,
+    "ratio_to_mwpm_ci95": [
+     5.187395833333333,
+     8.769375000000002
+    ],
+    "excess": 286,
+    "excess_ci95": [
+     253.0,
+     322.0
+    ]
+   },
+   "FPGA 250 MHz": {
+    "errors": 19191022,
+    "errors_mwpm": 51,
+    "ratio_to_mwpm": 376294.54901960783,
+    "ratio_to_mwpm_ci95": [
+     295246.445,
+     505138.4960526316
+    ],
+    "excess": 19190971,
+    "excess_ci95": [
+     19182591.65,
+     19199358.45
+    ]
+   },
+   "SFQ 20 GHz": {
+    "errors": 362,
+    "errors_mwpm": 51,
+    "ratio_to_mwpm": 7.098039215686274,
+    "ratio_to_mwpm_ci95": [
+     5.593032687651332,
+     9.428667953667954
+    ],
+    "excess": 311,
+    "excess_ci95": [
+     276.975,
+     348.0
+    ]
+   },
+   "SFQ 50 GHz": {
+    "errors": 362,
+    "errors_mwpm": 51,
+    "ratio_to_mwpm": 7.098039215686274,
+    "ratio_to_mwpm_ci95": [
+     5.593032687651332,
+     9.428667953667954
+    ],
+    "excess": 311,
+    "excess_ci95": [
+     276.975,
+     348.0
+    ]
+   },
+   "SFQ 90 GHz library": {
+    "errors": 362,
+    "errors_mwpm": 51,
+    "ratio_to_mwpm": 7.098039215686274,
+    "ratio_to_mwpm_ci95": [
+     5.593032687651332,
+     9.428667953667954
+    ],
+    "excess": 311,
+    "excess_ci95": [
+     276.975,
+     348.0
+    ]
+   },
+   "blocks_left_above_14_flags": 25,
+   "over_time_blocks": {
+    "FPGA 250 MHz": 19191022,
+    "SFQ 20 GHz": 25,
+    "SFQ 50 GHz": 25,
+    "SFQ 90 GHz library": 25
+   },
+   "mean_cycles_engaged": 15.46815980917173,
+   "engaged_blocks": 16836080,
+   "cap10_errors_no_limit": 556
+  }
+ },
+ "pairs": {
+  "full minus nr (none)": {
+   "errors": 362,
+   "errors_ref": 337,
+   "minus_ref": 25,
+   "minus_ref_ci95": [
+    -5.0,
+    55.0
+   ],
+   "a_wrong_ref_right": 134,
+   "a_right_ref_wrong": 109
+  },
+  "full minus ss (none)": {
+   "errors": 362,
+   "errors_ref": 337,
+   "minus_ref": 25,
+   "minus_ref_ci95": [
+    -5.0,
+    55.0
+   ],
+   "a_wrong_ref_right": 134,
+   "a_right_ref_wrong": 109
+  },
+  "nr minus ss (none)": {
+   "errors": 337,
+   "errors_ref": 337,
+   "minus_ref": 0,
+   "minus_ref_ci95": [
+    0.0,
+    0.0
+   ],
+   "a_wrong_ref_right": 0,
+   "a_right_ref_wrong": 0
+  },
+  "full minus nr (SFQ 20 GHz)": {
+   "errors": 362,
+   "errors_ref": 337,
+   "minus_ref": 25,
+   "minus_ref_ci95": [
+    -5.0,
+    55.0
+   ],
+   "a_wrong_ref_right": 134,
+   "a_right_ref_wrong": 109
+  },
+  "full minus ss (SFQ 20 GHz)": {
+   "errors": 362,
+   "errors_ref": 362,
+   "minus_ref": 0,
+   "minus_ref_ci95": [
+    -32.0,
+    32.0
+   ],
+   "a_wrong_ref_right": 134,
+   "a_right_ref_wrong": 134
+  },
+  "nr minus ss (SFQ 20 GHz)": {
+   "errors": 337,
+   "errors_ref": 362,
+   "minus_ref": -25,
+   "minus_ref_ci95": [
+    -35.0,
+    -16.0
+   ],
+   "a_wrong_ref_right": 0,
+   "a_right_ref_wrong": 25
+  }
+ },
+ "best_by_errors": "nr",
+ "chosen_style": "nr",
+ "chosen_style_name": "no rescan",
+ "why": "no rescan has the fewest errors at SFQ 20 GHz (337)"
+}
