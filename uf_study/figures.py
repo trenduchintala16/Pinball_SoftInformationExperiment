@@ -3,6 +3,7 @@
   fig1_ratio_vs_distance.png   ratio to MWPM against distance at p = 1e-3: union-find variants (this phase)
                                and the two Promatch designs (phase 11, different blocks)
   fig2_steps_and_diameter.png  distribution of growth steps per block and of cluster diameter, per distance
+                               (drawn as the share at or above each value, which is what a design has to allow for)
 
 Colours: categorical slots 1 to 5 of the default palette in their fixed order (blue, orange, aqua, yellow,
 magenta); Promatch lines are also dashed with square markers and every line's last value is printed at its
@@ -136,20 +137,21 @@ def fig2(R):
     fig.patch.set_facecolor("white")
     unit = "half-edge steps" if lk == "eq" else f"unit steps; an edge of rounded weight q is 2q units ({LEN[lk]})"
     panels = (("steps", f"Growth steps until every cluster is even or at the boundary\n({unit})",
-               "share of blocks"),
-              ("diameter", "Cluster diameter in links\n(how far the odd-or-even signal travels)", "share of clusters"))
+               "share of blocks needing at least this many steps"),
+              ("diameter", "Cluster diameter in links\n(how far the odd-or-even signal travels)",
+               "share of clusters at least this wide"))
     for ax, (hk, title, yl) in zip(axes, panels):
         for d, r in runs:
             h = np.asarray(r[f"hd/a_{lk}/{hk}"], dtype=float)
             nz = np.flatnonzero(h)
             x = np.arange(nz[-1] + 1)
-            y = h[:nz[-1] + 1] / h.sum()
+            y = h[:nz[-1] + 1][::-1].cumsum()[::-1] / h.sum()      # share with at least x
             m = y > 0
             ax.plot(x[m], y[m], color=SEQ[d], lw=2, marker=MARK[d], ms=6, mec="white", mew=0.8, label=f"d = {d}")
         ax.set_yscale("log")
         style(ax)
         ax.set_title(title, color=INK, fontsize=10.5, loc="left")
-        ax.set_ylabel(yl + " (log scale)", color=INK2, fontsize=9.5)
+        ax.set_ylabel(yl + " (log)", color=INK2, fontsize=9.5)
         ax.set_xlabel("steps" if hk == "steps" else "links", color=INK2, fontsize=9.5)
         ax.margins(x=0.05)
         ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
